@@ -1,10 +1,10 @@
 /**
  * Service Worker for Cool-MJ Portfolio
  * Provides offline caching and PWA functionality
- * @version 1.0.11
+ * @version 1.0.12
  */
 
-const CACHE_NAME = 'cool-mj-v1.0.11';
+const CACHE_NAME = 'cool-mj-v1.0.12';
 
 // Detect if running locally or on GitHub Pages
 const isLocal = self.location.hostname === 'localhost' || self.location.hostname === '127.0.0.1';
