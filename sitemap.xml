@@ -33,4 +33,33 @@
     <priority>0.8</priority>
   </url>
 
+  <!-- Featured Case Studies (Phase 6) -->
+  <url>
+    <loc>https://manojgithub1.github.io/Cool-MJ/pages/case-study-bingflix.html</loc>
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+
+  <url>
+    <loc>https://manojgithub1.github.io/Cool-MJ/pages/case-study-insurance-mlops.html</loc>
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+
+  <url>
+    <loc>https://manojgithub1.github.io/Cool-MJ/pages/case-study-fitness-tracker.html</loc>
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+
+  <url>
+    <loc>https://manojgithub1.github.io/Cool-MJ/pages/case-study-sku-profitability.html</loc>
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+
 </urlset>
