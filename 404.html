@@ -270,6 +270,22 @@
         font-size: 1rem;
       }
     }
+
+    .btn:focus-visible,
+    .links a:focus-visible {
+      outline: 2px solid #64ffda;
+      outline-offset: 3px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .error-container,
+      .error-code,
+      .error-icon,
+      h1,
+      .suggestions h2 {
+        animation: none;
+      }
+    }
   </style>
 </head>
 <body>

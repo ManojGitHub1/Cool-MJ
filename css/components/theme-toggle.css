@@ -31,6 +31,11 @@
   transform: scale(0.95);
 }
 
+.theme-toggle-button:focus-visible {
+  outline: 3px solid #00d9ff;
+  outline-offset: 4px;
+}
+
 /* ===== Theme Icons ===== */
 .theme-icon {
   position: absolute;

@@ -108,6 +108,11 @@
   color: #ffffff;
 }
 
+.btn-project:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
 .btn-project.disabled {
   border-color: #c9d1d0;
   color: #aeb8b7;
