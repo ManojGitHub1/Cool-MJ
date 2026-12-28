@@ -7,9 +7,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-## [Unreleased] - Phase 2: Simplification & Cleanup (`develop`)
+## [Unreleased] - Phases 2 & 3 (`develop`)
 
-### Removed
+### Added (Phase 3)
+- Scoped `.gitignore` preventing generated screenshots, logs, browser profiles, and scratch artifacts from being committed.
+- `js/analytics/analytics-consent.js`: minimal Basic Consent Mode gate (default disabled; zero GA4 network requests or events until explicit consent is granted). No visible banner rendered yet pending UI approval.
+- Static `<link rel="canonical">`, complete Open Graph/Twitter metadata (`images/ShareCard.png`), and clean JSON-LD structured data on all 4 indexable pages; `<meta name="robots" content="noindex, nofollow">` on `404.html`.
+- `:focus-visible` keyboard focus rings and `@media (prefers-reduced-motion: reduce)` support across homepage, shared header, and `404.html`.
+
+### Changed (Phase 3)
+- **Theme Reliability (`js/core/theme-manager.js`)**: Removed duplicate `destroy()` method, strictly validated stored values (`'light'`/`'neon'`), wrapped all `localStorage` access in `try/catch`, guarded against duplicate listeners on repeated `init()`, and decoupled initialization from AOS CDN availability.
+- **Contact Form (`index.html`, `js/script.js`)**: Added `novalidate`, `aria-invalid`, `aria-describedby`, `role="alert"`/`role="status"`, duplicate-submission guard, 12s `AbortController` timeout (no auto-retry), specific `404`/`429`/`5xx`/timeout/network recovery messages preserving entered values, and safe re-submission after success.
+- **404 & HTML Fixes**: Fixed `pages/about.html` SVG namespace (`w.org` → `w3.org`), fixed `fonts.gstatic` preconnect typos on `about.html` and `projects.html`, removed invalid `orient="horizontal"` attributes, made `404.html` links/favicon environment-aware for both root and `/Cool-MJ/` hosting (shallow and deep URLs), and replaced inline `onclick` on `404.html` with `addEventListener`.
+- **Accessibility**: Added static `type="button"` and `aria-label` on `#themeToggle`, `aria-current="page"` and `aria-label` on `.dev-nav`, improved project preview alt text, and converted disabled Live Demo links on `pages/projects.html` to semantic disabled `<button>` elements.
+- **SEO & Config**: Trimmed `sitemap.xml` to the 4 canonical URLs and cleaned obsolete directives from `robots.txt` (with project-subpath limitation note).
+
+### Removed (Phase 3)
+- Removed previously committed `docs/baseline-screenshots/` and `docs/phase2-screenshots/` from the active repository working tree (preserved externally until Phase 8).
+- Removed redundant runtime SEO modules `js/meta-manager.js` and `js/config/meta-config.js` along with their inline page initialization blocks.
+- Removed direct unconditional `gtag.js` tags from HTML in favor of consent-gated loading.
+
+### Removed (Phase 2)
 - **Blog System (Complete Removal)**: Deleted `pages/blog.html`, `blog-posts.json`, `css/pages/blog.css`, `js/blog-init.js`, and `js/blog-renderer.js`; removed all blog navigation links, `404.html` blog link, `sitemap.xml` blog entries, `index.html` schema mention, `BLOG` constant, and blog meta configuration/helpers in `js/config/meta-config.js`. No retirement stub or redirects were created (old blog URLs fall through to `404.html`). Full blog history remains preserved in Git tag `legacy-v1`.
 - **PWA Installation & Offline Caching**: Deleted `manifest.json` and `offline.html`; removed `<link rel="manifest">`, `<meta name="theme-color">`, obsolete `?v=1.0.12` query parameters, and normal service worker registration from `js/script.js`.
 - **Excessive Analytics & Telemetry**: Deleted `js/analytics/scroll-tracker.js` and `js/analytics/error-tracker.js`; removed `trackEnhancedPageView()`, `FormTracker`, custom `form_submit` events, all 8 `music_*` `gtag()` calls, `theme_change` tracking, dead `404.html` `gtag` snippet, `project_image_view`, and unused `.tech-tag` listener.

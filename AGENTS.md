@@ -56,3 +56,12 @@ Cool-MJ is Manoj Jivanagi's first software project and holds significant sentime
 - Visually inspect the homepage against `docs/baseline-screenshots/` to guarantee zero unintended visual regressions.
 - Check browser console errors, failed network requests, horizontal overflow, and fixed-widget overlap.
 - Update `docs/HANDOFF.md` at the end of every phase.
+
+## 6. Testing Artifact Management Policy
+
+- **Never commit generated testing artifacts** (screenshots, browser metrics JSON, Lighthouse reports, console/network logs, temporary scripts, browser profiles, scratch outputs).
+- Store all generated verification artifacts strictly **outside the Git repository** (e.g., conversation scratch directory or OS temp folder).
+- Keep concise verified outcomes in `docs/HANDOFF.md` and return detailed reports in conversation.
+- Preserve the original v1 baseline screenshots externally until final Phase 8 visual QA completes.
+- Preserve failed-test evidence until the underlying issue is resolved; delete passing temporary artifacts after phase approval.
+- Keep `.gitignore` narrowly scoped to temporary artifact patterns — never globally ignore production `images/`, `js/`, or `json/`.

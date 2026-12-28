@@ -15,18 +15,25 @@
 | **ADR-008** | 2026-12-28 | **Simplify GA4 to essential signals only** | Retain standard GA4 page views, basic visitor/traffic/device insights, and meaningful project link click tracking (plus future résumé downloads). Remove error telemetry, form-funnel, custom `form_submit`, music-interaction, theme-change, blog, and redundant enhanced page-view/raw user-agent tracking. No cookie consent banner in Phase 2 (review GA4 dashboard settings & privacy in Phase 3). | Approved (Final) |
 | **ADR-009** | 2026-12-28 | **Limit new advanced features to exactly 3** | Only (1) Project Case Studies, (2) Engineering Journey, and (3) Interactive System Architecture inside case studies. Terminal, chatbot, playground, CMS, DB, backend explicitly excluded. | Approved |
 | **ADR-010** | 2026-12-28 | **Refine existing music player rather than rebuild** | Preserves original UX while upgrading waveform visualization per theme, seek/volume UX, keyboard accessibility, and mobile sizing. | Approved (Phase 5) |
-| **ADR-011** | 2026-12-28 | **Use `docs/baseline-screenshots/` for visual regression** | Permanent, versioned reference of v1 desktop (`1280×800`) and mobile (`390×844`) light/dark states captured before any code changes. | Implemented |
+| **ADR-011** | 2026-12-28 | **Keep generated testing artifacts outside the Git repo** | Supersedes committing `docs/baseline-screenshots/` and `docs/phase2-screenshots/`. Baseline evidence is preserved externally until Phase 8 QA; `.gitignore` prevents accidental commits of future screenshots/logs/profiles. | Approved (Final) |
 | **ADR-012** | 2026-12-28 | **Preserve historical docs untouched** | `README.md`, `TODO.md`, `DEVELOPMENT.md`, `AUDIT-REPORT.md`, and `CHANGELOG.md` remain as historical artifacts; current truth lives in `AGENTS.md` and `docs/`. | Implemented |
 
 | **ADR-013** | 2026-12-28 | **Preserve `Sky.png` and `Shri_Krishna.jpeg`** | `Sky.png` is referenced by `README.md`; `Shri_Krishna.jpeg` is part of the original homepage artwork/identity and must remain unchanged. | Approved (Final) |
 
-## Pending Product Owner Decisions (Deferred to Phase 3–5)
+| **ADR-014** | 2026-12-28 | **Replace runtime `MetaManager` with pure static HTML SEO** | With only 4 static indexable pages, dynamic JS meta rewriting was redundant and broke OG images/schemas. Static HTML metadata works without JS execution and removes 2 JS modules (`-619` lines). | Implemented |
+| **ADR-015** | 2026-12-28 | **Basic Consent Mode gating for GA4 (default disabled)** | `js/analytics/analytics-consent.js` prevents `gtag.js` from loading or firing events until explicit consent is granted. No visible banner/settings control is rendered until product owner approves the UI proposal. | Implemented (UI Pending Approval) |
 
-1. **Music audio source licensing (Phase 5):**
+## Pending Product Owner Decisions
+
+1. **Unpublished `develop` Git history cleanup (from Phase 3):**
+   - Approve whether to rewrite unpublished local `develop` commits (after creating a local backup branch) to strip the `10.85 MB` of removed test screenshots/JSON before the first push.
+2. **Consent banner / settings UI proposal (Phase 3 follow-up):**
+   - Approve minimal Accept/Reject/Manage consent interface design before wiring it to `window.coolMjAnalytics`.
+3. **GA4 & Formspree dashboard manual actions:**
+   - Disable unnecessary GA4 Enhanced Measurement streams and review Formspree spam/notification/origin settings.
+4. **Music audio source licensing (Phase 5):**
    - Current `js/music.js` hotlinks 9 copyrighted commercial songs from JioSaavn CDN (`aac.saavncdn.com`). Decide whether to switch to royalty-free/self-hosted audio, Creative Commons tracks, or an approved alternative before Phase 5.
-2. **GA4 privacy / consent & dashboard Enhanced Measurement (Phase 3):**
-   - Confirm whether to keep GA4 with Consent Mode v2 / a lightweight consent banner, switch to cookie-less analytics, or keep basic IP-anonymized GA4; review GA4 Admin Enhanced Measurement toggles (scrolls, form interactions, outbound clicks).
-3. **External social links & résumé PDF (Phase 4):**
+5. **External social links & résumé PDF (Phase 4):**
    - Confirm status of Kaggle (`404` on HEAD) and Medium (`403` on HEAD) profile links, plus résumé PDF path/host.
-4. **Kill-switch `service-worker.js` eventual removal criteria:**
+6. **Kill-switch `service-worker.js` eventual removal criteria:**
    - Do not remove on a fixed calendar assumption alone. Remove only after: (a) extended production operation on `master`, (b) verifying via hosting/analytics metrics or returning-client checks that traffic from legacy v1.0.x cached clients is negligible, and (c) explicit product owner approval.

@@ -1,6 +1,6 @@
-# Cool-MJ 2.0 — Handoff & Phase 2 Summary
+# Cool-MJ 2.0 — Handoff & Phase 3 Summary
 
-> **Current Phase:** Phase 2 — Simplification & Cleanup (Complete, Awaiting Review)  
+> **Current Phase:** Phase 3 — Core Functionality Improvements (Complete, Awaiting Review)  
 > **Active Branch:** `develop`  
 > **Production Branch:** `master` (untouched at `f019dab1213a2c4923053499fb77338a4cb31b14`)  
 > **Archival Tag:** `legacy-v1` → `f019dab1213a2c4923053499fb77338a4cb31b14`  
@@ -8,85 +8,60 @@
 
 ---
 
-## 1. Phase 2 Summary
+## 1. Phase 3 Commits on `develop` (Local Only — Not Pushed)
 
-Phase 2 executed cleanly on `develop` in isolated, reviewable commits (nothing pushed or deployed):
+1. `b5e73ec` — `chore: remove generated testing artifacts` (removed `docs/baseline-screenshots/` & `docs/phase2-screenshots/`, added scoped `.gitignore`)
+2. `5c57f49` — `fix: improve theme reliability`
+3. `d40bd99` — `fix: improve contact form validation and recovery`
+4. `c50cefb` — `refactor: simplify static SEO metadata` (deleted `js/meta-manager.js` & `js/config/meta-config.js`)
+5. `1fd2b55` — `fix: correct HTML and deployment paths`
+6. `be2432c` — `refactor: simplify analytics and prepare consent controls`
+7. `6b7d840` — `fix: improve baseline accessibility`
+8. Final docs commit — `docs: update phase 3 handoff`
 
-1. `c26bf26` — `docs: establish Cool-MJ modernization foundation` (Phase 1 docs + 29 baseline screenshots)
-2. `ad5af39` — `chore: completely remove blog functionality` (`-2,079` lines; NO stub/redirect; old URLs fall through to `404.html`)
-3. `fbf1604` — `chore: safely retire PWA and offline caching` (`-446` lines; `service-worker.js` replaced with minimal self-unregistering kill-switch)
-4. `73a3ad1` — `refactor: simplify analytics tracking` (`-394` lines; retained standard GA4 page views + active project link clicks)
-5. `7e4fc1c` — `chore: remove verified dead code` (`-535` lines; unused exports/helpers in `constants.js`, `dom.js`, `validators.js`, `logger.js`, `meta-manager.js`)
-6. Final docs commit — `docs: update handoff, changelog, and phase 2 evidence`
-
-### Before vs. After Source Code Statistics
-*(Active web source files: `.html`, `.css`, `.js`, `.json`, `.xml`, `.txt`, excluding `docs/` and `.md`)*
-
-| Metric | Before (`legacy-v1`) | After (Phase 2) | Delta |
-|---|---:|---:|---:|
-| **Files** | 40 | 31 | **-9 (-22.5%)** |
-| **Lines** | 9,078 | 5,697 | **-3,381 (-37.2%)** |
-| **Bytes** | 293,110 | 187,441 | **-105,669 (-36.1%)** |
-
-Breakdown after Phase 2: `.html` 5 files (1,239 lines), `.css` 12 files (2,711 lines), `.js` 12 files (1,649 lines), `.xml` 1 file (49 lines), `.txt` 1 file (49 lines), `.json` 0 files.
+*(Git history cleanup for the `10.85 MB` of removed artifacts in unpublished commits `c26bf26` and `9467e6a` has NOT been executed; awaiting explicit product owner approval.)*
 
 ---
 
-## 2. Final Blog Removal Decision
+## 2. Verified Phase 3 Outcomes (Concise Summary)
 
-- `pages/blog.html`, `blog-posts.json`, `css/pages/blog.css`, `js/blog-init.js`, and `js/blog-renderer.js` are **permanently deleted**.
-- **No retirement stub, archive page, migration, or redirects** were created.
-- Old blog URLs (`/pages/blog.html`, `/pages/blog.html?post=...`) return HTTP `404` and render the preserved custom `404.html` (which no longer links to Blog).
-- Historical blog code/content remains preserved in Git tag `legacy-v1` and commit history.
+All temporary screenshots, scripts, logs, and browser profiles were generated **outside the Git repository** in the conversation scratch directory.
 
----
-
-## 3. Service Worker Retirement Implementation & Eventual Removal Criteria
-
-`service-worker.js` remains at its original URL as a minimal retirement script:
-- `install`: `self.skipWaiting()`
-- `activate`: deletes **only** caches prefixed with `cool-mj-`, then calls `self.registration.unregister()`
-- **No** `fetch` handler, **no** forced page reload (`clients.navigate`), **no** storage clearing, **no** normal registration in `js/script.js`
-
-**Verified Migration Tests (`docs/phase2-screenshots/phase2-verification.json`):**
-- **Root-local (`http://127.0.0.1:8123/`):** `swCount: 1 → 0`, `hasController: true → false`, `cool-mj-v1.0.12` deleted, `unrelated-control-cache` (`KEEP_ME`) survived, `siteTheme: "neon"` survived (`bodyIsDarkMode: true`), `musicPlayerState` survived (note: test harness set prefs before legacy SW reload without reloading defaults cleanly, so `music.js` persisted `{songIndex: 0, volume: 0.7}` across both migration & reopen rather than `null`).
-- **GitHub Pages subpath (`http://127.0.0.1:8124/Cool-MJ/`):** Exact same pass (`swCount: 1 → 0`, `hasController: false`, `unrelated-control-cache` survived, `cool-mj-` caches empty, `siteTheme: "neon"` survived).
-- **Fresh visitor:** `swCount: 0`, `hasController: false`, `cacheKeys: []`, no `<link rel="manifest">`, no `<meta name="theme-color">`.
-
-**Eventual removal criteria for `service-worker.js`:**
-Do **not** delete `service-worker.js` on a fixed calendar date alone. Delete it only after:
-1. Extended production runtime on `master`
-2. Evidence from hosting/analytics metrics or returning-client checks showing legacy v1.0.x cached-client traffic is negligible
-3. Explicit product owner approval
+- **Testing Artifact Management:** `docs/baseline-screenshots/` (30 files, 7,014,260 bytes) and `docs/phase2-screenshots/` (19 files, 4,357,879 bytes) copied externally and verified byte-for-byte before removal from the tracked working tree. Original baseline screenshots remain preserved externally until Phase 8.
+- **JS Syntax:** 11/11 remaining `.js` files pass `node --check`.
+- **ThemeManager:** Verified invalid stored value fallback, blocked `localStorage` resilience, system-theme change behavior with/without saved preference, navigation persistence, single listener after 3× `init()`, and full listener cleanup (`0` click / `0` change) after `destroy()`.
+- **Contact Form (12/12 scenarios, mocked Formspree + CORS):** Passed missing name, invalid email, short message, HTTP `200` first & second submissions (clears fields, keeps button enabled), HTTP `400`, HTTP `429`, HTTP `500`, network failure, real 12s `AbortError` timeout (all preserve entered values & recover controls), 4 rapid submit clicks (1 request sent), and `500` → manual retry → `200`. Zero real Formspree POSTs sent.
+- **Static SEO & JSON-LD:** All 4 content pages have complete static `<title>`, description, canonical URL, OG/Twitter tags (`images/ShareCard.png`), and valid non-duplicate JSON-LD (`Person`+`WebSite`, `ProfilePage`, `CollectionPage`, `AboutPage`) with consistent LinkedIn URL (`https://www.linkedin.com/in/manoj-jivanagi-073179267/`). `404.html` has `noindex, nofollow`; `sitemap.xml` has 4 canonical URLs; `robots.txt` cleaned with subpath limitation noted.
+- **Custom `404.html` Paths:** Verified root shallow/deep (`/missing`, `/a/b/c/missing`, `/pages/blog.html`) and subpath shallow/deep (`/Cool-MJ/missing`, `/Cool-MJ/a/b/c/missing`, `/Cool-MJ/pages/blog.html`) resolve favicon and navigation links accurately without inline `onclick`.
+- **Consent-Gated GA4 (mocked, zero production traffic):** Absent consent → `0` requests / `0` events; denied → `0` requests / `0` events; granted → loads `gtag.js` once (`anonymize_ip: true`, `allow_google_signals: false`, `allow_ad_personalization_signals: false`, HTTPS-only `cookie_flags`), disabled `<button>` fires `0` events, active `View Code` fires `1` `project_interaction` event; revoked → `ga-disable-G-LR1FCJTJD0 = true` and `0` further events. No visible consent UI rendered yet pending approval.
+- **Outstanding Phase 2 SW Retirement Retest (UI-driven non-default prefs):** Set `siteTheme: "light"`, track `1` (`Blinding Lights`), and `volume: 0.35` via actual player UI on legacy `v1.0.12`, then migrated to Phase 3 and reopened: `swCount: 1 → 0`, `hasController: false`, `cool-mj-v1.0.12` deleted, `unrelated-control-cache` survived, `siteTheme: "light"` survived, and `musicPlayerState` survived verbatim (`currentSongIndex: 1`, `volume: 0.35`, rendered `"Blinding Lights"`).
+- **Accessibility & Visual Check:** Zero console errors or exceptions across all 4 pages × desktop (`1280×800`) & mobile (`390×844`) × light & dark themes. Zero unexpected visual differences vs. preserved Phase 1 baselines. Known deferred Phase 5 mobile overlap (`#themeToggle` vs `#music-widget` at `390×844`) remains unchanged.
 
 ---
 
-## 4. Remaining Analytics Events & Phase 3 GA4 Dashboard Checklist
+## 3. Manual Dashboard Actions (Product Owner)
 
-**Active client-side GA4 calls:**
-- Standard `gtag.js` (`G-LR1FCJTJD0`) config on `index.html`, `pages/developer.html`, `pages/projects.html`, `pages/about.html`
-- `project_interaction` (`view_code` / `live_demo`) on active `.btn-project` clicks in `js/analytics/project-tracker.js` *(disabled buttons ignored)*
+### Google Analytics 4 (`G-LR1FCJTJD0`)
+- Under **Admin → Data Streams → Web stream → Enhanced measurement**:
+  - Keep **Page views** enabled.
+  - Disable **Scrolls**, **Outbound clicks** (avoid duplicate project link events), **Site search**, **Form interactions**, **Video engagement**, and **File downloads** (for now).
+- Review **Data retention**, advertising features / Google Signals (disabled in code), and privacy/legal notice requirements. *(Consent Mode alone does not guarantee legal compliance.)*
 
-**GA4 Admin Dashboard Items to Review in Phase 3 (Product Owner Action):**
-- Check **Enhanced Measurement** settings in GA4 (`Admin → Data Streams → Web stream → Enhanced measurement`):
-  - **Scrolls:** disable if you want zero scroll-depth tracking (since `scroll-tracker.js` was removed in code)
-  - **Form interactions:** disable if you want zero form-funnel tracking
-  - **Outbound clicks:** confirm whether automatic outbound click events duplicate custom `project_interaction` events on GitHub project links
-  - **Site search:** disable (blog search removed)
-- Review **Data retention**, **IP/privacy settings**, and whether a **Consent Mode / cookie banner** is required.
-- Note code mismatch for Phase 3: `index.html` sets `'cookie_flags': 'SameSite=None;Secure'` while subpages omit it.
+### Formspree (`xkgqgwoj`)
+- Verify allowed domains/origins (`manojgithub1.github.io`), email notifications, spam filtering / honeypot (`_gotcha`) behavior, and rate-limit settings.
+- Confirm you still receive submissions via the dashboard test tool without exposing form IDs as secrets (ID is public in client HTML by design).
 
 ---
 
-## 5. Remaining Bugs & Deferred Work (Phases 3–5)
+## 4. Pending Decisions & Next Steps
 
-- **Phase 3 (Core Functionality):** Fix `ThemeManager` duplicate `destroy()` & unguarded `localStorage.getItem`; contact form UX/re-submit after success; fix live `404` OG/Twitter/Schema images (`share-card.png` → `ShareCard.png`, `og-*.jpg`, `profile.jpg` in `meta-config.js`); fix `MetaManager.setStructuredData()` duplicate schema removal; add `<link rel="canonical">`; fix `pages/about.html` SVG namespace (`w.org` → `w3.org`); fix `fonts.gstatic` preconnect typos (`about.html`, `projects.html`); fix `404.html` hardcoded `/Cool-MJ/` paths (visible as `/Cool-MJ/images/favicon.ico` 404 when testing 404 on localhost); align `robots.txt`; harmonize GA4 `cookie_flags` & review consent.
-- **Phase 4 (Content):** Update role to **Software Engineer I at Deloitte**, bio, skills, achievements, résumé, real project screenshots, meaningful demo actions, copyright year, verify Kaggle (`404` on HEAD) and Medium (`403` on HEAD).
-- **Phase 5 (Music Player):** SoundCloud-style light waveform, dark visualization, seek bar, volume UX, transitions, keyboard a11y, **mobile overlap fix** (`#themeToggle` vs `#music-widget` at `390×844`), audio-source licensing resolution (JioSaavn hotlinks).
-- **Minor provenance note:** 4 CSS header comments (`theme-toggle.css`, `footer.css`, `header.css`, `navigation.css`) still mention `blog.css` historically (`Extracted from: ...`). Left intentionally untouched to avoid unrelated edits.
+1. **Consent UI Approval:** Review the lightweight consent banner & footer/settings withdrawal proposal from the Phase 3 report before adding any visible UI.
+2. **Unpublished `develop` History Cleanup:** Decide whether to approve rewriting local unpublished `develop` history (with local backup branch) to strip the `10.85 MB` of removed PNG/JSON artifacts before first push.
+3. **Phase 4 Preparation (Content Modernization):**
+   - Provide updated Deloitte bio (**Software Engineer I at Deloitte**), experience timeline, skills, achievements, and résumé PDF.
+   - Provide real screenshots & demo links for the 3 projects (replacing `via.placeholder.com`).
+   - Verify `https://www.kaggle.com/manojjivanagi` (`404` on HEAD) and `https://medium.com/@manojjivanagi` (`403` on HEAD) in a normal browser.
+   - Confirm copyright year update (`© 2026`).
+4. **Phase 5 Reminder:** Music player waveform refinement, keyboard a11y, mobile overlap fix, and JioSaavn audio-source licensing resolution.
 
----
-
-## 6. Next Step
-
-Await **ChatGPT and product owner review & approval** of the Phase 2 completion report before beginning **Phase 3 — Core Functionality Improvements**.
+**Do not start Phase 4 until ChatGPT and the product owner approve this report.**

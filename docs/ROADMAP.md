@@ -1,6 +1,6 @@
 # Cool-MJ 2.0 — Finalized Scope & Roadmap
 
-> **Status:** Phase 2 complete (awaiting review & approval before Phase 3)  
+> **Status:** Phase 3 complete (awaiting review & approval before Phase 4)  
 > **Last Updated:** 2026-12-28
 
 ## Finalized Product Scope
@@ -55,8 +55,8 @@
 | Phase | Name | Key Objectives | Status |
 |---|---|---|---|
 | **Phase 1** | **Preservation & Foundation** | Git archival tag `legacy-v1`, `develop` branch, desktop/mobile light/dark baseline screenshots, shared docs (`AGENTS.md`, `docs/*`), Phase 2 cleanup inventory & SW retirement strategy | **Done** (`c26bf26`) |
-| **Phase 2** | **Simplification & Cleanup** | Remove blog system (no stub/redirect), retire PWA via self-unregistering SW kill-switch, simplify GA4, remove verified dead code; verify SW migration & visual regression | **In Review** |
-| **Phase 3** | **Core Functionality Improvements** | Fix `ThemeManager` duplicate `destroy()` & storage guards, contact form UX/re-submit/validation reliability, `MetaManager` cleanup & static SEO alignment (`ShareCard.png`, `canonical`, `404.html` paths, `fonts.gstatic.com`, `w3.org`), accessibility baseline, GA4 Enhanced Measurement & privacy/consent review | Pending Approval |
+| **Phase 2** | **Simplification & Cleanup** | Remove blog system (no stub/redirect), retire PWA via self-unregistering SW kill-switch, simplify GA4, remove verified dead code; verify SW migration & visual regression | **Done** (`9467e6a`) |
+| **Phase 3** | **Core Functionality Improvements** | Remove committed test artifacts & add `.gitignore`, harden `ThemeManager` & contact form, replace runtime SEO with static HTML metadata, fix HTML/404 paths, Basic Consent Mode analytics gate (no UI yet), baseline accessibility | **In Review** |
 | **Phase 4** | **Professional Content Modernization** | Update role (**Software Engineer I at Deloitte**), bio, experience, skills, achievements, résumé link/download tracking, real project screenshots, meaningful demo actions, verified social links, copyright year | Pending |
 | **Phase 5** | **Existing Music Player Refinement** | Refine existing player without redesign: SoundCloud-style light waveform, theme-specific dark visualization, seek bar, volume UX, transitions, keyboard accessibility, mobile layout/overlap fix, audio-source licensing resolution | Pending |
 | **Phase 6** | **Project Case Studies & Interactive Architecture** | Add structured project case studies with integrated interactive system architecture diagrams (zero heavy dependencies) | Pending |
