@@ -81,6 +81,39 @@
   margin-bottom: 0;
 }
 
+/* ===== Background & Beyond List Cards ===== */
+.philosophy-card--list {
+  text-align: left;
+}
+
+.philosophy-card--list h4 {
+  text-align: center;
+}
+
+.highlight-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.highlight-list li {
+  font-size: 0.95rem;
+  line-height: 1.65;
+  padding: 8px 0;
+  border-bottom: 1px solid #eaf2f1;
+}
+
+.highlight-list li:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.highlight-meta {
+  display: block;
+  font-size: 0.85rem;
+  color: #5c706f;
+}
+
 /* =================================================================
    DARK MODE OVERRIDES
    ================================================================= */
@@ -109,6 +142,14 @@ body:not(.light-mode) .philosophy-card:hover {
 
 body:not(.light-mode) .philosophy-card h4 {
   color: #64ffda;
+}
+
+body:not(.light-mode) .highlight-list li {
+  border-bottom-color: rgba(100, 255, 218, 0.12);
+}
+
+body:not(.light-mode) .highlight-meta {
+  color: #8892b0;
 }
 
 /* =================================================================
