@@ -174,39 +174,39 @@
         </p>
 
         <!-- NEW CONTACT FORM -->
-        <form class="contact-form" id="contactForm" method="POST" action="https://formspree.io/f/xkgqgwoj">
+        <form class="contact-form" id="contactForm" method="POST" action="https://formspree.io/f/xkgqgwoj" novalidate>
           <div class="form-row">
             <!-- Name Field -->
             <div class="form-group">
-              <input type="text" id="name" name="name" required placeholder=" " />
+              <input type="text" id="name" name="name" required placeholder=" " autocomplete="name" aria-invalid="false" aria-describedby="name-error" />
               <label for="name">Your Name</label>
-              <i class="bx bxs-user form-icon"></i>
-              <span class="error-message" id="name-error"></span>
+              <i class="bx bxs-user form-icon" aria-hidden="true"></i>
+              <span class="error-message" id="name-error" role="alert" aria-live="polite"></span>
             </div>
             <!-- Email Field -->
             <div class="form-group">
-              <input type="email" id="email" name="email" required placeholder=" " />
+              <input type="email" id="email" name="email" required placeholder=" " autocomplete="email" aria-invalid="false" aria-describedby="email-error" />
               <label for="email">Your Email</label>
-              <i class="bx bxs-envelope form-icon"></i>
-              <span class="error-message" id="email-error"></span>
+              <i class="bx bxs-envelope form-icon" aria-hidden="true"></i>
+              <span class="error-message" id="email-error" role="alert" aria-live="polite"></span>
             </div>
           </div>
           <!-- Message Field -->
           <div class="form-group">
-            <textarea id="message" name="message" rows="5" required placeholder=" "></textarea>
+            <textarea id="message" name="message" rows="5" required placeholder=" " aria-invalid="false" aria-describedby="message-error"></textarea>
             <label for="message">Your Message</label>
-            <span class="error-message" id="message-error"></span>
+            <span class="error-message" id="message-error" role="alert" aria-live="polite"></span>
           </div>
 
           <!-- Honeypot Field (hidden from humans, bots will fill it) -->
-          <input type="text" name="_gotcha" style="display:none" tabindex="-1" autocomplete="off">
+          <input type="text" name="_gotcha" style="display:none" tabindex="-1" autocomplete="off" aria-hidden="true">
 
           <!-- Status Message Div -->
-          <div id="form-status"></div>
+          <div id="form-status" role="status" aria-live="polite"></div>
 
           <button type="submit" class="btn" id="submitBtn">
             <span class="btn-text">Send Message</span>
-            <span class="btn-spinner" style="display: none;">
+            <span class="btn-spinner" style="display: none;" aria-hidden="true">
               <svg class="spinner" viewBox="0 0 50 50">
                 <circle class="path" cx="25" cy="25" r="20" fill="none" stroke-width="5"></circle>
               </svg>
