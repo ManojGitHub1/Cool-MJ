@@ -174,10 +174,28 @@ document.addEventListener('DOMContentLoaded', () => {
     ];
 
     // --- 2. CACHE DOM ELEMENTS ---
-    const audioPlayer = document.getElementById('audio-player');
+    const corsAudio = document.getElementById('audio-player');
     const widget = document.getElementById('music-widget');
 
-    if (!audioPlayer || !widget) return;
+    if (!corsAudio || !widget) return;
+
+    // Separate untainted <audio> element for non-CORS fallback so a track that
+    // lacks CORS headers is never routed through a MediaElementAudioSourceNode
+    // (which permanently silences tainted cross-origin media elements).
+    let nativeAudio = null;
+    let activeAudio = corsAudio;
+    let boundAudio = null;
+
+    function getNativeAudio() {
+        if (!nativeAudio) {
+            nativeAudio = document.createElement('audio');
+            nativeAudio.id = 'audio-player-native-fallback';
+            nativeAudio.preload = 'metadata';
+            nativeAudio.hidden = true;
+            widget.insertAdjacentElement('beforebegin', nativeAudio);
+        }
+        return nativeAudio;
+    }
 
     const albumArtCollapsed = document.getElementById('album-art-collapsed');
     const albumArtExpanded = document.getElementById('album-art-expanded');
@@ -221,6 +239,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let analysisAvailable = false;
     let corsAttemptedForTrack = false;
     let corsFallbackForTrack = false;
+    let wantPlayAfterFallback = false;
     let rafId = null;
 
     if (waveformEl) {
@@ -260,7 +279,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function initAudioAnalysis() {
-        if (!AudioCtx || corsFallbackForTrack || !corsAttemptedForTrack) {
+        if (!AudioCtx || activeAudio !== corsAudio || corsFallbackForTrack || !corsAttemptedForTrack) {
             analysisAvailable = false;
             updateVizModeAttr();
             return;
@@ -273,7 +292,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 audioCtx.resume().catch(() => {});
             }
             if (!sourceNode) {
-                sourceNode = audioCtx.createMediaElementSource(audioPlayer);
+                sourceNode = audioCtx.createMediaElementSource(corsAudio);
                 analyser = audioCtx.createAnalyser();
                 analyser.fftSize = 256;
                 analyser.smoothingTimeConstant = 0.78;
@@ -293,13 +312,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function updateVizModeAttr() {
         if (!waveformEl) return;
-        const live = analysisAvailable && isPlaying && !prefersReducedMotion() && !corsFallbackForTrack;
+        const live = analysisAvailable && activeAudio === corsAudio && isPlaying && !prefersReducedMotion() && !corsFallbackForTrack;
         waveformEl.dataset.vizMode = live ? 'live' : 'progress';
+        waveformEl.dataset.audioPath = activeAudio === corsAudio
+            ? (analysisAvailable && !corsFallbackForTrack ? 'cors-webaudio' : 'cors-pending')
+            : 'native-fallback';
     }
 
     function getProgressRatio() {
-        const d = audioPlayer.duration;
-        const t = audioPlayer.currentTime;
+        const d = activeAudio.duration;
+        const t = activeAudio.currentTime;
         if (!Number.isFinite(d) || d <= 0 || !Number.isFinite(t) || t <= 0) return 0;
         return Math.max(0, Math.min(1, t / d));
     }
@@ -426,7 +448,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         ctx.clearRect(0, 0, width, height);
         const progress = getProgressRatio();
-        const live = analysisAvailable && isPlaying && !prefersReducedMotion() && !corsFallbackForTrack;
+        const live = analysisAvailable && activeAudio === corsAudio && isPlaying && !prefersReducedMotion() && !corsFallbackForTrack;
 
         if (isLightMode()) {
             drawLightWaveform(width, height, progress, live);
@@ -450,6 +472,7 @@ document.addEventListener('DOMContentLoaded', () => {
             !document.hidden &&
             !prefersReducedMotion() &&
             analysisAvailable &&
+            activeAudio === corsAudio &&
             !corsFallbackForTrack
         );
     }
@@ -480,7 +503,6 @@ document.addEventListener('DOMContentLoaded', () => {
     let isPlaying = false;
     let hasAudioError = false;
     let pendingSeekTime = null;
-    let lastLoadedMetadataHandler = null;
 
     function formatTime(seconds) {
         if (!Number.isFinite(seconds) || seconds < 0) return '0:00';
@@ -569,6 +591,9 @@ document.addEventListener('DOMContentLoaded', () => {
         widget.classList.toggle('playlist-open', open);
         if (playlistBtn) playlistBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
         updatePlaylistBounds();
+        if (open) {
+            requestAnimationFrame(updatePlaylistBounds);
+        }
     }
 
     function updateSeekAria(current, duration) {
@@ -587,22 +612,75 @@ document.addEventListener('DOMContentLoaded', () => {
         updateSeekAria(current, duration);
     }
 
-    function loadSong(song, allowCors = true) {
+    function unbindAudioEvents(el) {
+        if (!el) return;
+        el.removeEventListener('timeupdate', handleTimeUpdate);
+        el.removeEventListener('loadedmetadata', handleLoadedMetadata);
+        el.removeEventListener('ended', handleEnded);
+        el.removeEventListener('play', handleAudioPlay);
+        el.removeEventListener('pause', handleAudioPause);
+        el.removeEventListener('error', handleAudioError);
+    }
+
+    function bindAudioEvents(el) {
+        if (!el || boundAudio === el) return;
+        unbindAudioEvents(boundAudio);
+        boundAudio = el;
+        el.addEventListener('timeupdate', handleTimeUpdate);
+        el.addEventListener('loadedmetadata', handleLoadedMetadata);
+        el.addEventListener('ended', handleEnded);
+        el.addEventListener('play', handleAudioPlay);
+        el.addEventListener('pause', handleAudioPause);
+        el.addEventListener('error', handleAudioError);
+    }
+
+    function detachElement(el) {
+        if (!el) return;
+        unbindAudioEvents(el);
+        if (boundAudio === el) boundAudio = null;
+        try { el.pause(); } catch {}
+        if (el.hasAttribute('src')) {
+            el.removeAttribute('src');
+            try { el.load(); } catch {}
+        }
+    }
+
+    function loadSong(song, allowCors = true, preservePosition = false) {
         if (!song) return;
         hasAudioError = false;
 
+        const savedVolume = volumeSlider
+            ? clampNumber(Number(volumeSlider.value) / 100, 0, 1, DEFAULT_VOLUME)
+            : clampNumber(activeAudio.volume, 0, 1, DEFAULT_VOLUME);
+        if (preservePosition) {
+            const cur = clampNumber(activeAudio.currentTime, 0, Number.MAX_SAFE_INTEGER, 0);
+            if (cur > 0) pendingSeekTime = cur;
+        } else {
+            wantPlayAfterFallback = false;
+        }
+
         if (allowCors && AudioCtx) {
-            audioPlayer.crossOrigin = 'anonymous';
+            if (nativeAudio) detachElement(nativeAudio);
+            activeAudio = corsAudio;
+            activeAudio.crossOrigin = 'anonymous';
             corsAttemptedForTrack = true;
             corsFallbackForTrack = false;
         } else {
-            audioPlayer.removeAttribute('crossorigin');
+            detachElement(corsAudio);
+            activeAudio = getNativeAudio();
+            activeAudio.removeAttribute('crossorigin');
             corsAttemptedForTrack = false;
             corsFallbackForTrack = true;
             analysisAvailable = false;
         }
 
-        audioPlayer.src = song.audioUrl;
+        bindAudioEvents(activeAudio);
+        try {
+            activeAudio.volume = savedVolume;
+        } catch {
+            // Read-only volume on some mobile browsers
+        }
+        activeAudio.src = song.audioUrl;
 
         const artAlt = `${song.title} album art`;
         if (albumArtCollapsed) {
@@ -623,14 +701,27 @@ document.addEventListener('DOMContentLoaded', () => {
             songArtistExpanded.textContent = song.artist;
         }
 
-        updateTimeDisplay(0, 0);
+        updateTimeDisplay(pendingSeekTime || 0, 0);
         if (waveformProgress) {
             waveformProgress.style.clipPath = 'inset(0 100% 0 0)';
         }
         if (smoothedBars) smoothedBars.fill(0);
+        updateVizModeAttr();
         renderVisualizationFrame();
 
         renderPlaylist();
+    }
+
+    function fallbackToNativeAudio(resumePlay) {
+        const currentSong = SONGS[currentSongIndex];
+        if (!currentSong || corsFallbackForTrack) return false;
+        wantPlayAfterFallback = false;
+        info('Switching track to native playback fallback (CORS unavailable for Web Audio analysis)');
+        loadSong(currentSong, false, true);
+        if (resumePlay) {
+            playSong();
+        }
+        return true;
     }
 
     function playSong() {
@@ -638,37 +729,55 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!currentSong) return;
 
         if (hasAudioError) {
-            loadSong(currentSong, !corsFallbackForTrack);
+            loadSong(currentSong, !corsFallbackForTrack, true);
         }
 
-        const playPromise = audioPlayer.play();
+        wantPlayAfterFallback = true;
+        const attemptAudio = activeAudio;
+        const playPromise = attemptAudio.play();
         if (playPromise && typeof playPromise.then === 'function') {
             playPromise
                 .then(() => {
+                    if (activeAudio !== attemptAudio) return;
                     hasAudioError = false;
+                    wantPlayAfterFallback = false;
                     // Connect Web Audio only AFTER playback succeeds with CORS enabled
                     initAudioAnalysis();
                     setPlayingUI(true);
                     stateManager.startAutosave(saveState);
                 })
                 .catch((err) => {
+                    if (activeAudio !== attemptAudio) return;
+                    if (err && err.name === 'NotAllowedError') {
+                        wantPlayAfterFallback = false;
+                        setPlayingUI(false);
+                        stateManager.stopAutosave();
+                        info('Autoplay blocked - click play to start audio');
+                        return;
+                    }
+                    // If CORS-enabled element failed (including when sourceNode was
+                    // already created by a previous CORS-compatible track), switch to
+                    // the separate untainted native <audio> element so audio is audible.
+                    if (corsAttemptedForTrack && !corsFallbackForTrack) {
+                        fallbackToNativeAudio(true);
+                        return;
+                    }
+                    wantPlayAfterFallback = false;
                     setPlayingUI(false);
                     stateManager.stopAutosave();
-                    if (err && err.name === 'NotAllowedError') {
-                        info('Autoplay blocked - click play to start audio');
-                    } else {
-                        logError('Audio Playback Error:', err);
-                        showPlaybackUnavailable();
-                    }
+                    logError('Audio Playback Error:', err);
+                    showPlaybackUnavailable();
                 });
         } else {
+            wantPlayAfterFallback = false;
             setPlayingUI(true);
             stateManager.startAutosave(saveState);
         }
     }
 
     function pauseSong() {
-        audioPlayer.pause();
+        wantPlayAfterFallback = false;
+        activeAudio.pause();
         setPlayingUI(false);
         stateManager.stopAutosave();
         saveState();
@@ -676,6 +785,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function showPlaybackUnavailable() {
         hasAudioError = true;
+        wantPlayAfterFallback = false;
         setPlayingUI(false);
         stateManager.stopAutosave();
         if (songArtistExpanded) {
@@ -685,7 +795,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function togglePlayPause(e) {
         if (e) e.stopPropagation();
-        if (isPlaying && !audioPlayer.paused) {
+        if (isPlaying && !activeAudio.paused) {
             pauseSong();
         } else {
             playSong();
@@ -709,8 +819,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function getCurrentState() {
-        const safeTime = clampNumber(audioPlayer.currentTime, 0, Number.MAX_SAFE_INTEGER, 0);
-        const safeVolume = clampNumber(audioPlayer.volume, 0, 1, DEFAULT_VOLUME);
+        const safeTime = clampNumber(activeAudio.currentTime, 0, Number.MAX_SAFE_INTEGER, 0);
+        const safeVolume = clampNumber(activeAudio.volume, 0, 1, DEFAULT_VOLUME);
         return {
             currentSongIndex,
             currentTime: safeTime,
@@ -730,6 +840,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!savedState) return false;
 
         currentSongIndex = savedState.currentSongIndex;
+        pendingSeekTime = savedState.currentTime > 0 ? savedState.currentTime : null;
         loadSong(SONGS[currentSongIndex]);
 
         const volPercent = Math.round(savedState.volume * 100);
@@ -737,28 +848,6 @@ document.addEventListener('DOMContentLoaded', () => {
             volumeSlider.value = String(volPercent);
         }
         applyVolume(volPercent);
-
-        if (savedState.currentTime > 0) {
-            pendingSeekTime = savedState.currentTime;
-            if (lastLoadedMetadataHandler) {
-                audioPlayer.removeEventListener('loadedmetadata', lastLoadedMetadataHandler);
-            }
-            lastLoadedMetadataHandler = () => {
-                if (pendingSeekTime !== null && Number.isFinite(audioPlayer.duration) && audioPlayer.duration > 0) {
-                    const clamped = Math.max(0, Math.min(pendingSeekTime, audioPlayer.duration));
-                    try {
-                        audioPlayer.currentTime = clamped;
-                    } catch {
-                        // Ignore seek errors before audio is seekable
-                    }
-                    updateTimeDisplay(clamped, audioPlayer.duration);
-                }
-                pendingSeekTime = null;
-                audioPlayer.removeEventListener('loadedmetadata', lastLoadedMetadataHandler);
-                lastLoadedMetadataHandler = null;
-            };
-            audioPlayer.addEventListener('loadedmetadata', lastLoadedMetadataHandler);
-        }
 
         setWidgetExpanded(savedState.isExpanded);
         setPlaylistOpen(savedState.isExpanded && savedState.isPlaylistOpen);
@@ -769,8 +858,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function updateProgress() {
-        const duration = audioPlayer.duration;
-        const currentTime = audioPlayer.currentTime;
+        const duration = activeAudio.duration;
+        const currentTime = activeAudio.currentTime;
         const safeDuration = Number.isFinite(duration) && duration > 0 ? duration : 0;
         const safeCurrent = clampNumber(currentTime, 0, safeDuration || Number.MAX_SAFE_INTEGER, 0);
 
@@ -785,11 +874,11 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function seekToTime(targetTime) {
-        const duration = audioPlayer.duration;
+        const duration = activeAudio.duration;
         if (!Number.isFinite(duration) || duration <= 0) return;
         const clamped = Math.max(0, Math.min(targetTime, duration));
         try {
-            audioPlayer.currentTime = clamped;
+            activeAudio.currentTime = clamped;
         } catch {
             return;
         }
@@ -800,7 +889,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!progressContainer) return;
         const rect = progressContainer.getBoundingClientRect();
         if (!rect.width) return;
-        const duration = audioPlayer.duration;
+        const duration = activeAudio.duration;
         if (!Number.isFinite(duration) || duration <= 0) return;
 
         const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
@@ -809,10 +898,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
     let isSeeking = false;
     function handleSeekKeydown(e) {
-        const duration = audioPlayer.duration;
+        const duration = activeAudio.duration;
         if (!Number.isFinite(duration) || duration <= 0) return;
         const step = e.shiftKey ? 15 : 5;
-        const current = clampNumber(audioPlayer.currentTime, 0, duration, 0);
+        const current = clampNumber(activeAudio.currentTime, 0, duration, 0);
 
         if (e.key === 'ArrowRight' || e.key === 'ArrowUp') {
             e.preventDefault();
@@ -832,7 +921,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function applyVolume(rawPercent) {
         const percent = clampNumber(rawPercent, 0, 100, DEFAULT_VOLUME * 100);
         try {
-            audioPlayer.volume = percent / 100;
+            activeAudio.volume = percent / 100;
         } catch {
             // Some mobile browsers (e.g., iOS Safari) treat audio.volume as read-only
         }
@@ -969,32 +1058,57 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    audioPlayer.addEventListener('timeupdate', updateProgress);
-    audioPlayer.addEventListener('loadedmetadata', () => {
-        updateTimeDisplay(audioPlayer.currentTime, audioPlayer.duration);
-    });
-    audioPlayer.addEventListener('ended', nextSong);
-    audioPlayer.addEventListener('play', () => {
+    function handleTimeUpdate(e) {
+        if (e && e.target !== activeAudio) return;
+        updateProgress();
+    }
+
+    function handleLoadedMetadata(e) {
+        if (e && e.target !== activeAudio) return;
+        if (pendingSeekTime !== null && Number.isFinite(activeAudio.duration) && activeAudio.duration > 0) {
+            const clamped = Math.max(0, Math.min(pendingSeekTime, activeAudio.duration));
+            try {
+                activeAudio.currentTime = clamped;
+            } catch {
+                // Ignore seek errors before audio is seekable
+            }
+            pendingSeekTime = null;
+        }
+        updateTimeDisplay(activeAudio.currentTime, activeAudio.duration);
+        renderVisualizationFrame();
+    }
+
+    function handleEnded(e) {
+        if (e && e.target !== activeAudio) return;
+        nextSong();
+    }
+
+    function handleAudioPlay(e) {
+        if (e && e.target !== activeAudio) return;
         if (!isPlaying) setPlayingUI(true);
         stateManager.startAutosave(saveState);
-    });
-    audioPlayer.addEventListener('pause', () => {
+    }
+
+    function handleAudioPause(e) {
+        if (e && e.target !== activeAudio) return;
         if (isPlaying) setPlayingUI(false);
         stateManager.stopAutosave();
         saveState();
-    });
-    audioPlayer.addEventListener('error', () => {
-        // Safe CORS fallback: if a track fails while crossOrigin='anonymous' is set,
-        // retry once WITHOUT CORS so audible playback is never sacrificed for visualization.
-        if (corsAttemptedForTrack && !corsFallbackForTrack && !sourceNode) {
-            const currentSong = SONGS[currentSongIndex];
-            if (currentSong) {
-                loadSong(currentSong, false);
-                return;
-            }
+    }
+
+    function handleAudioError(e) {
+        if (e && e.target !== activeAudio) return;
+        if (!activeAudio.getAttribute('src')) return;
+        // Safe CORS fallback: if a track fails while crossOrigin='anonymous' is set
+        // (even after a prior CORS-compatible track bound sourceNode to corsAudio),
+        // switch to the separate untainted native <audio> element so playback is
+        // never permanently silenced by a MediaElementAudioSourceNode.
+        if (corsAttemptedForTrack && !corsFallbackForTrack) {
+            fallbackToNativeAudio(wantPlayAfterFallback);
+            return;
         }
         showPlaybackUnavailable();
-    });
+    }
 
     // React to theme, visibility, resize, consent banner, and reduced-motion changes
     if (typeof MutationObserver !== 'undefined') {
