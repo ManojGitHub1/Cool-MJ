@@ -333,6 +333,10 @@ body:not(.light-mode) .playlist-playing-icon {
 .progress-container { 
   cursor: pointer; 
   padding: 10px 0; 
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  border-radius: 6px;
 }
 
 .waveform { 

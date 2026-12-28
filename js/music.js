@@ -532,9 +532,20 @@ document.addEventListener('DOMContentLoaded', () => {
         if (playlistBtn) playlistBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
     }
 
+    function updateSeekAria(current, duration) {
+        if (!progressContainer) return;
+        const safeDur = Number.isFinite(duration) && duration > 0 ? Math.floor(duration) : 0;
+        const safeCur = safeDur > 0 ? Math.floor(clampNumber(current, 0, safeDur, 0)) : 0;
+        progressContainer.setAttribute('aria-valuemin', '0');
+        progressContainer.setAttribute('aria-valuemax', String(safeDur));
+        progressContainer.setAttribute('aria-valuenow', String(safeCur));
+        progressContainer.setAttribute('aria-valuetext', `${formatTime(safeCur)} of ${formatTime(safeDur)}`);
+    }
+
     function updateTimeDisplay(current, duration) {
         if (currentTimeEl) currentTimeEl.textContent = formatTime(current);
         if (durationEl) durationEl.textContent = formatTime(duration);
+        updateSeekAria(current, duration);
     }
 
     function loadSong(song, allowCors = true) {
@@ -734,21 +745,49 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    function setProgress(e) {
+    function seekToTime(targetTime) {
+        const duration = audioPlayer.duration;
+        if (!Number.isFinite(duration) || duration <= 0) return;
+        const clamped = Math.max(0, Math.min(targetTime, duration));
+        try {
+            audioPlayer.currentTime = clamped;
+        } catch {
+            return;
+        }
+        updateProgress();
+    }
+
+    function setProgressFromClientX(clientX) {
         if (!progressContainer) return;
         const rect = progressContainer.getBoundingClientRect();
         if (!rect.width) return;
         const duration = audioPlayer.duration;
         if (!Number.isFinite(duration) || duration <= 0) return;
 
-        const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-        const newTime = ratio * duration;
-        try {
-            audioPlayer.currentTime = newTime;
-        } catch {
-            return;
+        const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+        seekToTime(ratio * duration);
+    }
+
+    let isSeeking = false;
+    function handleSeekKeydown(e) {
+        const duration = audioPlayer.duration;
+        if (!Number.isFinite(duration) || duration <= 0) return;
+        const step = e.shiftKey ? 15 : 5;
+        const current = clampNumber(audioPlayer.currentTime, 0, duration, 0);
+
+        if (e.key === 'ArrowRight' || e.key === 'ArrowUp') {
+            e.preventDefault();
+            seekToTime(current + step);
+        } else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') {
+            e.preventDefault();
+            seekToTime(current - step);
+        } else if (e.key === 'Home') {
+            e.preventDefault();
+            seekToTime(0);
+        } else if (e.key === 'End') {
+            e.preventDefault();
+            seekToTime(duration);
         }
-        updateProgress();
     }
 
     function applyVolume(rawPercent) {
@@ -907,11 +946,47 @@ document.addEventListener('DOMContentLoaded', () => {
         reducedMotionQuery.addEventListener('change', syncVisualizationLoop);
     }
 
-    if (progressContainer) progressContainer.addEventListener('click', setProgress);
+    if (progressContainer) {
+        progressContainer.setAttribute('role', 'slider');
+        progressContainer.setAttribute('tabindex', '0');
+        progressContainer.setAttribute('aria-label', 'Seek audio position');
+        updateSeekAria(0, 0);
+
+        progressContainer.addEventListener('pointerdown', (e) => {
+            if (e.button !== 0 && e.pointerType === 'mouse') return;
+            isSeeking = true;
+            if (typeof progressContainer.setPointerCapture === 'function') {
+                try { progressContainer.setPointerCapture(e.pointerId); } catch {}
+            }
+            setProgressFromClientX(e.clientX);
+        });
+        progressContainer.addEventListener('pointermove', (e) => {
+            if (!isSeeking) return;
+            setProgressFromClientX(e.clientX);
+        });
+        const stopSeeking = (e) => {
+            if (!isSeeking) return;
+            isSeeking = false;
+            if (typeof progressContainer.releasePointerCapture === 'function') {
+                try { progressContainer.releasePointerCapture(e.pointerId); } catch {}
+            }
+            debouncedSave();
+        };
+        progressContainer.addEventListener('pointerup', stopSeeking);
+        progressContainer.addEventListener('pointercancel', stopSeeking);
+        progressContainer.addEventListener('keydown', handleSeekKeydown);
+    }
     if (volumeSlider) {
+        volumeSlider.setAttribute('aria-label', 'Volume');
+        volumeSlider.setAttribute('aria-valuemin', '0');
+        volumeSlider.setAttribute('aria-valuemax', '100');
         volumeSlider.addEventListener('input', () => {
             applyVolume(volumeSlider.value);
             debouncedSave();
+        });
+        volumeSlider.addEventListener('change', () => {
+            applyVolume(volumeSlider.value);
+            saveState();
         });
     }
 
