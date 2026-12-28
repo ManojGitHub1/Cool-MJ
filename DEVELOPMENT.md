@@ -1,6 +1,14 @@
 # Development Guide
 
-## Cache Management
+> **Phase 2 Update (2026-12-28):** PWA installation, offline caching, and manual `?v=` cache-busting were retired on branch `develop`. `service-worker.js` is now a minimal self-unregistering **retirement script** that deletes only `cool-mj-*` caches and unregisters itself without intercepting network requests or forcing reloads. **Do NOT delete `service-worker.js`** until extended production rollout confirms legacy v1.0.x cached-client traffic is negligible and the product owner approves removal.
+>
+> To test locally without Python: serve the repository root with any static HTTP server (e.g., `npx serve` or a lightweight Node static server) and open `http://localhost:8000/index.html`. Do not send real Formspree submissions during testing.
+>
+> The sections below are preserved as **historical v1 documentation** describing the retired service worker and `?v=` versioning workflow.
+
+---
+
+## Cache Management (Historical — Retired in Phase 2)
 
 ### Problem
 When you make CSS/JS changes, browsers and service workers cache old versions, so users don't see updates immediately.

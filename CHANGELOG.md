@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [Unreleased] - Phase 2: Simplification & Cleanup (`develop`)
+
+### Removed
+- **Blog System (Complete Removal)**: Deleted `pages/blog.html`, `blog-posts.json`, `css/pages/blog.css`, `js/blog-init.js`, and `js/blog-renderer.js`; removed all blog navigation links, `404.html` blog link, `sitemap.xml` blog entries, `index.html` schema mention, `BLOG` constant, and blog meta configuration/helpers in `js/config/meta-config.js`. No retirement stub or redirects were created (old blog URLs fall through to `404.html`). Full blog history remains preserved in Git tag `legacy-v1`.
+- **PWA Installation & Offline Caching**: Deleted `manifest.json` and `offline.html`; removed `<link rel="manifest">`, `<meta name="theme-color">`, obsolete `?v=1.0.12` query parameters, and normal service worker registration from `js/script.js`.
+- **Excessive Analytics & Telemetry**: Deleted `js/analytics/scroll-tracker.js` and `js/analytics/error-tracker.js`; removed `trackEnhancedPageView()`, `FormTracker`, custom `form_submit` events, all 8 `music_*` `gtag()` calls, `theme_change` tracking, dead `404.html` `gtag` snippet, `project_image_view`, and unused `.tech-tag` listener.
+- **Verified Dead Code**: Removed unused exports/keys from `js/config/constants.js`, `js/utils/dom.js`, `js/utils/validators.js`, `js/utils/logger.js`, and unused schema/cleanup helpers from `js/meta-manager.js`.
+
+### Changed
+- **Service Worker Retirement**: Replaced `service-worker.js` at its original URL with a minimal self-unregistering retirement script that activates via `skipWaiting()`, deletes only `cool-mj-*` Cache Storage entries, unregisters only itself, omits any `fetch` handler, and does not forcibly reload client pages.
+- **Project Tracking**: Simplified `js/analytics/project-tracker.js` to track only active `.btn-project` link clicks (`view_code` / `live_demo`).
+
+### Preserved
+- Original homepage layout, typography, artwork (`Cloud.png`, `Mountain.webp`, `Shri_Krishna.jpeg`, `Sky.png`), animations, light/dark themes, music player functionality, contact form functionality, custom `404.html`, and all historical documentation.
+
+---
+
 ## [1.0.11] - 2025-11-27
 
 ### Fixed
