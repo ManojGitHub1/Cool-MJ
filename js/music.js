@@ -194,6 +194,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const collapseBtn = document.getElementById('collapse-btn');
     const playlistBtn = document.getElementById('playlist-btn');
     const closePlaylistBtn = document.getElementById('close-playlist-btn');
+    const playlistView = document.getElementById('playlist-view');
     const playlistContainer = document.getElementById('playlist-container');
 
     const progressContainer = document.getElementById('progress-container');
@@ -527,9 +528,47 @@ document.addEventListener('DOMContentLoaded', () => {
         syncVisualizationLoop();
     }
 
+    function updatePlaylistBounds() {
+        if (!playlistView) return;
+        const isMobile = window.matchMedia ? window.matchMedia('(max-width: 767px)').matches : window.innerWidth <= 767;
+        if (!isMobile || !widget.classList.contains('playlist-open')) {
+            playlistView.classList.remove('playlist-view--compact');
+            playlistView.style.removeProperty('--playlist-max-height');
+            return;
+        }
+
+        const vh = window.innerHeight || document.documentElement.clientHeight || 600;
+        const topGap = 10;
+        const betweenGap = 12;
+        let topLimit = topGap;
+
+        const consentBanner = document.getElementById('cool-mj-consent-banner');
+        if (consentBanner && !consentBanner.hidden) {
+            const bannerRect = consentBanner.getBoundingClientRect();
+            if (bannerRect.height > 0 && bannerRect.top < vh * 0.5) {
+                topLimit = Math.max(topLimit, Math.ceil(bannerRect.bottom) + topGap);
+            }
+        }
+
+        const expandedView = widget.querySelector('.expanded-view');
+        const expandedTop = expandedView ? expandedView.getBoundingClientRect().top : vh - 78;
+        const spaceAboveExpanded = Math.floor(expandedTop - betweenGap - topLimit);
+
+        if (spaceAboveExpanded >= 190) {
+            playlistView.classList.remove('playlist-view--compact');
+            playlistView.style.setProperty('--playlist-max-height', `${spaceAboveExpanded}px`);
+        } else {
+            const widgetBottom = 78;
+            const compactSpace = Math.max(160, Math.floor(vh - widgetBottom - topLimit));
+            playlistView.classList.add('playlist-view--compact');
+            playlistView.style.setProperty('--playlist-max-height', `${compactSpace}px`);
+        }
+    }
+
     function setPlaylistOpen(open) {
         widget.classList.toggle('playlist-open', open);
         if (playlistBtn) playlistBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        updatePlaylistBounds();
     }
 
     function updateSeekAria(current, duration) {
@@ -957,15 +996,45 @@ document.addEventListener('DOMContentLoaded', () => {
         showPlaybackUnavailable();
     });
 
-    // React to theme, visibility, resize, and reduced-motion changes
+    // React to theme, visibility, resize, consent banner, and reduced-motion changes
     if (typeof MutationObserver !== 'undefined') {
         const themeObserver = new MutationObserver(() => {
             renderVisualizationFrame();
         });
         themeObserver.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+
+        const consentObserver = new MutationObserver(() => {
+            if (widget.classList.contains('playlist-open')) {
+                updatePlaylistBounds();
+            }
+        });
+        const attachConsentObserver = (banner) => {
+            if (banner) {
+                consentObserver.observe(banner, { attributes: true, attributeFilter: ['hidden', 'class', 'style'] });
+            }
+        };
+        const existingBanner = document.getElementById('cool-mj-consent-banner');
+        if (existingBanner) {
+            attachConsentObserver(existingBanner);
+        } else {
+            const bodyChildObserver = new MutationObserver(() => {
+                const banner = document.getElementById('cool-mj-consent-banner');
+                if (banner) {
+                    attachConsentObserver(banner);
+                    bodyChildObserver.disconnect();
+                    if (widget.classList.contains('playlist-open')) {
+                        updatePlaylistBounds();
+                    }
+                }
+            });
+            bodyChildObserver.observe(document.body, { childList: true });
+        }
     }
     document.addEventListener('visibilitychange', syncVisualizationLoop);
-    window.addEventListener('resize', renderVisualizationFrame);
+    window.addEventListener('resize', () => {
+        renderVisualizationFrame();
+        updatePlaylistBounds();
+    });
     if (reducedMotionQuery && typeof reducedMotionQuery.addEventListener === 'function') {
         reducedMotionQuery.addEventListener('change', syncVisualizationLoop);
     }

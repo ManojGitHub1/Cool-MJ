@@ -642,10 +642,34 @@ body:not(.light-mode) .playlist-container::-webkit-scrollbar-track {
     width: 100%;
     max-width: 360px;
     box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    max-height: var(--playlist-max-height, calc(100dvh - 380px));
+    overflow: hidden;
+  }
+
+  #music-widget .playlist-view.playlist-view--compact {
+    position: fixed;
+    left: calc(14px + env(safe-area-inset-left, 0px));
+    right: calc(14px + env(safe-area-inset-right, 0px));
+    bottom: calc(78px + env(safe-area-inset-bottom, 0px));
+    width: auto;
+    max-width: 360px;
+    max-height: var(--playlist-max-height, calc(100dvh - 104px));
+    z-index: 1040;
   }
 
   #music-widget .playlist-container {
+    flex: 1 1 auto;
+    min-height: 0;
     max-height: 36vh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  #music-widget .playlist-view.playlist-view--compact .playlist-container {
+    max-height: none;
   }
 }
 
