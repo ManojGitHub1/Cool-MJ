@@ -7,7 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-## [Unreleased] - Phases 2, 3, 4 & 5 (`develop`)
+## [Unreleased] - Phases 2, 3, 4, 5 & 6 (`develop`)
+
+### Added (Phase 6)
+- Four static, no-JS-readable professional case study pages under `pages/`: `case-study-bingflix.html`, `case-study-insurance-mlops.html`, `case-study-fitness-tracker.html`, and `case-study-sku-profitability.html` with `TechArticle` JSON-LD and canonical URLs.
+- Shared scoped case study styles (`css/pages/case-study.css`) and zero-dependency interactive native SVG + HTML architecture/data-flow explorer (`js/case-study.js`) using safe DOM APIs, keyboard navigation, and reduced-motion support.
+- Verified local production assets under `images/projects/`: `bingflix-v2-architecture.png`, `insurance-mlops-workflow.png`, and freshly cropped PII-free Power BI report canvases (`sku-sales-analysis.png`, `sku-top-selling.png`).
+- `.btn-case-study` links on `pages/projects.html` (kept separate from `.btn-project` tracking hooks) and Developer Zone signature project links; updated `sitemap.xml` from 4 to 8 canonical URLs.
+
+### Fixed (Phase 6)
+- **Dual-element Web Audio fallback (`js/music.js`):** Separated CORS-compatible Web Audio analysis (`#audio-player`) from a lazy untainted native fallback (`#audio-player-native-fallback`) so switching from a CORS track to a non-CORS track never routes through `MediaElementAudioSourceNode` or silences playback.
+- **Short mobile playlist/consent overlap (`css/components/music-widget.css`, `js/music.js`):** Added `position: absolute` compact mode (`320×568`) and transition-immune `offsetHeight` + `ResizeObserver` bounds so `#playlist-view` clears both `#cool-mj-consent-banner` and `#themeToggle`.
+- **Explorer & diagram polish:** Fixed `js/case-study.js` to initialize single-panel `[data-panel]` explorers and routed Bingflix V2 CI/CD arrow cleanly around SQS.
+- Removed misleading `"UI preview coming soon"` text on Fitness Tracker in `pages/projects.html` and clarified SKU `Profit %` phrasing (`displayed dataset Profit %`) across `projects.html` and `developer.html`.
 
 ### Added (Phase 5)
 - Lightweight DPR-scaled single-`<canvas>` music visualization inside `.waveform`: SoundCloud-style rounded teal bars in light mode and restrained neon oscilloscope curve in dark mode, driven by native Web Audio API `AnalyserNode` when permitted and falling back honestly to a calm playback-progress bar/line when paused, reduced-motion, or analysis unavailable.

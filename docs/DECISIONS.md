@@ -1,7 +1,7 @@
 # Cool-MJ 2.0 — Product & Architecture Decisions
 
 > Decision log recording approved product, scope, and technical decisions.  
-> **Last Updated:** 2026-12-28
+> **Last Updated:** 2026-12-29
 
 | ID | Date | Decision | Rationale | Status |
 |---|---|---|---|---|
@@ -30,6 +30,9 @@
 | **ADR-021** | 2026-12-28 | **Withhold outdated résumé PDF & flag external repo credential hygiene** | Do **not** publish the old résumé PDF (contains private contact info and omits the Deloitte role). Owner reminded to remove/rotate the redacted plaintext local MySQL password committed in `FitnessTracker/fitnessTracker/src/main/resources/application.properties` (no secret value recorded in this repo). | Active Constraint |
 | **ADR-022** | 2026-12-28 | **Canvas + Web Audio `AnalyserNode` with post-`play()` CORS attach & honest progress fallback** | Renders a single DPR-scaled Canvas inside `.waveform` (light SoundCloud-style bars; dark neon oscilloscope). Attaches `createMediaElementSource` only inside `play()` `.then()` after `crossOrigin="anonymous"` succeeds, with automatic non-CORS retry fallback so playback is never silenced. Stops the single `rAF` loop when paused, collapsed, hidden, or under `prefers-reduced-motion`, showing a truthful flat/stationary playback-progress indicator instead of fake amplitude data. | Implemented (Phase 5) |
 | **ADR-023** | 2026-12-28 | **Preserve existing 9-track JioSaavn playlist pending permanent licensing decision** | All 9 existing `.mp4` URLs returned HTTP 200 with `Access-Control-Allow-Origin: *` and `Accept-Ranges: bytes`, proving technical CORS compatibility but **not** licensing permission. Existing playlist is preserved untouched during development; no commercial tracks were downloaded/self-hosted or silently swapped. Permanent compliant audio selection must be approved before Phase 8 production release. | Pending Owner Decision |
+| **ADR-024** | 2026-12-29 | **Dual-element Web Audio fallback & transition-immune mobile playlist bounds** | Keeps `#audio-player` strictly for CORS-compatible Web Audio analysis and lazily spawns an untainted `#audio-player-native-fallback` (never passed to `createMediaElementSource`) when a track lacks CORS headers, eliminating silent routing after switching tracks. Uses `position: absolute` compact mode on cramped screens (`320×568`) and `offsetHeight` + `ResizeObserver` bounds so `#playlist-view` clears both `#cool-mj-consent-banner` and `#themeToggle`. | Implemented (Phase 6) |
+| **ADR-025** | 2026-12-29 | **Static HTML case studies with zero-dependency interactive SVG/HTML explorers** | Dedicated `pages/case-study-*.html` pages keep all prose, tables, and SVG nodes readable without JavaScript while `js/case-study.js` adds keyboard-operable component inspection and tab switching via safe DOM APIs (no raw `innerHTML`, no diagramming library). Case Study buttons use `.btn-case-study` (not `.btn-project`) so GA4 `project-tracker.js` does not emit misleading `live_demo` events. | Implemented (Phase 6) |
+| **ADR-026** | 2026-12-29 | **Local verified diagrams & freshly cropped PII-free SKU Power BI canvases** | Copied verified repository diagram PNGs locally under `images/projects/` and freshly re-encoded cropped `sku-sales-analysis.png` / `sku-top-selling.png` strictly to the report canvas (removing `22BCE2311`, Power BI chrome, and source metadata). Fitness Tracker retains an honest architecture preview card (no fabricated screenshot). | Implemented (Phase 6) |
 
 ## Pending Product Owner Decisions
 
@@ -37,8 +40,8 @@
    - Provide a sanitized PDF reflecting **Software Engineer I at Deloitte** without private personal contact info before adding any résumé download link/tracking.
 2. **External `FitnessTracker` credential hygiene (outside Cool-MJ repo):**
    - Rotate/remove the redacted plaintext local MySQL password committed in `FitnessTracker/fitnessTracker/src/main/resources/application.properties`.
-3. **Cropped SKU Power BI visuals (optional, for Phase 6):**
-   - Decide whether to supply cropped/re-exported Power BI dashboard PNGs (without the `22BCE2311` title bar) for the SKU Profitability case study.
+3. **Cropped SKU Power BI visuals (completed in Phase 6):**
+   - Resolved via freshly re-encoded canvas crops (`images/projects/sku-sales-analysis.png`, `sku-top-selling.png`) free of `22BCE2311` and desktop chrome. Optional future item: export `.pbix` DAX formula for `order_details.Profit` (`74.0%` overall / `20.0%` Classic slice) to `.tmdl` / text for direct review.
 4. **GA4 & Formspree dashboard manual actions:**
    - Disable unnecessary GA4 Enhanced Measurement streams and review Formspree spam/notification/origin settings.
 5. **Music audio source licensing (pre-Phase 8 release blocker):**

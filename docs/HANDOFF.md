@@ -1,6 +1,6 @@
-# Cool-MJ 2.0 — Handoff & Phase 5 Summary
+# Cool-MJ 2.0 — Handoff & Phase 6 Summary
 
-> **Current Phase:** Phase 5 — Existing Music Player Refinement (Complete, Awaiting Review)  
+> **Current Phase:** Phase 6 — Project Case Studies & Interactive System Architecture (Complete, Awaiting Review)  
 > **Active Branch:** `develop`  
 > **Production Branch:** `master` (untouched at `f019dab1213a2c4923053499fb77338a4cb31b14`)  
 > **Archival Tag:** `legacy-v1` → `f019dab1213a2c4923053499fb77338a4cb31b14`  
@@ -10,53 +10,52 @@
 
 ---
 
-## 1. Phase 5 Commits on `develop` (Local Only — Not Pushed)
+## 1. Phase 6 Commits on `develop` (Local Only — Not Pushed)
 
-1. `4cc8aef` — `fix: improve music playback and state reliability`
-2. `596d574` — `feat: refine theme-specific music visualization`
-3. `0380e13` — `fix: refine music seeking and volume controls`
-4. `4adf242` — `fix: resolve mobile music widget overlap`
-5. `3d5b7a5` — `fix: improve music player accessibility`
-6. Final docs commit — `docs: update phase 5 handoff`
+1. `792d44b` — `fix: resolve remaining mobile playlist overlap`
+2. `bb5f78c` — `fix: ensure safe audio visualization fallback`
+3. `872f577` — `feat: establish shared project case study structure`
+4. `baac377` — `feat: add Bingflix architectural evolution case study`
+5. `24b2054` — `feat: add insurance MLOps case study`
+6. `99e6ed2` — `feat: add fitness tracker architecture case study`
+7. `06dee14` — `feat: add SKU profitability analytics case study`
+8. `d7c9df6` — `feat: integrate featured case study navigation`
+9. `96f5d00` — `fix: fix single-panel explorer init, mobile playlist anchor, and SVG edge routing`
+10. Final docs commit — `docs: update phase 6 handoff`
 
-*(Previous Phase 4 HEAD was `455b4a6`. `master` and `legacy-v1` remain untouched at `f019dab`.)*
-
----
-
-## 2. Verified Phase 5 Outcomes
-
-All verification scripts, temporary copyright-free `test-tone.wav`, screenshots, and browser profiles were generated **outside the Git repository** (`scratch/phase5-verify/`).
-
-- **Existing Audio Streams CORS Probe:** All **9/9** existing JioSaavn `.mp4` URLs returned `HTTP 200`, `Access-Control-Allow-Origin: *`, `Accept-Ranges: bytes`. *(HTTP/CORS availability does **not** prove licensing permission — see §3.)*
-- **Real Playback & Live Web Audio Visualization (using original 6s WAV test tone intercepted with CORS):**
-  - Light mode: SoundCloud-inspired rounded vertical bars, `vizMode: "live"`, `canvasSize: [290, 56]`, `nonTransparentPixels: 2036`, crisp played vs. unplayed distinction + vertical playhead.
-  - Dark mode: restrained neon oscilloscope curve, `vizMode: "live"`, zero excessive glow/particles.
-  - Paused: `vizMode: "progress"`, `requestAnimationFrame` loop stopped, calm stationary baseline (zero fake amplitude peaks).
-- **Seek, Volume & State:**
-  - Keyboard seek (`Home` → `0s`, `ArrowRight` → `5.05s`) & pointer seek (`50%` → `3.08s`, `aria-valuenow="3"`, `aria-valuetext="0:03 of 0:06"`), zero `NaN`/`Infinity`.
-  - Volume slider (`35` → `audio.volume: 0.35`, `aria-valuetext="35%"`).
-  - Playlist (`9` items, safe DOM APIs, no `innerHTML`), `Escape` closes playlist & returns focus to `#playlist-btn`.
-  - Non-default persistence across navigation (`index.html` → `developer.html`): `"Blinding Lights"`, `volume: 0.35`, `expanded: true`.
-  - Error recovery (mocked `404` audio): `"Audio unavailable"`, `paused: true`, `vizMode: "progress"`.
-  - Corrupt `musicPlayerState` recovery: rendered default `"Middle of the Night"` (`0:00 / 0:06`) with zero exceptions.
-- **Mobile Overlap & Overflow Matrix (18/18 checks: `320`, `375`, `390`, `430`, `768`, `1280` × `collapsed`, `expanded`, `playlist`):**
-  - **0** horizontal overflows (`overflowX: false` on all 18/18).
-  - **0** `#music-widget` / `#themeToggle` overlaps (all 18/18, desktop `>= 768px` positioning unchanged).
-  - **0** consent banner / `#themeToggle` overlaps (all 18/18).
-  - Minor edge note: on very short mobile screens while the **first-visit consent banner is still visible**, opening the **playlist drawer** can visually reach the top consent banner (`#playlist-view` opens upward with `z-index: 1001` below banner `1050`). Cleared immediately once visitor accepts/rejects consent.
-- **Errors:** `0` uncaught exceptions; `1` expected `NotSupportedError` console log solely from the deliberate `404` audio error-recovery test.
-- **Visual Preservation:** Original desktop light/dark homepage, `"I'm Manoj Jivanagi"`, `"A Programmer with Purpose."`, exact `<span class="pro">Pro</span>` styling, clouds, mountain, and widget positioning preserved unchanged.
+*(Previous Phase 5 HEAD was `25bd43e`. `master` and `legacy-v1` remain untouched at `f019dab`.)*
 
 ---
 
-## 3. Unresolved Decisions & Limitations
+## 2. Reviewed Source Repositories (Read-Only Clones in Scratch)
 
-- **Permanent audio-source licensing (CRITICAL before production release):** Existing playlist streams 9 copyrighted commercial songs via JioSaavn CDN. Decide compliant replacement tracks (royalty-free / Creative Commons / self-hosted original audio) before final Phase 8 release.
-- **Pending from Phase 4:** Cropped SKU Power BI screenshot (without `22BCE2311`), Fitness Tracker UI screenshot, redacted/updated public résumé PDF, and external `FitnessTracker/application.properties` password rotation.
-- **Browser note:** iOS Safari treats `audio.volume` as read-only (handled safely via `try/catch`). Automated audio test used a local synthesized WAV tone, not live commercial stream playback.
+- `ManojGitHub1/Movie-Recommendation-Bingflix` (`5e04cd7`) + original `dev1abhi/Bingflix-Website` (`c6e21c5`)
+- `ManojGitHub1/Vehicle-Insurance-MLOPS-Project` (`bf7f763`)
+- `ManojGitHub1/FitnessTracker` (`6b5c08a`) *(never read/reproduced `application.properties`)*
+- `ManojGitHub1/SKU-Profitability-Insights-PowerBI` (`636b1b8`) *(inspected `.pbix` `DiagramLayout` & `Report/Layout` statically)*
 
 ---
 
-## 4. Next Step — Phase 6 Preparation
+## 3. Verified Phase 6 Outcomes
 
-Await **ChatGPT and product owner review & approval** of Phase 5 before beginning **Phase 6 — Project Case Studies & Interactive System Architecture** (for the 4 approved featured projects: Bingflix V1→V2, Vehicle Insurance Fraud Detection MLOps, Full-Stack Healthcare/Fitness Tracker, and SKU-Level Profitability & Performance Analysis). **No push, merge to `master`, or deployment may occur without separate explicit approval.**
+All test scripts, synthesized WAV test tone, screenshots, and isolated Chrome profiles were stored **outside the Git repository** (`scratch/phase6-verify/`).
+
+- **Phase 5.1 (Short Mobile Playlist vs. Open Consent Banner):** Verified `0` overlaps and `0` horizontal overflow at `320×568` (compact mode: banner bottom `133`, playlist `143..490`, toggle `500..552`, scrollable) and `390×844` (normal mode: banner bottom `133`, playlist `143..390`, player `402..766`, toggle `776..828`).
+- **Phase 5.2 (Dual-Element Web Audio Fallback):** Track 0 (`ACAO: *`) played via `cors-webaudio` (`vizMode: "live"`, `0.88s`, vol `0.4`) → Track 1 (HTTP `200`, no `ACAO`) automatically switched to untainted `native-fallback` (`crossorigin` absent, `corsAudio` paused/cleared, `readyState: 4`, `error: null`, `1.13s`, vol `0.4`, `vizMode: "progress"`) → Track 2 (`ACAO: *`) resumed cleanly on `cors-webaudio` (`vizMode: "live"`, `0.91s`, `0` exceptions).
+- **4 Case Studies & Navigation:** All 4 pages load cleanly across `320×568`, `390×844`, `768×1024`, and `1280×800` with `0` horizontal overflows, valid light/dark themes, working `.btn-case-study` links on `projects.html` (kept separate from `.btn-project` so zero GA4 telemetry fires on internal links), Developer Zone card links, `7/7` local images loaded (`complete && naturalWidth > 0`), valid `TechArticle` JSON-LD, and `sitemap.xml` updated to `8` canonical URLs.
+- **Interactive Explorers & No-JS:** Verified Bingflix V1/V2 tab switching + `ArrowRight` keyboard + SQS node inspection; Vehicle Insurance Training/Inference/CI-CD tabs + SMOTEENN note; Fitness Tracker & SKU Profitability single-panel chip selection (fixed `[data-panel]` selector bug caught by browser test!). JS-disabled check on Bingflix rendered `h1`, all `6` `.cs-section` blocks, `10` SVG nodes, and `7,800` chars cleanly.
+- **Assets & Privacy:** Added local `images/projects/bingflix-v2-architecture.png`, `insurance-mlops-workflow.png`, and freshly cropped PII-free `sku-sales-analysis.png` / `sku-top-selling.png` (zero `22BCE2311`, zero Power BI chrome).
+- **Errors:** `0` console errors, `0` uncaught exceptions.
+
+---
+
+## 4. Unresolved Decisions & Limitations
+
+- **Permanent audio-source licensing (CRITICAL before Phase 8 release):** Existing 9 commercial JioSaavn streams remain preserved strictly as a development-state dependency (`ADR-023`).
+- **Pending items:** Updated public-safe résumé PDF, Fitness Tracker UI screenshot (optional), `order_details.Profit` DAX formula export from `.pbix` binary `DataModel`, and external `FitnessTracker/application.properties` credential rotation (separate repo task).
+
+---
+
+## 5. Next Step — Phase 7 Preparation
+
+Await **ChatGPT and product owner review & approval** of Phase 6 before beginning **Phase 7 — Engineering Journey & Developer Zone Integration** (visual timeline using verified 2015–2026 milestones in `docs/ROADMAP.md`). **No push, merge to `master`, or deployment may occur without separate explicit approval.**
