@@ -72,3 +72,25 @@ body:not(.light-mode) .moon-icon {
   opacity: 1;
   transform: rotate(0deg) scale(1);
 }
+
+/* ===== Mobile Sizing (keeps desktop >= 768px unchanged) ===== */
+@media (max-width: 767px) {
+  .theme-toggle-button {
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    right: calc(14px + env(safe-area-inset-right, 0px));
+    width: 52px;
+    height: 52px;
+  }
+
+  .theme-icon {
+    width: 26px;
+    height: 26px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-toggle-button,
+  .theme-icon {
+    transition: none;
+  }
+}
