@@ -4,19 +4,19 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <title>My Projects | Manoj</title>
-  <meta name="description" content="A detailed collection of projects where I've turned ideas into reality, showcasing my skills in development and design." />
+  <title>Projects | Manoj Jivanagi</title>
+  <meta name="description" content="Selected cloud-native, MLOps, full-stack, and data analytics projects by Manoj Jivanagi, including Bingflix, Vehicle Insurance MLOps, Full-Stack Fitness Tracker, and Power BI profitability analysis." />
   <link rel="canonical" href="https://manojgithub1.github.io/Cool-MJ/pages/projects.html" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Manoj Jivanagi" />
   <meta property="og:locale" content="en_US" />
-  <meta property="og:title" content="My Projects | Manoj" />
-  <meta property="og:description" content="A detailed collection of projects where I've turned ideas into reality, showcasing my skills in development and design." />
+  <meta property="og:title" content="Projects | Manoj Jivanagi" />
+  <meta property="og:description" content="Selected cloud-native, MLOps, full-stack, and data analytics projects by Manoj Jivanagi, including Bingflix, Vehicle Insurance MLOps, Full-Stack Fitness Tracker, and Power BI profitability analysis." />
   <meta property="og:url" content="https://manojgithub1.github.io/Cool-MJ/pages/projects.html" />
   <meta property="og:image" content="https://manojgithub1.github.io/Cool-MJ/images/ShareCard.png" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="My Projects | Manoj" />
-  <meta name="twitter:description" content="A detailed collection of projects where I've turned ideas into reality, showcasing my skills in development and design." />
+  <meta name="twitter:title" content="Projects | Manoj Jivanagi" />
+  <meta name="twitter:description" content="Selected cloud-native, MLOps, full-stack, and data analytics projects by Manoj Jivanagi, including Bingflix, Vehicle Insurance MLOps, Full-Stack Fitness Tracker, and Power BI profitability analysis." />
   <meta name="twitter:image" content="https://manojgithub1.github.io/Cool-MJ/images/ShareCard.png" />
   
   <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
@@ -35,9 +35,10 @@
   {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
-    "name": "Projects Portfolio",
-    "description": "Collection of web development projects by Manoj Jivanagi",
+    "name": "Projects | Manoj Jivanagi",
+    "description": "Selected cloud-native, MLOps, full-stack, and data analytics projects by Manoj Jivanagi.",
     "url": "https://manojgithub1.github.io/Cool-MJ/pages/projects.html",
+    "image": "https://manojgithub1.github.io/Cool-MJ/images/ShareCard.png",
     "author": {
       "@type": "Person",
       "name": "Manoj Jivanagi",
@@ -57,7 +58,7 @@
     <!-- Using dev-header for consistent header styles -->
     <header class="dev-header" data-aos="fade-down">
       <h1>My Work</h1>
-      <p class="header-subtitle">A collection of projects where I've turned ideas into reality.</p>
+      <p class="header-subtitle">Selected cloud-native, MLOps, full-stack, and data analytics projects.</p>
     </header>
 
     <!-- Added consistent navigation -->
@@ -68,92 +69,190 @@
       <a href="about.html">About Me</a>
     </nav>
 
-    <main class="projects-showcase">
+    <main>
+      <!-- Featured Projects Showcase -->
+      <section class="featured-projects" aria-labelledby="featured-projects-heading">
+        <h2 id="featured-projects-heading">Featured Projects</h2>
 
-      <!-- Project 1: Bingflix -->
-      <section class="project-entry" data-aos="fade-right">
-        <div class="project-image-column">
-          <a href="https://github.com/ManojGitHub1/Movie-Recommendation-Bingflix" target="_blank" rel="noopener noreferrer">
-            <img src="https://via.placeholder.com/800x600.png/ffffff/11999e?text=Bingflix+Screenshot" alt="Placeholder preview for the Bingflix movie recommendation system">
-          </a>
-        </div>
-        <div class="project-details-column">
-          <h3>Bingflix - Movie Recommendation System</h3>
-          <div class="project-description">
-            <p>An intelligent movie recommendation system that leverages machine learning to provide personalized suggestions based on user ratings and collaborative filtering techniques.</p>
-          </div>
-          <h4>Key Features:</h4>
-          <ul>
-            <li>ML model for content-based recommendations.</li>
-            <li>Clean, interactive web interface for user interaction.</li>
-            <li>Scalable architecture built for handling new data.</li>
-          </ul>
-          <p class="project-tech-stack">Python • Flask • Scikit-learn • Pandas • HTML/CSS</p>
-          <div class="project-links">
-            <a href="https://github.com/ManojGitHub1/Movie-Recommendation-Bingflix" class="btn-project" target="_blank" rel="noopener noreferrer">View Code</a>
-            <button type="button" class="btn-project disabled" disabled aria-disabled="true" title="No live demo available">Live Demo</button>
-          </div>
+        <div class="projects-showcase">
+          <!-- Project 1: Bingflix -->
+          <article class="project-entry" data-aos="fade-right">
+            <div class="project-image-column">
+              <a class="project-image-link" href="https://github.com/ManojGitHub1/Movie-Recommendation-Bingflix" target="_blank" rel="noopener noreferrer" aria-label="View Bingflix repository on GitHub">
+                <img class="project-diagram" src="https://github.com/user-attachments/assets/1ae854ea-fcb0-433f-a34e-6c1152d68148" alt="Bingflix V2 event-driven AWS architecture diagram showing API Gateway, Lambda, SQS, DynamoDB, SSM Parameter Store, ECR, and CodePipeline/CodeBuild workflow" loading="lazy">
+              </a>
+            </div>
+            <div class="project-details-column">
+              <h3>Bingflix — Cloud-Native Movie Recommendation Platform</h3>
+              <p class="project-meta">Nov 2024 – Sep 2025 • Collaborative Project</p>
+              <div class="project-description">
+                <p>A collaborative movie recommendation platform originally created by <a class="inline-attribution-link" href="https://github.com/dev1abhi/Bingflix-Website" target="_blank" rel="noopener noreferrer">Abhilash Sarangi (dev1abhi)</a>. Evolved from a V1 hybrid deployment on GCP Cloud Run into a V2 event-driven serverless architecture on AWS separating API requests from Python-based recommendation processing.</p>
+              </div>
+              <h4>Key Highlights:</h4>
+              <ul>
+                <li><strong>V1 hybrid foundation:</strong> Node.js/Express, Flask, Docker, GCP Cloud Run, Artifact Registry, MongoDB Atlas, Vercel, and JWT auth.</li>
+                <li><strong>V2 event-driven AWS:</strong> Lambda (Node.js API &amp; Python 3.11 container), API Gateway, SQS, DynamoDB, SSM Parameter Store, CodePipeline/CodeBuild, and ECR.</li>
+                <li><strong>Content-based recommendations:</strong> Python <code>scikit-learn</code> TF-IDF vectorization and cosine similarity using TMDB metadata.</li>
+              </ul>
+              <p class="project-tech-stack">Node.js • Express • Python • Scikit-learn • AWS Lambda • API Gateway • SQS • DynamoDB • GCP Cloud Run • Docker</p>
+              <div class="project-links">
+                <a href="https://github.com/ManojGitHub1/Movie-Recommendation-Bingflix" class="btn-project" target="_blank" rel="noopener noreferrer">View Code</a>
+              </div>
+            </div>
+          </article>
+
+          <!-- Project 2: Vehicle Insurance Fraud Detection -->
+          <article class="project-entry layout-reversed" data-aos="fade-left">
+            <div class="project-image-column">
+              <a class="project-image-link" href="https://github.com/ManojGitHub1/Vehicle-Insurance-MLOPS-Project" target="_blank" rel="noopener noreferrer" aria-label="View Vehicle Insurance MLOps repository on GitHub">
+                <img class="project-diagram" src="https://github.com/user-attachments/assets/d14f7784-4fc4-422a-aa7a-5c2b5d30741e" alt="Vehicle Insurance MLOps workflow diagram illustrating MongoDB data ingestion, model training, AWS S3 artifact storage, FastAPI serving, Docker packaging, and GitHub Actions CI/CD to AWS ECR and EC2" loading="lazy">
+              </a>
+            </div>
+            <div class="project-details-column">
+              <h3>Vehicle Insurance Fraud Detection — End-to-End MLOps</h3>
+              <p class="project-meta">End-to-End MLOps Pipeline</p>
+              <div class="project-description">
+                <p>An end-to-end machine learning operations pipeline for vehicle insurance fraud detection, automating data ingestion from MongoDB, model training with Scikit-learn, artifact storage in AWS S3, containerized FastAPI serving, and CI/CD deployment to AWS EC2 via GitHub Actions and ECR.</p>
+              </div>
+              <h4>Key Highlights:</h4>
+              <ul>
+                <li>Automated ingestion, validation, transformation, and <code>RandomForestClassifier</code> training with <code>imblearn</code> class-imbalance handling.</li>
+                <li>Data and model artifact persistence powered by MongoDB and AWS S3 (<code>boto3</code>).</li>
+                <li>Containerized FastAPI and Uvicorn prediction service packaged with Docker and deployed through GitHub Actions to AWS ECR and EC2.</li>
+              </ul>
+              <p class="project-tech-stack">Python • Scikit-learn • imblearn • Pandas • NumPy • MongoDB • AWS S3 • FastAPI • Uvicorn • Docker • GitHub Actions • ECR / EC2</p>
+              <div class="project-links">
+                <a href="https://github.com/ManojGitHub1/Vehicle-Insurance-MLOPS-Project" class="btn-project" target="_blank" rel="noopener noreferrer">View Code</a>
+              </div>
+            </div>
+          </article>
+
+          <!-- Project 3: Full-Stack Healthcare / Fitness Tracker -->
+          <article class="project-entry" data-aos="fade-right">
+            <div class="project-image-column">
+              <a class="project-preview-link" href="https://github.com/ManojGitHub1/FitnessTracker" target="_blank" rel="noopener noreferrer" aria-label="View Full-Stack Healthcare and Fitness Tracker repository on GitHub">
+                <div class="project-preview-card">
+                  <span class="project-preview-icon" aria-hidden="true"><i class='bx bx-pulse'></i></span>
+                  <p class="project-preview-title">Healthcare / Fitness Tracker</p>
+                  <p class="project-preview-stack">Angular 17 • Spring Boot 3 • MySQL • Chart.js</p>
+                  <span class="project-preview-note">UI preview coming soon</span>
+                </div>
+              </a>
+            </div>
+            <div class="project-details-column">
+              <h3>Full-Stack Healthcare / Fitness Tracker</h3>
+              <p class="project-meta">May – Sep 2024 • Full-Stack Web Application</p>
+              <div class="project-description">
+                <p>A full-stack application for logging workouts and tracking health metrics, pairing an Angular 17 frontend with <code>ng-zorro-antd</code> and Chart.js visualizations against a Spring Boot 3 backend persisted in MySQL via Spring Data JPA and Hibernate.</p>
+              </div>
+              <h4>Key Highlights:</h4>
+              <ul>
+                <li>Angular 17 frontend with <code>ng-zorro-antd</code> UI components and Chart.js progress visualizations.</li>
+                <li>Spring Boot 3 (Java 23) REST API using repository-based persistence with Spring Data JPA / Hibernate.</li>
+                <li>Relational MySQL schema supporting structured logging of activities and fitness progress.</li>
+              </ul>
+              <p class="project-tech-stack">Angular 17 • ng-zorro-antd • Chart.js • Spring Boot 3 • Java 23 • Spring Data JPA / Hibernate • MySQL</p>
+              <div class="project-links">
+                <a href="https://github.com/ManojGitHub1/FitnessTracker" class="btn-project" target="_blank" rel="noopener noreferrer">View Code</a>
+              </div>
+            </div>
+          </article>
+
+          <!-- Project 4: SKU-Level Profitability & Performance Analysis -->
+          <article class="project-entry layout-reversed" data-aos="fade-left">
+            <div class="project-image-column">
+              <a class="project-preview-link" href="https://github.com/ManojGitHub1/SKU-Profitability-Insights-PowerBI" target="_blank" rel="noopener noreferrer" aria-label="View SKU-Level Profitability Power BI repository on GitHub">
+                <div class="project-preview-card">
+                  <span class="project-preview-icon" aria-hidden="true"><i class='bx bx-bar-chart-alt-2'></i></span>
+                  <p class="project-preview-title">SKU-Level Profitability Analysis</p>
+                  <p class="project-preview-stack">Power BI Desktop • Power Query • DAX</p>
+                  <span class="project-preview-note">Power BI dashboard (pizza sales dataset) — cropped preview pending</span>
+                </div>
+              </a>
+            </div>
+            <div class="project-details-column">
+              <h3>SKU-Level Profitability &amp; Performance Analysis — Power BI</h3>
+              <p class="project-meta">Business Intelligence &amp; Data Analytics</p>
+              <div class="project-description">
+                <p>An interactive Power BI report built on a pizza sales dataset to examine order volume, category performance, monthly sales patterns, and SKU-level profitability using Power Query transformations and custom DAX measures.</p>
+              </div>
+              <h4>Analyzed Dataset Metrics (Pizza Sales Dataset):</h4>
+              <ul>
+                <li><strong>21,350 orders</strong> across the analyzed sample dataset <em>(dataset figures, not commercial revenue generated)</em>.</li>
+                <li><strong>$817.86K</strong> total dataset sales and <strong>74.0%</strong> dataset profit margin computed in DAX.</li>
+                <li><strong>$64K–$73K</strong> monthly sales range with interactive category and slice filtering.</li>
+              </ul>
+              <p class="project-tech-stack">Power BI Desktop • Power Query • DAX</p>
+              <div class="project-links">
+                <a href="https://github.com/ManojGitHub1/SKU-Profitability-Insights-PowerBI" class="btn-project" target="_blank" rel="noopener noreferrer">View Code</a>
+              </div>
+            </div>
+          </article>
         </div>
       </section>
 
-      <!-- Project 2: Fitness Tracker -->
-      <section class="project-entry layout-reversed" data-aos="fade-left">
-        <div class="project-image-column">
-          <a href="https://github.com/ManojGitHub1/FitnessTracker" target="_blank" rel="noopener noreferrer">
-            <img src="https://via.placeholder.com/800x600.png/ffffff/11999e?text=Fitness+Tracker+Dashboard" alt="Placeholder preview for the Fitness Tracker dashboard">
-          </a>
-        </div>
-        <div class="project-details-column">
-          <h3>Full-Stack Fitness Tracker</h3>
-          <div class="project-description">
-            <p>A comprehensive fitness application designed to help users track workouts, monitor progress, and visualize their health data through an intuitive dashboard.</p>
-          </div>
-          <h4>Key Features:</h4>
-          <ul>
-            <li>Secure user authentication and data management.</li>
-            <li>Dynamic data visualization with Chart.js.</li>
-            <li>Full CRUD functionality for workout logging.</li>
-          </ul>
-          <p class="project-tech-stack">Angular • Spring Boot • MySQL • Chart.js</p>
-          <div class="project-links">
-            <a href="https://github.com/ManojGitHub1/FitnessTracker" class="btn-project" target="_blank" rel="noopener noreferrer">View Code</a>
-            <button type="button" class="btn-project disabled" disabled aria-disabled="true" title="No live demo available">Live Demo</button>
-          </div>
+      <!-- Secondary Projects Grid -->
+      <section class="secondary-projects" aria-labelledby="more-projects-heading" data-aos="fade-up">
+        <h2 id="more-projects-heading">More Projects</h2>
+        <p class="section-subtitle">Earlier builds, analytics notebooks, and backend explorations.</p>
+
+        <div class="secondary-projects-grid">
+          <article class="secondary-project-card">
+            <div class="secondary-project-header">
+              <h3>Cool-MJ</h3>
+              <span class="secondary-project-period">Jun 2023 • First Project</span>
+            </div>
+            <p class="secondary-project-summary">My first software project — a personal static website deployed on GitHub Pages, preserving its original light-mode visual identity alongside a dark neon theme.</p>
+            <p class="secondary-project-tech">HTML5 • CSS3 • Vanilla JS • GitHub Pages</p>
+            <div class="secondary-project-links">
+              <a href="https://github.com/ManojGitHub1/Cool-MJ" class="secondary-project-link" target="_blank" rel="noopener noreferrer">View Code</a>
+              <a href="https://manojgithub1.github.io/Cool-MJ/" class="secondary-project-link" target="_blank" rel="noopener noreferrer">Live Site</a>
+            </div>
+          </article>
+
+          <article class="secondary-project-card">
+            <div class="secondary-project-header">
+              <h3>E-Commerce Sales Analysis</h3>
+              <span class="secondary-project-period">Aug – Sep 2024</span>
+            </div>
+            <p class="secondary-project-summary">Exploratory SQL and Python analysis loading e-commerce CSV data into MySQL and visualizing order patterns with Pandas, Seaborn, and Matplotlib in Jupyter Notebook.</p>
+            <p class="secondary-project-tech">MySQL • Python • mysql-connector-python • Pandas • Seaborn • Matplotlib • Jupyter Notebook</p>
+            <div class="secondary-project-links">
+              <a href="https://github.com/ManojGitHub1/SQL-Python-Ecommerce-Project" class="secondary-project-link" target="_blank" rel="noopener noreferrer">View Code</a>
+            </div>
+          </article>
+
+          <article class="secondary-project-card">
+            <div class="secondary-project-header">
+              <h3>FitKitty</h3>
+              <span class="secondary-project-period">Mobile App</span>
+            </div>
+            <p class="secondary-project-summary">Cross-platform BMI calculator built with Flutter and Dart to practice mobile UI layout and state management, crediting Angela Yu's Flutter course.</p>
+            <p class="secondary-project-tech">Flutter • Dart</p>
+            <div class="secondary-project-links">
+              <a href="https://github.com/ManojGitHub1/FitKitty" class="secondary-project-link" target="_blank" rel="noopener noreferrer">View Code</a>
+            </div>
+          </article>
+
+          <article class="secondary-project-card">
+            <div class="secondary-project-header">
+              <h3>Dart Frog Backend Prototype</h3>
+              <span class="secondary-project-period">Backend Prototype</span>
+            </div>
+            <p class="secondary-project-summary">Task-list backend API prototype built with Dart Frog exploring routing, WebSocket support, and PostgreSQL, Redis, and MongoDB client packages.</p>
+            <p class="secondary-project-tech">Dart • dart_frog • WebSocket • PostgreSQL • Redis • MongoDB</p>
+            <div class="secondary-project-links">
+              <a href="https://github.com/ManojGitHub1/DartFrogApp" class="secondary-project-link" target="_blank" rel="noopener noreferrer">View Code</a>
+            </div>
+          </article>
         </div>
       </section>
-
-      <!-- Project 3: MLOps Project -->
-      <section class="project-entry" data-aos="fade-right">
-        <div class="project-image-column">
-          <a href="https://github.com/ManojGitHub1/Vehicle-Insurance-MLOPS-Project" target="_blank" rel="noopener noreferrer">
-            <img src="https://via.placeholder.com/800x600.png/ffffff/11999e?text=MLOps+Pipeline" alt="Placeholder preview for the Vehicle Insurance MLOps pipeline">
-          </a>
-        </div>
-        <div class="project-details-column">
-          <h3>Vehicle Insurance MLOps Project</h3>
-          <div class="project-description">
-            <p>An end-to-end Machine Learning Operations project that automates the entire ML lifecycle, from data ingestion and model training to deployment and monitoring.</p>
-          </div>
-          <h4>Key Features:</h4>
-          <ul>
-            <li>CI/CD pipeline for automated training and deployment.</li>
-            <li>Experiment tracking and model versioning.</li>
-            <li>Deployed as a scalable API for real-world use.</li>
-          </ul>
-          <p class="project-tech-stack">MLOps • CI/CD • Python • Scikit-learn • Docker</p>
-          <div class="project-links">
-            <a href="https://github.com/ManojGitHub1/Vehicle-Insurance-MLOPS-Project" class="btn-project" target="_blank" rel="noopener noreferrer">View Code</a>
-            <button type="button" class="btn-project disabled" disabled aria-disabled="true" title="No live demo available">Live Demo</button>
-          </div>
-        </div>
-      </section>
-
     </main>
     
     <!-- Using dev-footer for consistent footer styles -->
     <footer class="dev-footer" data-aos="fade-up">
       <p class="footer-text">Curious about my process? Let's connect!</p>
-      <p class="copyright">© 2025 Manoj Jivanagi. All Rights Reserved.</p>
+      <p class="copyright">© 2023–2026 Manoj Jivanagi. All Rights Reserved.</p>
     </footer>
   </div>
   
