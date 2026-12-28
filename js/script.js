@@ -398,39 +398,4 @@ document.addEventListener("DOMContentLoaded", function () {
   if (form) {
     form.addEventListener("submit", handleSubmit);
   }
-
-  // =================================================================
-  // SERVICE WORKER REGISTRATION (PWA)
-  // =================================================================
-  
-  /**
-   * Register service worker for PWA functionality
-   * Provides offline caching and app-like experience
-   */
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      // Use relative path for local development and absolute for production
-      const swPath = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
-        ? './service-worker.js'
-        : '/Cool-MJ/service-worker.js';
-      
-      navigator.serviceWorker.register(swPath)
-        .then((registration) => {
-          console.log('[PWA] Service Worker registered successfully:', registration.scope);
-          
-          // Check for updates
-          registration.addEventListener('updatefound', () => {
-            const newWorker = registration.installing;
-            newWorker.addEventListener('statechange', () => {
-              if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
-                console.log('[PWA] New version available! Refresh to update.');
-              }
-            });
-          });
-        })
-        .catch((error) => {
-          console.error('[PWA] Service Worker registration failed:', error);
-        });
-    });
-  }
 });
