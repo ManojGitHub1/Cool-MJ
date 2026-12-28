@@ -197,10 +197,281 @@ document.addEventListener('DOMContentLoaded', () => {
     const playlistContainer = document.getElementById('playlist-container');
 
     const progressContainer = document.getElementById('progress-container');
+    const waveformEl = progressContainer?.querySelector('.waveform') || null;
     const waveformProgress = document.getElementById('waveform-progress');
     const currentTimeEl = document.getElementById('current-time');
     const durationEl = document.getElementById('duration');
     const volumeSlider = document.getElementById('volume-slider');
+
+    // --- 2b. LIGHTWEIGHT CANVAS VISUALIZATION & WEB AUDIO STATE ---
+    const reducedMotionQuery = window.matchMedia
+        ? window.matchMedia('(prefers-reduced-motion: reduce)')
+        : null;
+    const AudioCtx = window.AudioContext || window.webkitAudioContext || null;
+
+    let canvas = null;
+    let ctx = null;
+    let audioCtx = null;
+    let analyser = null;
+    let sourceNode = null;
+    let freqData = null;
+    let timeData = null;
+    let smoothedBars = null;
+    let analysisAvailable = false;
+    let corsAttemptedForTrack = false;
+    let corsFallbackForTrack = false;
+    let rafId = null;
+
+    if (waveformEl) {
+        canvas = document.createElement('canvas');
+        canvas.className = 'waveform-canvas';
+        canvas.setAttribute('aria-hidden', 'true');
+        waveformEl.appendChild(canvas);
+        waveformEl.classList.add('waveform--canvas-active');
+        waveformEl.dataset.vizMode = 'progress';
+        ctx = canvas.getContext('2d');
+    }
+
+    function isLightMode() {
+        return document.body.classList.contains('light-mode');
+    }
+
+    function prefersReducedMotion() {
+        return Boolean(reducedMotionQuery && reducedMotionQuery.matches);
+    }
+
+    function sizeCanvas() {
+        if (!canvas || !waveformEl || !ctx) return { width: 0, height: 0 };
+        const rect = waveformEl.getBoundingClientRect();
+        const width = Math.max(0, Math.round(rect.width));
+        const height = Math.max(0, Math.round(rect.height));
+        if (!width || !height) return { width: 0, height: 0 };
+
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const targetW = Math.round(width * dpr);
+        const targetH = Math.round(height * dpr);
+        if (canvas.width !== targetW || canvas.height !== targetH) {
+            canvas.width = targetW;
+            canvas.height = targetH;
+        }
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return { width, height };
+    }
+
+    function initAudioAnalysis() {
+        if (!AudioCtx || corsFallbackForTrack || !corsAttemptedForTrack) {
+            analysisAvailable = false;
+            updateVizModeAttr();
+            return;
+        }
+        try {
+            if (!audioCtx) {
+                audioCtx = new AudioCtx();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume().catch(() => {});
+            }
+            if (!sourceNode) {
+                sourceNode = audioCtx.createMediaElementSource(audioPlayer);
+                analyser = audioCtx.createAnalyser();
+                analyser.fftSize = 256;
+                analyser.smoothingTimeConstant = 0.78;
+                sourceNode.connect(analyser);
+                analyser.connect(audioCtx.destination);
+                freqData = new Uint8Array(analyser.frequencyBinCount);
+                timeData = new Uint8Array(analyser.fftSize);
+                smoothedBars = new Float32Array(44);
+            }
+            analysisAvailable = Boolean(analyser);
+        } catch (err) {
+            logError('Web Audio analysis unavailable, falling back to progress display:', err);
+            analysisAvailable = false;
+        }
+        updateVizModeAttr();
+    }
+
+    function updateVizModeAttr() {
+        if (!waveformEl) return;
+        const live = analysisAvailable && isPlaying && !prefersReducedMotion() && !corsFallbackForTrack;
+        waveformEl.dataset.vizMode = live ? 'live' : 'progress';
+    }
+
+    function getProgressRatio() {
+        const d = audioPlayer.duration;
+        const t = audioPlayer.currentTime;
+        if (!Number.isFinite(d) || d <= 0 || !Number.isFinite(t) || t <= 0) return 0;
+        return Math.max(0, Math.min(1, t / d));
+    }
+
+    function drawRoundedBar(x, y, w, h, r) {
+        const radius = Math.min(r, w / 2, h / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + radius, y);
+        ctx.lineTo(x + w - radius, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + radius);
+        ctx.lineTo(x + w, y + h - radius);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
+        ctx.lineTo(x + radius, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - radius);
+        ctx.lineTo(x, y + radius);
+        ctx.quadraticCurveTo(x, y, x + radius, y);
+        ctx.closePath();
+        ctx.fill();
+    }
+
+    function drawLightWaveform(width, height, progress, live) {
+        const barCount = 44;
+        const gap = 2.5;
+        const barWidth = Math.max(2, (width - gap * (barCount - 1)) / barCount);
+        const midY = height / 2;
+        const maxBarH = height - 10;
+        const playedX = width * progress;
+
+        if (live && analyser && freqData && smoothedBars) {
+            analyser.getByteFrequencyData(freqData);
+        }
+
+        for (let i = 0; i < barCount; i++) {
+            const x = i * (barWidth + gap);
+            let barHeight = 6; // Honest calm baseline height (no fake peaks)
+
+            if (live && analyser && freqData && smoothedBars) {
+                const startBin = Math.floor((i / barCount) * (freqData.length * 0.72));
+                const endBin = Math.max(startBin + 1, Math.floor(((i + 1) / barCount) * (freqData.length * 0.72)));
+                let sum = 0;
+                for (let b = startBin; b < endBin; b++) sum += freqData[b];
+                const normalized = (sum / (endBin - startBin)) / 255;
+                smoothedBars[i] = smoothedBars[i] * 0.55 + normalized * 0.45;
+                barHeight = Math.max(6, Math.min(maxBarH, smoothedBars[i] * maxBarH * 1.15));
+            }
+
+            const y = midY - barHeight / 2;
+            const isPlayed = (x + barWidth / 2) <= playedX;
+            ctx.fillStyle = isPlayed ? '#11999e' : 'rgba(61, 74, 73, 0.24)';
+            drawRoundedBar(x, y, barWidth, barHeight, 2);
+        }
+
+        // Crisp vertical playhead indicator
+        const headX = Math.max(1, Math.min(width - 1, playedX));
+        ctx.fillStyle = '#0d7a7e';
+        ctx.fillRect(headX - 0.75, 4, 1.5, height - 8);
+    }
+
+    function drawDarkOscilloscope(width, height, progress, live) {
+        const midY = height / 2;
+        const playedX = width * progress;
+
+        // Subtle baseline track
+        ctx.save();
+        ctx.strokeStyle = 'rgba(100, 255, 218, 0.2)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(0, midY);
+        ctx.lineTo(width, midY);
+        ctx.stroke();
+
+        // Real oscilloscope curve when live analysis is active
+        if (live && analyser && timeData) {
+            analyser.getByteTimeDomainData(timeData);
+            const grad = ctx.createLinearGradient(0, 0, width, 0);
+            grad.addColorStop(0, '#64ffda');
+            grad.addColorStop(1, '#00d9ff');
+
+            ctx.strokeStyle = grad;
+            ctx.lineWidth = 2;
+            ctx.lineJoin = 'round';
+            ctx.lineCap = 'round';
+            ctx.shadowColor = 'rgba(100, 255, 218, 0.55)';
+            ctx.shadowBlur = 6;
+            ctx.beginPath();
+
+            const step = width / (timeData.length - 1);
+            for (let i = 0; i < timeData.length; i++) {
+                const v = (timeData[i] - 128) / 128;
+                const x = i * step;
+                const y = midY + v * (height * 0.42);
+                if (i === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+        }
+
+        // Played progress highlight line along baseline
+        if (playedX > 0) {
+            ctx.shadowBlur = live ? 4 : 0;
+            ctx.shadowColor = 'rgba(100, 255, 218, 0.45)';
+            ctx.strokeStyle = '#64ffda';
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.moveTo(0, midY);
+            ctx.lineTo(playedX, midY);
+            ctx.stroke();
+        }
+
+        // Playhead dot
+        const headX = Math.max(2, Math.min(width - 2, playedX));
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = '#64ffda';
+        ctx.beginPath();
+        ctx.arc(headX, midY, 3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+    }
+
+    function renderVisualizationFrame() {
+        if (!canvas || !ctx) return;
+        const { width, height } = sizeCanvas();
+        if (!width || !height) return;
+
+        ctx.clearRect(0, 0, width, height);
+        const progress = getProgressRatio();
+        const live = analysisAvailable && isPlaying && !prefersReducedMotion() && !corsFallbackForTrack;
+
+        if (isLightMode()) {
+            drawLightWaveform(width, height, progress, live);
+        } else {
+            drawDarkOscilloscope(width, height, progress, live);
+        }
+    }
+
+    function stopVisualizationLoop() {
+        if (rafId !== null) {
+            cancelAnimationFrame(rafId);
+            rafId = null;
+        }
+    }
+
+    function shouldAnimate() {
+        return (
+            Boolean(canvas && ctx) &&
+            isPlaying &&
+            widget.classList.contains('expanded') &&
+            !document.hidden &&
+            !prefersReducedMotion() &&
+            analysisAvailable &&
+            !corsFallbackForTrack
+        );
+    }
+
+    function syncVisualizationLoop() {
+        updateVizModeAttr();
+        if (shouldAnimate()) {
+            if (rafId !== null) return;
+            const tick = () => {
+                if (!shouldAnimate()) {
+                    rafId = null;
+                    renderVisualizationFrame();
+                    return;
+                }
+                renderVisualizationFrame();
+                rafId = requestAnimationFrame(tick);
+            };
+            rafId = requestAnimationFrame(tick);
+        } else {
+            stopVisualizationLoop();
+            renderVisualizationFrame();
+        }
+    }
 
     // --- 3. STATE & PERSISTENCE ---
     const stateManager = new MusicPlayerState();
@@ -242,6 +513,7 @@ document.addEventListener('DOMContentLoaded', () => {
         isPlaying = playing;
         widget.classList.toggle('playing', playing);
         setPlayButtonState(playing);
+        syncVisualizationLoop();
         renderPlaylist();
     }
 
@@ -252,6 +524,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (playlistBtn) playlistBtn.setAttribute('aria-expanded', 'false');
         }
         if (expandBtn) expandBtn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+        syncVisualizationLoop();
     }
 
     function setPlaylistOpen(open) {
@@ -264,9 +537,21 @@ document.addEventListener('DOMContentLoaded', () => {
         if (durationEl) durationEl.textContent = formatTime(duration);
     }
 
-    function loadSong(song) {
+    function loadSong(song, allowCors = true) {
         if (!song) return;
         hasAudioError = false;
+
+        if (allowCors && AudioCtx) {
+            audioPlayer.crossOrigin = 'anonymous';
+            corsAttemptedForTrack = true;
+            corsFallbackForTrack = false;
+        } else {
+            audioPlayer.removeAttribute('crossorigin');
+            corsAttemptedForTrack = false;
+            corsFallbackForTrack = true;
+            analysisAvailable = false;
+        }
+
         audioPlayer.src = song.audioUrl;
 
         const artAlt = `${song.title} album art`;
@@ -292,6 +577,8 @@ document.addEventListener('DOMContentLoaded', () => {
         if (waveformProgress) {
             waveformProgress.style.clipPath = 'inset(0 100% 0 0)';
         }
+        if (smoothedBars) smoothedBars.fill(0);
+        renderVisualizationFrame();
 
         renderPlaylist();
     }
@@ -301,7 +588,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!currentSong) return;
 
         if (hasAudioError) {
-            loadSong(currentSong);
+            loadSong(currentSong, !corsFallbackForTrack);
         }
 
         const playPromise = audioPlayer.play();
@@ -309,6 +596,8 @@ document.addEventListener('DOMContentLoaded', () => {
             playPromise
                 .then(() => {
                     hasAudioError = false;
+                    // Connect Web Audio only AFTER playback succeeds with CORS enabled
+                    initAudioAnalysis();
                     setPlayingUI(true);
                     stateManager.startAutosave(saveState);
                 })
@@ -440,6 +729,9 @@ document.addEventListener('DOMContentLoaded', () => {
             waveformProgress.style.clipPath = `inset(0 ${Math.max(0, Math.min(100, 100 - pct))}% 0 0)`;
         }
         updateTimeDisplay(safeCurrent, safeDuration);
+        if (rafId === null) {
+            renderVisualizationFrame();
+        }
     }
 
     function setProgress(e) {
@@ -590,8 +882,30 @@ document.addEventListener('DOMContentLoaded', () => {
         saveState();
     });
     audioPlayer.addEventListener('error', () => {
+        // Safe CORS fallback: if a track fails while crossOrigin='anonymous' is set,
+        // retry once WITHOUT CORS so audible playback is never sacrificed for visualization.
+        if (corsAttemptedForTrack && !corsFallbackForTrack && !sourceNode) {
+            const currentSong = SONGS[currentSongIndex];
+            if (currentSong) {
+                loadSong(currentSong, false);
+                return;
+            }
+        }
         showPlaybackUnavailable();
     });
+
+    // React to theme, visibility, resize, and reduced-motion changes
+    if (typeof MutationObserver !== 'undefined') {
+        const themeObserver = new MutationObserver(() => {
+            renderVisualizationFrame();
+        });
+        themeObserver.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+    }
+    document.addEventListener('visibilitychange', syncVisualizationLoop);
+    window.addEventListener('resize', renderVisualizationFrame);
+    if (reducedMotionQuery && typeof reducedMotionQuery.addEventListener === 'function') {
+        reducedMotionQuery.addEventListener('change', syncVisualizationLoop);
+    }
 
     if (progressContainer) progressContainer.addEventListener('click', setProgress);
     if (volumeSlider) {
@@ -602,6 +916,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     window.addEventListener('beforeunload', () => {
+        stopVisualizationLoop();
         saveState();
         stateManager.stopAutosave();
     });
@@ -615,5 +930,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     renderPlaylist();
+    renderVisualizationFrame();
     info('🎵 Global Music Player initialized with state persistence');
 });
