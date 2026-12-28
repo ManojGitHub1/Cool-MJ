@@ -1,0 +1,264 @@
+/* =================================================================
+   ANALYTICS CONSENT BANNER & FOOTER PRIVACY TRIGGER
+   Theme-compatible (body.light-mode & body:not(.light-mode)),
+   zero layout shift, clear of fixed music widget & theme toggle.
+   ================================================================= */
+
+.consent-banner {
+  --consent-bg: rgba(251, 253, 253, 0.94);
+  --consent-border: rgba(17, 153, 158, 0.3);
+  --consent-shadow: 0 10px 30px rgba(17, 153, 158, 0.16), 0 2px 10px rgba(0, 0, 0, 0.08);
+  --consent-text: #3d4a49;
+  --consent-muted: #516463;
+  --consent-btn-bg: #e4f9f5;
+  --consent-btn-text: #0d7a7e;
+  --consent-btn-border: #11999e;
+  --consent-btn-hover-bg: #11999e;
+  --consent-btn-hover-text: #ffffff;
+  --consent-btn-active-bg: #0d7a7e;
+  --consent-btn-active-text: #ffffff;
+  --consent-focus: #0d7a7e;
+  --consent-status-bg: rgba(17, 153, 158, 0.12);
+  --consent-status-text: #0d7a7e;
+
+  position: fixed;
+  top: 10px;
+  left: 10px;
+  right: 10px;
+  bottom: auto;
+  z-index: 1050;
+  box-sizing: border-box;
+  width: auto;
+  max-width: 540px;
+  margin: 0 auto;
+  padding: 11px 14px;
+  border-radius: 16px;
+  border: 1px solid var(--consent-border);
+  background: var(--consent-bg);
+  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  box-shadow: var(--consent-shadow);
+  color: var(--consent-text);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  text-align: left;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.consent-banner[hidden] {
+  display: none;
+}
+
+/* Desktop (1024px+): bottom bar strictly between expanded music widget
+   (left: 30px; width: 340px => 370px) and theme toggle
+   (right: 30px; width: 64px => right edge 94px). */
+@media (min-width: 1024px) {
+  .consent-banner {
+    top: auto;
+    bottom: 24px;
+    left: 390px;
+    right: 114px;
+    max-width: 560px;
+    padding: 12px 16px;
+  }
+}
+
+.consent-banner-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.consent-copy {
+  margin: 0;
+  color: var(--consent-text);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+.consent-close {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  margin: -3px -4px 0 0;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--consent-muted);
+  font-size: 1.15rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.consent-close[hidden] {
+  display: none;
+}
+
+.consent-close:hover {
+  background: var(--consent-status-bg);
+  color: var(--consent-text);
+}
+
+.consent-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.consent-meta[hidden] {
+  display: none;
+}
+
+.consent-status {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--consent-status-bg);
+  color: var(--consent-status-text);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.consent-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+/* Equal-weight, equal-prominence Reject and Accept controls */
+.consent-btn {
+  flex: 1 1 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 34px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1.5px solid var(--consent-btn-border);
+  background: var(--consent-btn-bg);
+  color: var(--consent-btn-text);
+  font-family: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.consent-btn:hover {
+  background: var(--consent-btn-hover-bg);
+  color: var(--consent-btn-hover-text);
+}
+
+.consent-btn[aria-pressed='true'] {
+  background: var(--consent-btn-active-bg);
+  color: var(--consent-btn-active-text);
+  border-color: var(--consent-btn-active-bg);
+}
+
+.consent-btn[aria-pressed='true']::before {
+  content: '✓';
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.consent-btn:focus-visible,
+.consent-close:focus-visible,
+.consent-privacy-link:focus-visible {
+  outline: 2px solid var(--consent-focus);
+  outline-offset: 2px;
+}
+
+.consent-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ===== Subtle Footer Privacy Trigger ===== */
+.consent-footer-control {
+  margin-top: 8px;
+  text-align: center;
+}
+
+.consent-privacy-link {
+  --consent-focus: #0d7a7e;
+  display: inline-block;
+  padding: 3px 8px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: #243433;
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 400;
+  line-height: 1.4;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  opacity: 0.85;
+  cursor: pointer;
+  transition: opacity 0.2s ease, color 0.2s ease;
+}
+
+.consent-privacy-link:hover {
+  opacity: 1;
+}
+
+footer.dev-footer .consent-privacy-link {
+  color: #3d4a49;
+}
+
+/* ===== Dark / Neon Mode Overrides ===== */
+body:not(.light-mode) .consent-banner {
+  --consent-bg: rgba(17, 34, 64, 0.92);
+  --consent-border: rgba(100, 255, 218, 0.35);
+  --consent-shadow: 0 12px 36px rgba(2, 12, 27, 0.72), 0 0 22px rgba(0, 255, 255, 0.14);
+  --consent-text: #e0e6ed;
+  --consent-muted: #a8b2d1;
+  --consent-btn-bg: rgba(100, 255, 218, 0.1);
+  --consent-btn-text: #64ffda;
+  --consent-btn-border: rgba(100, 255, 218, 0.52);
+  --consent-btn-hover-bg: rgba(100, 255, 218, 0.22);
+  --consent-btn-hover-text: #e6fff9;
+  --consent-btn-active-bg: #64ffda;
+  --consent-btn-active-text: #0a192f;
+  --consent-focus: #64ffda;
+  --consent-status-bg: rgba(100, 255, 218, 0.14);
+  --consent-status-text: #64ffda;
+}
+
+body:not(.light-mode) .consent-privacy-link,
+body:not(.light-mode) footer.dev-footer .consent-privacy-link {
+  --consent-focus: #64ffda;
+  color: #64ffda;
+  text-shadow: 0 0 10px rgba(100, 255, 218, 0.3);
+}
+
+/* ===== Reduced Motion ===== */
+@media (prefers-reduced-motion: reduce) {
+  .consent-banner,
+  .consent-btn,
+  .consent-close,
+  .consent-privacy-link {
+    transition: none;
+    animation: none;
+  }
+}
