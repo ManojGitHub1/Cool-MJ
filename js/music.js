@@ -562,6 +562,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const vh = window.innerHeight || document.documentElement.clientHeight || 600;
         const topGap = 10;
         const betweenGap = 12;
+        const widgetBottom = 78;
         let topLimit = topGap;
 
         const consentBanner = document.getElementById('cool-mj-consent-banner');
@@ -572,15 +573,16 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }
 
+        // Compute resting expanded top from layout height (immune to mid-transition transforms)
         const expandedView = widget.querySelector('.expanded-view');
-        const expandedTop = expandedView ? expandedView.getBoundingClientRect().top : vh - 78;
-        const spaceAboveExpanded = Math.floor(expandedTop - betweenGap - topLimit);
+        const expandedHeight = expandedView ? (expandedView.offsetHeight || 295) : 295;
+        const restingExpandedTop = vh - widgetBottom - expandedHeight;
+        const spaceAboveExpanded = Math.floor(restingExpandedTop - betweenGap - topLimit);
 
         if (spaceAboveExpanded >= 190) {
             playlistView.classList.remove('playlist-view--compact');
             playlistView.style.setProperty('--playlist-max-height', `${spaceAboveExpanded}px`);
         } else {
-            const widgetBottom = 78;
             const compactSpace = Math.max(160, Math.floor(vh - widgetBottom - topLimit));
             playlistView.classList.add('playlist-view--compact');
             playlistView.style.setProperty('--playlist-max-height', `${compactSpace}px`);
@@ -1125,6 +1127,14 @@ document.addEventListener('DOMContentLoaded', () => {
         const attachConsentObserver = (banner) => {
             if (banner) {
                 consentObserver.observe(banner, { attributes: true, attributeFilter: ['hidden', 'class', 'style'] });
+                if (typeof ResizeObserver !== 'undefined') {
+                    const consentResizeObserver = new ResizeObserver(() => {
+                        if (widget.classList.contains('playlist-open')) {
+                            updatePlaylistBounds();
+                        }
+                    });
+                    consentResizeObserver.observe(banner);
+                }
             }
         };
         const existingBanner = document.getElementById('cool-mj-consent-banner');

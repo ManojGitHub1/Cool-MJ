@@ -649,11 +649,11 @@ body:not(.light-mode) .playlist-container::-webkit-scrollbar-track {
   }
 
   #music-widget .playlist-view.playlist-view--compact {
-    position: fixed;
-    left: calc(14px + env(safe-area-inset-left, 0px));
-    right: calc(14px + env(safe-area-inset-right, 0px));
-    bottom: calc(78px + env(safe-area-inset-bottom, 0px));
-    width: auto;
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
     max-width: 360px;
     max-height: var(--playlist-max-height, calc(100dvh - 104px));
     z-index: 1040;

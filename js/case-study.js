@@ -60,7 +60,7 @@ function renderInspector(inspectorEl, data, nodeId, labelMap) {
 
 function initExplorer(root) {
   const tabs = Array.from(root.querySelectorAll('[role="tab"]'));
-  const panels = Array.from(root.querySelectorAll('[role="tabpanel"]'));
+  const panels = Array.from(root.querySelectorAll('[data-panel]'));
 
   // Parse embedded JSON specification safely (authored statically in page HTML)
   const specEl = root.querySelector('script[type="application/json"][data-arch-spec]');
