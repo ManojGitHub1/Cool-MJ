@@ -302,6 +302,15 @@ body:not(.light-mode) .playlist-playing-icon {
   background-color: var(--button-hover-bg); 
 }
 
+.collapsed-view:focus-visible,
+.widget-btn:focus-visible,
+.progress-container:focus-visible,
+.playlist-song:focus-visible,
+input[type="range"].volume-slider:focus-visible {
+  outline: 2px solid var(--widget-accent-color);
+  outline-offset: 2px;
+}
+
 .main-control { 
   font-size: 2.2rem; 
   padding: 12px; 

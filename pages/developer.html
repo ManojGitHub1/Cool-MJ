@@ -262,15 +262,15 @@
         <p class="now-playing-text">Now Playing</p>
         <p class="song-title" id="song-title-collapsed">Loading...</p>
       </div>
-      <button class="widget-btn" id="play-pause-collapsed"><i class='bx bx-play'></i></button>
+      <button type="button" class="widget-btn" id="play-pause-collapsed" aria-label="Play audio" aria-pressed="false" title="Play"><i class='bx bx-play' aria-hidden="true"></i></button>
     </div>
     <!-- Expanded View -->
     <div class="expanded-view">
       <div class="widget-header">
         <div class="header-text"><i class='bx bxs-music'></i><span>Now Playing</span></div>
         <div class="header-buttons">
-          <button class="widget-btn" id="playlist-btn" title="Playlist"><i class='bx bxs-playlist'></i></button>
-          <button class="widget-btn" id="collapse-btn" title="Collapse"><i class='bx bx-chevron-down'></i></button>
+          <button type="button" class="widget-btn" id="playlist-btn" title="Playlist" aria-label="Toggle playlist" aria-expanded="false" aria-controls="playlist-view"><i class='bx bxs-playlist' aria-hidden="true"></i></button>
+          <button type="button" class="widget-btn" id="collapse-btn" title="Collapse" aria-label="Collapse music player"><i class='bx bx-chevron-down' aria-hidden="true"></i></button>
         </div>
       </div>
       <div class="song-details-expanded">
@@ -292,19 +292,19 @@
       </div>
       <div class="controls-and-volume-container">
         <div class="controls-container">
-          <button class="widget-btn" id="prev-btn" title="Previous"><i class='bx bx-skip-previous'></i></button>
-          <button class="widget-btn main-control" id="play-pause-expanded" title="Play/Pause"><i class='bx bx-play'></i></button>
-          <button class="widget-btn" id="next-btn" title="Next"><i class='bx bx-skip-next'></i></button>
+          <button type="button" class="widget-btn" id="prev-btn" title="Previous" aria-label="Previous track"><i class='bx bx-skip-previous' aria-hidden="true"></i></button>
+          <button type="button" class="widget-btn main-control" id="play-pause-expanded" title="Play" aria-label="Play audio" aria-pressed="false"><i class='bx bx-play' aria-hidden="true"></i></button>
+          <button type="button" class="widget-btn" id="next-btn" title="Next" aria-label="Next track"><i class='bx bx-skip-next' aria-hidden="true"></i></button>
         </div>
         <div class="volume-container">
           <i class='bx bxs-volume-low'></i>
-          <input type="range" id="volume-slider" class="volume-slider" value="70" min="0" max="100" title="Volume">
+          <input type="range" id="volume-slider" class="volume-slider" value="70" min="0" max="100" title="Volume" aria-label="Volume">
           <i class='bx bxs-volume-full'></i>
         </div>
       </div>
     </div>
     <div id="playlist-view" class="playlist-view">
-      <div class="playlist-header"><h4>Playlist</h4><button class="widget-btn" id="close-playlist-btn" title="Close"><i class='bx bx-x'></i></button></div>
+      <div class="playlist-header"><h4>Playlist</h4><button type="button" class="widget-btn" id="close-playlist-btn" title="Close" aria-label="Close playlist"><i class='bx bx-x' aria-hidden="true"></i></button></div>
       <div id="playlist-container" class="playlist-container"></div>
     </div>
   </div>

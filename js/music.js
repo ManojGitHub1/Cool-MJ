@@ -881,18 +881,34 @@ document.addEventListener('DOMContentLoaded', () => {
     if (nextBtn) nextBtn.addEventListener('click', nextSong);
 
     if (expandBtn) {
+        expandBtn.setAttribute('role', 'button');
+        expandBtn.setAttribute('tabindex', '0');
+        expandBtn.setAttribute('aria-label', 'Expand music player');
+        expandBtn.setAttribute('aria-expanded', widget.classList.contains('expanded') ? 'true' : 'false');
         expandBtn.addEventListener('click', () => {
             setWidgetExpanded(true);
+            if (collapseBtn) collapseBtn.focus();
             debouncedSave();
+        });
+        expandBtn.addEventListener('keydown', (e) => {
+            if (e.target !== expandBtn) return;
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                setWidgetExpanded(true);
+                if (collapseBtn) collapseBtn.focus();
+                debouncedSave();
+            }
         });
     }
     if (collapseBtn) {
         collapseBtn.addEventListener('click', () => {
             setWidgetExpanded(false);
+            if (expandBtn) expandBtn.focus();
             debouncedSave();
         });
     }
     if (playlistBtn) {
+        playlistBtn.setAttribute('aria-expanded', widget.classList.contains('playlist-open') ? 'true' : 'false');
         playlistBtn.addEventListener('click', () => {
             setPlaylistOpen(!widget.classList.contains('playlist-open'));
             debouncedSave();
@@ -905,6 +921,14 @@ document.addEventListener('DOMContentLoaded', () => {
             debouncedSave();
         });
     }
+    widget.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && widget.classList.contains('playlist-open')) {
+            e.preventDefault();
+            setPlaylistOpen(false);
+            if (playlistBtn) playlistBtn.focus();
+            debouncedSave();
+        }
+    });
 
     audioPlayer.addEventListener('timeupdate', updateProgress);
     audioPlayer.addEventListener('loadedmetadata', () => {
