@@ -33,17 +33,8 @@
   <link rel="stylesheet" href="css/pages/home.css" />
   <link rel="icon" href="images/favicon.ico" />
   
-  <!-- Google tag (gtag.js) -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-LR1FCJTJD0"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-    gtag('config', 'G-LR1FCJTJD0', {
-      'anonymize_ip': true,
-      'cookie_flags': 'SameSite=None;Secure'
-    });
-  </script>
+  <!-- Analytics Consent Gate (GA4 disabled until explicit consent) -->
+  <script type="module" src="js/analytics/analytics-consent.js"></script>
   
   <!-- Structured Data: Person Schema -->
   <script type="application/ld+json">

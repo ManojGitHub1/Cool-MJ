@@ -1,28 +1,25 @@
 /**
- * Simplified Project Link Click Tracking for Google Analytics 4
- * Tracks clicks on active project links (View Code / Live Demo).
+ * Simplified, Consent-Gated Project Link Click Tracking for GA4
+ * Tracks clicks on active project links (View Code / Live Demo) only when
+ * analytics consent has been explicitly granted.
  */
+
+import { trackProjectInteraction } from './analytics-consent.js';
 
 document.addEventListener('DOMContentLoaded', () => {
   document.querySelectorAll('.btn-project').forEach((btn) => {
     btn.addEventListener('click', (e) => {
       const targetBtn = e.currentTarget;
-      if (targetBtn.classList.contains('disabled')) return;
+      if (targetBtn.disabled || targetBtn.classList.contains('disabled')) return;
 
       const projectCard = targetBtn.closest('.project-entry');
       if (!projectCard) return;
 
-      const projectTitle = projectCard.querySelector('h3')?.textContent || 'Unknown Project';
+      const projectTitle = projectCard.querySelector('h3')?.textContent?.trim() || 'Unknown Project';
       const linkType = targetBtn.textContent.toLowerCase().includes('code') ? 'view_code' : 'live_demo';
+      const linkUrl = targetBtn.getAttribute('href') ? targetBtn.href : '';
 
-      if (typeof gtag === 'function') {
-        gtag('event', 'project_interaction', {
-          project_name: projectTitle,
-          action: linkType,
-          link_url: targetBtn.href,
-          page_path: window.location.pathname
-        });
-      }
+      trackProjectInteraction(projectTitle, linkType, linkUrl);
     });
   });
 });
