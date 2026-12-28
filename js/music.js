@@ -4,6 +4,18 @@
 
 import { error as logError, info } from './utils/logger.js';
 
+const STATE_EXPIRY_MS = 3600000; // 1 hour
+const DEFAULT_VOLUME = 0.7;
+
+/**
+ * Clamp a numeric value to [min, max], returning fallback for non-finite inputs.
+ */
+function clampNumber(value, min, max, fallback) {
+    const num = Number(value);
+    if (!Number.isFinite(num)) return fallback;
+    return Math.max(min, Math.min(max, num));
+}
+
 /**
  * MusicPlayerState - Manages persistent state across page navigation
  * Stores: song index, playback position, volume, playing status, widget state
@@ -29,23 +41,41 @@ class MusicPlayerState {
     }
 
     /**
-     * Load state from localStorage
+     * Load and validate state from localStorage
      */
-    load() {
+    load(songCount) {
         try {
             const stored = localStorage.getItem(this.storageKey);
             if (!stored) return null;
-            
+
             const state = JSON.parse(stored);
-            const timeSinceUpdate = Date.now() - state.timestamp;
-            
-            // If more than 1 hour has passed, consider session expired
-            if (timeSinceUpdate > 3600000) {
+            if (!state || typeof state !== 'object') {
                 this.clear();
                 return null;
             }
-            
-            return state;
+
+            if (typeof state.timestamp !== 'number' || !Number.isFinite(state.timestamp)) {
+                this.clear();
+                return null;
+            }
+
+            const timeSinceUpdate = Date.now() - state.timestamp;
+            if (timeSinceUpdate < 0 || timeSinceUpdate > STATE_EXPIRY_MS) {
+                this.clear();
+                return null;
+            }
+
+            const rawIndex = Number.isInteger(state.currentSongIndex) ? state.currentSongIndex : 0;
+            const currentSongIndex = Math.max(0, Math.min(rawIndex, Math.max(0, songCount - 1)));
+
+            return {
+                currentSongIndex,
+                currentTime: clampNumber(state.currentTime, 0, Number.MAX_SAFE_INTEGER, 0),
+                volume: clampNumber(state.volume, 0, 1, DEFAULT_VOLUME),
+                isPlaying: Boolean(state.isPlaying),
+                isExpanded: Boolean(state.isExpanded),
+                isPlaylistOpen: Boolean(state.isPlaylistOpen)
+            };
         } catch (err) {
             logError('Failed to load music state:', err);
             return null;
@@ -85,13 +115,13 @@ class MusicPlayerState {
 // ============================================================================
 
 document.addEventListener('DOMContentLoaded', () => {
-    // --- 1. DEFINE YOUR SONGS HERE ---
+    // --- 1. EXISTING PLAYLIST (preserved pending permanent audio-source decision) ---
     const SONGS = [
         {
             title: "Middle of the Night",
             artist: "Elley Duhé",
             audioUrl: "https://aac.saavncdn.com/087/9bd48e744c7f9ffb2e14f610b3e78600_320.mp4",
-            albumArtUrl: "https://c.saavncdn.com/087/MIDDLE-OF-THE-NIGHT-English-2020-20200210192336-500x500.jpg" 
+            albumArtUrl: "https://c.saavncdn.com/087/MIDDLE-OF-THE-NIGHT-English-2020-20200210192336-500x500.jpg"
         },
         {
             title: "Blinding Lights",
@@ -143,20 +173,18 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     ];
 
-    // --- 2. STATE & PERSISTENCE MANAGER ---
-    const stateManager = new MusicPlayerState();
-    let currentSongIndex = 0;
-    let isPlaying = false;
-    
-    // --- 3. CACHE DOM ELEMENTS ---
+    // --- 2. CACHE DOM ELEMENTS ---
     const audioPlayer = document.getElementById('audio-player');
     const widget = document.getElementById('music-widget');
+
+    if (!audioPlayer || !widget) return;
+
     const albumArtCollapsed = document.getElementById('album-art-collapsed');
     const albumArtExpanded = document.getElementById('album-art-expanded');
     const songTitleCollapsed = document.getElementById('song-title-collapsed');
     const songTitleExpanded = document.getElementById('song-title-expanded');
     const songArtistExpanded = document.getElementById('song-artist-expanded');
-    
+
     const playPauseBtnCollapsed = document.getElementById('play-pause-collapsed');
     const playPauseBtnExpanded = document.getElementById('play-pause-expanded');
     const prevBtn = document.getElementById('prev-btn');
@@ -174,287 +202,418 @@ document.addEventListener('DOMContentLoaded', () => {
     const durationEl = document.getElementById('duration');
     const volumeSlider = document.getElementById('volume-slider');
 
-    // --- 4. CORE FUNCTIONS ---
+    // --- 3. STATE & PERSISTENCE ---
+    const stateManager = new MusicPlayerState();
+    let currentSongIndex = 0;
+    let isPlaying = false;
+    let hasAudioError = false;
+    let pendingSeekTime = null;
+    let lastLoadedMetadataHandler = null;
+
+    function formatTime(seconds) {
+        if (!Number.isFinite(seconds) || seconds < 0) return '0:00';
+        const totalSecs = Math.floor(seconds);
+        const minutes = Math.floor(totalSecs / 60);
+        const secs = totalSecs % 60;
+        return `${minutes}:${secs < 10 ? '0' : ''}${secs}`;
+    }
+
+    function setPlayButtonState(playing) {
+        const iconClass = playing ? 'bx bx-pause' : 'bx bx-play';
+        const label = playing ? 'Pause audio' : 'Play audio';
+
+        [playPauseBtnCollapsed, playPauseBtnExpanded].forEach((btn) => {
+            if (!btn) return;
+            const icon = btn.querySelector('i');
+            if (icon) {
+                icon.className = iconClass;
+            } else {
+                const newIcon = document.createElement('i');
+                newIcon.className = iconClass;
+                btn.replaceChildren(newIcon);
+            }
+            btn.setAttribute('aria-label', label);
+            btn.setAttribute('aria-pressed', playing ? 'true' : 'false');
+            btn.setAttribute('title', playing ? 'Pause' : 'Play');
+        });
+    }
+
+    function setPlayingUI(playing) {
+        isPlaying = playing;
+        widget.classList.toggle('playing', playing);
+        setPlayButtonState(playing);
+        renderPlaylist();
+    }
+
+    function setWidgetExpanded(expanded) {
+        widget.classList.toggle('expanded', expanded);
+        if (!expanded) {
+            widget.classList.remove('playlist-open');
+            if (playlistBtn) playlistBtn.setAttribute('aria-expanded', 'false');
+        }
+        if (expandBtn) expandBtn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+    }
+
+    function setPlaylistOpen(open) {
+        widget.classList.toggle('playlist-open', open);
+        if (playlistBtn) playlistBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+
+    function updateTimeDisplay(current, duration) {
+        if (currentTimeEl) currentTimeEl.textContent = formatTime(current);
+        if (durationEl) durationEl.textContent = formatTime(duration);
+    }
+
     function loadSong(song) {
+        if (!song) return;
+        hasAudioError = false;
         audioPlayer.src = song.audioUrl;
-        albumArtCollapsed.src = song.albumArtUrl;
-        albumArtExpanded.src = song.albumArtUrl;
-        songTitleCollapsed.textContent = `${song.title} • ${song.artist}`;
-        songTitleExpanded.textContent = song.title;
-        songArtistExpanded.textContent = song.artist;
+
+        const artAlt = `${song.title} album art`;
+        if (albumArtCollapsed) {
+            albumArtCollapsed.src = song.albumArtUrl;
+            albumArtCollapsed.alt = artAlt;
+        }
+        if (albumArtExpanded) {
+            albumArtExpanded.src = song.albumArtUrl;
+            albumArtExpanded.alt = artAlt;
+        }
+        if (songTitleCollapsed) {
+            songTitleCollapsed.textContent = `${song.title} • ${song.artist}`;
+        }
+        if (songTitleExpanded) {
+            songTitleExpanded.textContent = song.title;
+        }
+        if (songArtistExpanded) {
+            songArtistExpanded.textContent = song.artist;
+        }
+
+        updateTimeDisplay(0, 0);
+        if (waveformProgress) {
+            waveformProgress.style.clipPath = 'inset(0 100% 0 0)';
+        }
+
         renderPlaylist();
     }
 
     function playSong() {
-        isPlaying = true;
-        widget.classList.add('playing');
-        playPauseBtnCollapsed.innerHTML = `<i class='bx bx-pause'></i>`;
-        playPauseBtnExpanded.innerHTML = `<i class='bx bx-pause'></i>`;
-        audioPlayer.play().catch(err => logError("Audio Playback Error:", err));
-        
-        // Start autosave
-        stateManager.startAutosave(saveState);
+        const currentSong = SONGS[currentSongIndex];
+        if (!currentSong) return;
+
+        if (hasAudioError) {
+            loadSong(currentSong);
+        }
+
+        const playPromise = audioPlayer.play();
+        if (playPromise && typeof playPromise.then === 'function') {
+            playPromise
+                .then(() => {
+                    hasAudioError = false;
+                    setPlayingUI(true);
+                    stateManager.startAutosave(saveState);
+                })
+                .catch((err) => {
+                    setPlayingUI(false);
+                    stateManager.stopAutosave();
+                    if (err && err.name === 'NotAllowedError') {
+                        info('Autoplay blocked - click play to start audio');
+                    } else {
+                        logError('Audio Playback Error:', err);
+                        showPlaybackUnavailable();
+                    }
+                });
+        } else {
+            setPlayingUI(true);
+            stateManager.startAutosave(saveState);
+        }
     }
-    
+
     function pauseSong() {
-        isPlaying = false;
-        widget.classList.remove('playing');
-        playPauseBtnCollapsed.innerHTML = `<i class='bx bx-play'></i>`;
-        playPauseBtnExpanded.innerHTML = `<i class='bx bx-play'></i>`;
         audioPlayer.pause();
-        
-        // Stop autosave and save current state
+        setPlayingUI(false);
         stateManager.stopAutosave();
         saveState();
     }
-    
-    function togglePlayPause(e) { 
-        if(e) e.stopPropagation(); 
-        isPlaying ? pauseSong() : playSong(); 
-    }
-    
-    function prevSong() {
-        currentSongIndex = (currentSongIndex - 1 + SONGS.length) % SONGS.length;
-        loadSong(SONGS[currentSongIndex]);
-        playSong();
-    }
-    
-    function nextSong() {
-        currentSongIndex = (currentSongIndex + 1) % SONGS.length;
-        loadSong(SONGS[currentSongIndex]);
-        playSong();
-    }
-    
-    function formatTime(seconds) { 
-        const minutes = Math.floor(seconds / 60); 
-        const secs = Math.floor(seconds % 60); 
-        return `${minutes}:${secs < 10 ? '0' : ''}${secs}`; 
+
+    function showPlaybackUnavailable() {
+        hasAudioError = true;
+        setPlayingUI(false);
+        stateManager.stopAutosave();
+        if (songArtistExpanded) {
+            songArtistExpanded.textContent = 'Audio unavailable';
+        }
     }
 
-    /**
-     * Get current player state for persistence
-     */
+    function togglePlayPause(e) {
+        if (e) e.stopPropagation();
+        if (isPlaying && !audioPlayer.paused) {
+            pauseSong();
+        } else {
+            playSong();
+        }
+    }
+
+    function prevSong() {
+        pendingSeekTime = null;
+        currentSongIndex = (currentSongIndex - 1 + SONGS.length) % SONGS.length;
+        loadSong(SONGS[currentSongIndex]);
+        saveState();
+        playSong();
+    }
+
+    function nextSong() {
+        pendingSeekTime = null;
+        currentSongIndex = (currentSongIndex + 1) % SONGS.length;
+        loadSong(SONGS[currentSongIndex]);
+        saveState();
+        playSong();
+    }
+
     function getCurrentState() {
+        const safeTime = clampNumber(audioPlayer.currentTime, 0, Number.MAX_SAFE_INTEGER, 0);
+        const safeVolume = clampNumber(audioPlayer.volume, 0, 1, DEFAULT_VOLUME);
         return {
             currentSongIndex,
-            currentTime: audioPlayer.currentTime || 0,
-            volume: audioPlayer.volume,
+            currentTime: safeTime,
+            volume: safeVolume,
             isPlaying,
             isExpanded: widget.classList.contains('expanded'),
             isPlaylistOpen: widget.classList.contains('playlist-open')
         };
     }
 
-    /**
-     * Save state to localStorage
-     */
     function saveState() {
         stateManager.save(getCurrentState());
     }
 
-    /**
-     * Restore state from localStorage
-     */
     function restoreState() {
-        const savedState = stateManager.load();
+        const savedState = stateManager.load(SONGS.length);
         if (!savedState) return false;
 
-        // Restore song index
-        if (savedState.currentSongIndex !== undefined && savedState.currentSongIndex < SONGS.length) {
-            currentSongIndex = savedState.currentSongIndex;
-        }
-
-        // Load the song
+        currentSongIndex = savedState.currentSongIndex;
         loadSong(SONGS[currentSongIndex]);
 
-        // Restore volume
-        if (savedState.volume !== undefined) {
-            audioPlayer.volume = savedState.volume;
-            volumeSlider.value = savedState.volume * 100;
-            setVolume();
+        const volPercent = Math.round(savedState.volume * 100);
+        if (volumeSlider) {
+            volumeSlider.value = String(volPercent);
         }
+        applyVolume(volPercent);
 
-        // Restore playback position (wait for metadata to load)
-        if (savedState.currentTime !== undefined && savedState.currentTime > 0) {
-            const restoreTime = () => {
-                audioPlayer.currentTime = savedState.currentTime;
-                audioPlayer.removeEventListener('loadedmetadata', restoreTime);
+        if (savedState.currentTime > 0) {
+            pendingSeekTime = savedState.currentTime;
+            if (lastLoadedMetadataHandler) {
+                audioPlayer.removeEventListener('loadedmetadata', lastLoadedMetadataHandler);
+            }
+            lastLoadedMetadataHandler = () => {
+                if (pendingSeekTime !== null && Number.isFinite(audioPlayer.duration) && audioPlayer.duration > 0) {
+                    const clamped = Math.max(0, Math.min(pendingSeekTime, audioPlayer.duration));
+                    try {
+                        audioPlayer.currentTime = clamped;
+                    } catch {
+                        // Ignore seek errors before audio is seekable
+                    }
+                    updateTimeDisplay(clamped, audioPlayer.duration);
+                }
+                pendingSeekTime = null;
+                audioPlayer.removeEventListener('loadedmetadata', lastLoadedMetadataHandler);
+                lastLoadedMetadataHandler = null;
             };
-            audioPlayer.addEventListener('loadedmetadata', restoreTime);
+            audioPlayer.addEventListener('loadedmetadata', lastLoadedMetadataHandler);
         }
 
-        // Restore widget state
-        if (savedState.isExpanded) {
-            widget.classList.add('expanded');
-        }
-        if (savedState.isPlaylistOpen) {
-            widget.classList.add('playlist-open');
-        }
+        setWidgetExpanded(savedState.isExpanded);
+        setPlaylistOpen(savedState.isExpanded && savedState.isPlaylistOpen);
 
-        // Restore playing state - Update UI to show paused state
-        // User will need to click play again (browser autoplay policy)
-        if (savedState.isPlaying) {
-            // Set UI to paused state (user must manually click play)
-            isPlaying = false;
-            widget.classList.remove('playing');
-            playPauseBtnCollapsed.innerHTML = `<i class='bx bx-play'></i>`;
-            playPauseBtnExpanded.innerHTML = `<i class='bx bx-play'></i>`;
-            
-            // Try to auto-resume, but if blocked, UI is already in correct state
-            const attemptAutoPlay = () => {
-                audioPlayer.play().then(() => {
-                    // Success - update UI to playing state
-                    isPlaying = true;
-                    widget.classList.add('playing');
-                    playPauseBtnCollapsed.innerHTML = `<i class='bx bx-pause'></i>`;
-                    playPauseBtnExpanded.innerHTML = `<i class='bx bx-pause'></i>`;
-                    stateManager.startAutosave(saveState);
-                }).catch(err => {
-                    // Failed (autoplay blocked) - UI already shows paused, user can click play
-                    info('Autoplay blocked - click play to resume');
-                });
-                audioPlayer.removeEventListener('loadeddata', attemptAutoPlay);
-            };
-            audioPlayer.addEventListener('loadeddata', attemptAutoPlay);
-        }
-
+        // Respect browser autoplay policies: never autoplay without user permission
+        setPlayingUI(false);
         return true;
     }
 
     function updateProgress() {
-        if (!audioPlayer || !waveformProgress || !currentTimeEl) return;
-        
-        const { duration, currentTime } = audioPlayer;
-        if (duration) {
-            const progressPercent = (currentTime / duration) * 100;
-            waveformProgress.style.clipPath = `inset(0 ${100 - progressPercent}% 0 0)`;
-            currentTimeEl.textContent = formatTime(currentTime);
-        }
-    }
-    
-    function setProgress(e) {
-        if (!audioPlayer) return;
-        
-        const width = this.clientWidth;
-        const clickX = e.offsetX;
         const duration = audioPlayer.duration;
-        if (duration && !isNaN(duration)) {
-            const newTime = (clickX / width) * duration;
-            audioPlayer.currentTime = Math.max(0, Math.min(newTime, duration));
+        const currentTime = audioPlayer.currentTime;
+        const safeDuration = Number.isFinite(duration) && duration > 0 ? duration : 0;
+        const safeCurrent = clampNumber(currentTime, 0, safeDuration || Number.MAX_SAFE_INTEGER, 0);
+
+        if (waveformProgress) {
+            const pct = safeDuration > 0 ? (safeCurrent / safeDuration) * 100 : 0;
+            waveformProgress.style.clipPath = `inset(0 ${Math.max(0, Math.min(100, 100 - pct))}% 0 0)`;
+        }
+        updateTimeDisplay(safeCurrent, safeDuration);
+    }
+
+    function setProgress(e) {
+        if (!progressContainer) return;
+        const rect = progressContainer.getBoundingClientRect();
+        if (!rect.width) return;
+        const duration = audioPlayer.duration;
+        if (!Number.isFinite(duration) || duration <= 0) return;
+
+        const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+        const newTime = ratio * duration;
+        try {
+            audioPlayer.currentTime = newTime;
+        } catch {
+            return;
+        }
+        updateProgress();
+    }
+
+    function applyVolume(rawPercent) {
+        const percent = clampNumber(rawPercent, 0, 100, DEFAULT_VOLUME * 100);
+        try {
+            audioPlayer.volume = percent / 100;
+        } catch {
+            // Some mobile browsers (e.g., iOS Safari) treat audio.volume as read-only
+        }
+        if (volumeSlider) {
+            volumeSlider.value = String(Math.round(percent));
+            volumeSlider.style.background = `linear-gradient(to right, var(--widget-accent-color) ${percent}%, var(--slider-track-color) ${percent}%)`;
+            volumeSlider.setAttribute('aria-valuenow', String(Math.round(percent)));
+            volumeSlider.setAttribute('aria-valuetext', `${Math.round(percent)}%`);
         }
     }
-    
-    function setVolume() {
-        if (!audioPlayer || !volumeSlider) return;
-        
-        audioPlayer.volume = volumeSlider.value / 100;
-        const volumePercent = volumeSlider.value;
-        volumeSlider.style.background = `linear-gradient(to right, var(--widget-accent-color) ${volumePercent}%, var(--slider-track-color) ${volumePercent}%)`;
-    }
-    
+
     function renderPlaylist() {
-        playlistContainer.innerHTML = '';
+        if (!playlistContainer) return;
+        const fragment = document.createDocumentFragment();
+
         SONGS.forEach((song, index) => {
             const isActive = index === currentSongIndex;
             const songEl = document.createElement('div');
-            songEl.classList.add('playlist-song');
-            if (isActive) songEl.classList.add('active');
-            
-            songEl.innerHTML = `
-                <img src="${song.albumArtUrl}" alt="${song.title}" class="playlist-album-art">
-                <div class="playlist-song-info">
-                    <p class="playlist-title">${song.title}</p>
-                    <p class="playlist-artist">${song.artist}</p>
-                </div>
-                ${isActive && isPlaying ? `<i class='bx bx-volume-full playlist-playing-icon'></i>` : ''}
-            `;
-            songEl.addEventListener('click', () => {
+            songEl.className = isActive ? 'playlist-song active' : 'playlist-song';
+            songEl.setAttribute('role', 'button');
+            songEl.setAttribute('tabindex', '0');
+            if (isActive) songEl.setAttribute('aria-current', 'true');
+
+            const img = document.createElement('img');
+            img.src = song.albumArtUrl;
+            img.alt = `${song.title} album art`;
+            img.className = 'playlist-album-art';
+
+            const infoWrap = document.createElement('div');
+            infoWrap.className = 'playlist-song-info';
+
+            const titleEl = document.createElement('p');
+            titleEl.className = 'playlist-title';
+            titleEl.textContent = song.title;
+
+            const artistEl = document.createElement('p');
+            artistEl.className = 'playlist-artist';
+            artistEl.textContent = song.artist;
+
+            infoWrap.append(titleEl, artistEl);
+            songEl.append(img, infoWrap);
+
+            if (isActive && isPlaying) {
+                const playingIcon = document.createElement('i');
+                playingIcon.className = 'bx bx-volume-full playlist-playing-icon';
+                playingIcon.setAttribute('aria-hidden', 'true');
+                songEl.appendChild(playingIcon);
+            }
+
+            const selectTrack = () => {
+                pendingSeekTime = null;
                 currentSongIndex = index;
                 loadSong(SONGS[currentSongIndex]);
+                setPlaylistOpen(false);
+                saveState();
                 playSong();
-                widget.classList.remove('playlist-open');
+            };
+
+            songEl.addEventListener('click', selectTrack);
+            songEl.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    selectTrack();
+                }
             });
-            playlistContainer.appendChild(songEl);
+
+            fragment.appendChild(songEl);
+        });
+
+        playlistContainer.replaceChildren(fragment);
+    }
+
+    // --- 4. EVENT LISTENERS ---
+    const debouncedSave = (() => {
+        let timeout;
+        return () => {
+            clearTimeout(timeout);
+            timeout = setTimeout(saveState, 300);
+        };
+    })();
+
+    if (playPauseBtnCollapsed) playPauseBtnCollapsed.addEventListener('click', togglePlayPause);
+    if (playPauseBtnExpanded) playPauseBtnExpanded.addEventListener('click', togglePlayPause);
+    if (prevBtn) prevBtn.addEventListener('click', prevSong);
+    if (nextBtn) nextBtn.addEventListener('click', nextSong);
+
+    if (expandBtn) {
+        expandBtn.addEventListener('click', () => {
+            setWidgetExpanded(true);
+            debouncedSave();
+        });
+    }
+    if (collapseBtn) {
+        collapseBtn.addEventListener('click', () => {
+            setWidgetExpanded(false);
+            debouncedSave();
+        });
+    }
+    if (playlistBtn) {
+        playlistBtn.addEventListener('click', () => {
+            setPlaylistOpen(!widget.classList.contains('playlist-open'));
+            debouncedSave();
+        });
+    }
+    if (closePlaylistBtn) {
+        closePlaylistBtn.addEventListener('click', () => {
+            setPlaylistOpen(false);
+            if (playlistBtn) playlistBtn.focus();
+            debouncedSave();
         });
     }
 
-    // --- 5. EVENT LISTENERS ---
-    playPauseBtnCollapsed.addEventListener('click', togglePlayPause);
-    playPauseBtnExpanded.addEventListener('click', togglePlayPause);
-    prevBtn.addEventListener('click', prevSong);
-    nextBtn.addEventListener('click', nextSong);
-
-    expandBtn.addEventListener('click', () => widget.classList.add('expanded'));
-    collapseBtn.addEventListener('click', () => widget.classList.remove('expanded'));
-    
-    playlistBtn.addEventListener('click', () => {
-        widget.classList.add('playlist-open');
-    });
-    closePlaylistBtn.addEventListener('click', () => widget.classList.remove('playlist-open'));
-
     audioPlayer.addEventListener('timeupdate', updateProgress);
     audioPlayer.addEventListener('loadedmetadata', () => {
-        durationEl.textContent = formatTime(audioPlayer.duration);
+        updateTimeDisplay(audioPlayer.currentTime, audioPlayer.duration);
     });
-    audioPlayer.addEventListener('ended', () => {
-        nextSong();
+    audioPlayer.addEventListener('ended', nextSong);
+    audioPlayer.addEventListener('play', () => {
+        if (!isPlaying) setPlayingUI(true);
+        stateManager.startAutosave(saveState);
     });
-    
-    progressContainer.addEventListener('click', setProgress);
-    
-    volumeSlider.addEventListener('input', setVolume);
+    audioPlayer.addEventListener('pause', () => {
+        if (isPlaying) setPlayingUI(false);
+        stateManager.stopAutosave();
+        saveState();
+    });
+    audioPlayer.addEventListener('error', () => {
+        showPlaybackUnavailable();
+    });
 
-    // --- 6. STATE PERSISTENCE EVENTS ---
-    
-    /**
-     * Save state before page unload (navigation)
-     */
+    if (progressContainer) progressContainer.addEventListener('click', setProgress);
+    if (volumeSlider) {
+        volumeSlider.addEventListener('input', () => {
+            applyVolume(volumeSlider.value);
+            debouncedSave();
+        });
+    }
+
     window.addEventListener('beforeunload', () => {
         saveState();
         stateManager.stopAutosave();
     });
 
-    /**
-     * Save state periodically while playing
-     */
-    audioPlayer.addEventListener('play', () => {
-        stateManager.startAutosave(saveState);
-    });
-
-    audioPlayer.addEventListener('pause', () => {
-        stateManager.stopAutosave();
-        saveState();
-    });
-
-    /**
-     * Save state on song change, volume change, widget state change
-     */
-    const debouncedSave = (() => {
-        let timeout;
-        return () => {
-            clearTimeout(timeout);
-            timeout = setTimeout(saveState, 500);
-        };
-    })();
-
-    // Save on widget state changes
-    expandBtn.addEventListener('click', debouncedSave);
-    collapseBtn.addEventListener('click', debouncedSave);
-    playlistBtn.addEventListener('click', debouncedSave);
-    closePlaylistBtn.addEventListener('click', debouncedSave);
-
-    // --- 7. INITIALIZATION ---
-    
-    // Try to restore previous state, fallback to default
+    // --- 5. INITIALIZATION ---
     const stateRestored = restoreState();
-    
     if (!stateRestored) {
-        // First time or no saved state - initialize fresh
         loadSong(SONGS[currentSongIndex]);
-        setVolume();
+        applyVolume(DEFAULT_VOLUME * 100);
+        setPlayingUI(false);
     }
-    
+
     renderPlaylist();
-    
     info('🎵 Global Music Player initialized with state persistence');
 });
