@@ -7,7 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-## [Unreleased] - Phases 2, 3 & 4 (`develop`)
+## [Unreleased] - Phases 2, 3, 4 & 5 (`develop`)
+
+### Added (Phase 5)
+- Lightweight DPR-scaled single-`<canvas>` music visualization inside `.waveform`: SoundCloud-style rounded teal bars in light mode and restrained neon oscilloscope curve in dark mode, driven by native Web Audio API `AnalyserNode` when permitted and falling back honestly to a calm playback-progress bar/line when paused, reduced-motion, or analysis unavailable.
+- Pointer/touch drag and keyboard seeking (`ArrowLeft`/`ArrowRight`/`ArrowUp`/`ArrowDown`, `Shift+Arrow`, `Home`, `End`) on `#progress-container` with safe clamping and ARIA slider semantics.
+- Scoped mobile responsive layout (`<= 767px` and `<= 360px`) with safe-area insets resolving the `#music-widget` / `#themeToggle` overlap while keeping desktop (`>= 768px`) positioning unchanged.
+
+### Changed (Phase 5)
+- Hardened `js/music.js` with DOM null guards, strict `musicPlayerState` validation/clamping, safe DOM APIs in `renderPlaylist()` (replacing raw `innerHTML`), graceful `audio` error handling (`Audio unavailable`), autoplay-policy compliance, and a single `requestAnimationFrame` lifecycle that stops when paused, collapsed, hidden, or under `prefers-reduced-motion`.
+- Connected `MediaElementAudioSourceNode` only after playback succeeds with `crossOrigin="anonymous"`, with automatic non-CORS retry fallback so audio playback is never sacrificed for visualization.
+- Added static `type="button"`, `aria-label`, `aria-expanded`, `aria-pressed`, dynamic album-art alt text, `Enter`/`Space` keyboard activation, `Escape` playlist close with focus restoration, and `:focus-visible` outlines across all 4 retained pages.
 
 ### Added (Phase 4)
 - `css/components/consent-banner.css` (loaded dynamically by `js/analytics/analytics-consent.js` via `import.meta.url`): minimal, accessible, theme-aware GA4 consent dialog with equal-weight `Reject`/`Accept` buttons, subtle footer `Privacy` trigger, `Escape` close/focus restore, responsive positioning clearing fixed widgets on desktop and mobile, and `prefers-reduced-motion` support.

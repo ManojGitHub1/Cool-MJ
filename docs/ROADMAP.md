@@ -1,6 +1,6 @@
 # Cool-MJ 2.0 — Finalized Scope & Roadmap
 
-> **Status:** Phase 4 In Review (awaiting QA & owner approval before Phase 5)  
+> **Status:** Phase 5 In Review (awaiting ChatGPT & owner approval before Phase 6)  
 > **Last Updated:** 2026-12-28
 
 ## Finalized Product Scope
@@ -57,8 +57,8 @@
 | **Phase 1** | **Preservation & Foundation** | Git archival tag `legacy-v1`, `develop` branch, desktop/mobile light/dark baseline screenshots, shared docs (`AGENTS.md`, `docs/*`), Phase 2 cleanup inventory & SW retirement strategy | **Done** (`c26bf26`) |
 | **Phase 2** | **Simplification & Cleanup** | Remove blog system (no stub/redirect), retire PWA via self-unregistering SW kill-switch, simplify GA4, remove verified dead code; verify SW migration & visual regression | **Done** (`9467e6a`) |
 | **Phase 3** | **Core Functionality Improvements** | Remove committed test artifacts & add `.gitignore`, harden `ThemeManager` & contact form, replace runtime SEO with static HTML metadata, fix HTML/404 paths, Basic Consent Mode analytics gate, baseline accessibility; unpublished `develop` history later cleaned (`18d7bac`, tree identical to `9a6f910`) | **Done** (`18d7bac`) |
-| **Phase 4** | **Professional Content Modernization** | Approved tagline (`"A Programmer with Purpose."`), role **Software Engineer I at Deloitte**, verified bio/skills/achievements, 4 featured projects + verified secondary projects, honest `.project-preview-card` fallbacks, minimal GA4 consent banner UI (`Reject`/`Accept` + `Privacy` footer link), verified social links, `© 2023–2026` *(public-safe résumé PDF pending)* | **In Review** |
-| **Phase 5** | **Existing Music Player Refinement** | Refine existing player without redesign: SoundCloud-style light waveform, theme-specific dark visualization, seek bar, volume UX, transitions, keyboard accessibility, mobile layout/overlap fix, audio-source licensing resolution | Pending |
+| **Phase 4** | **Professional Content Modernization** | Approved tagline (`"A Programmer with Purpose."`), role **Software Engineer I at Deloitte**, verified bio/skills/achievements, 4 featured projects + verified secondary projects, honest `.project-preview-card` fallbacks, minimal GA4 consent banner UI (`Reject`/`Accept` + `Privacy` footer link), verified social links, `© 2023–2026` *(public-safe résumé PDF pending)* | **Done** (`455b4a6`) |
+| **Phase 5** | **Existing Music Player Refinement** | Refine existing player without redesign: SoundCloud-style light waveform, neon dark oscilloscope, safe Web Audio `AnalyserNode` with honest progress fallback, seek/volume/state/a11y improvements, mobile overlap fix (`#music-widget` vs `#themeToggle`) *(permanent audio-source licensing decision pending before Phase 8)* | **In Review** |
 | **Phase 6** | **Project Case Studies & Interactive Architecture** | Add 4 structured featured project case studies (Bingflix, Vehicle Insurance Fraud Detection, Full-Stack Healthcare/Fitness Tracker, SKU-Level Profitability Analysis) with integrated interactive system architecture / data-flow diagrams (zero heavy dependencies; cropped SKU visuals if provided) | Pending |
 | **Phase 7** | **Engineering Journey & Developer Zone Integration** | Add visual Engineering Journey timeline (milestones drafted below; not yet rendered) and integrate seamlessly with Developer Zone navigation & theme styling | Pending |
 | **Phase 8** | **QA & Production Release** | Full desktop/mobile light/dark visual regression check against `C:\Users\MANOJ\Cool-MJ-Baseline-Archive\baseline-screenshots`, link/SEO/a11y/performance verification, explicit owner approval, merge `develop` → `master`, GitHub Pages deploy, post-deploy verification | Pending |

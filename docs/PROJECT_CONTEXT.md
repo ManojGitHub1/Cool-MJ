@@ -1,6 +1,6 @@
 # Cool-MJ — Project Context
 
-> **Last Updated:** 2026-12-28 (Post-Phase 4 — Professional Content Modernization & Consent UI complete, pending QA/review)  
+> **Last Updated:** 2026-12-28 (Post-Phase 5 — Existing Music Player Refinement complete, pending review)  
 > **Baseline Commit:** `f019dab1213a2c4923053499fb77338a4cb31b14` (archived at tag `legacy-v1`)  
 > **Active Branch:** `develop` (cleaned base commit `18d7bac`, backup branch `backup/develop-pre-cleanup` at `9a6f910`)  
 > **External Baseline Archive:** `C:\Users\MANOJ\Cool-MJ-Baseline-Archive\baseline-screenshots` (30 files, 7,014,260 bytes, 0 SHA-256 mismatches)  
@@ -42,7 +42,7 @@ In **Phase 4**, unpublished `develop` history was cleaned of previously committe
 
 1. **Homepage (`index.html`)** — Preserved original hero, clouds, mountain, profile (`Shri_Krishna.jpeg`), passions/skills (with verified karate black belt & national gold medalist touch), Developer Zone CTA, hardened Formspree contact form (`novalidate`, accessible inline errors, duplicate-submit guard, timeout, recovery, repeat submit), footer (`© 2023–2026`). Updated title/meta/JSON-LD to `Software Engineer I at Deloitte` and hero subtitle to `A <span class="pro">Pro</span>grammer with Purpose.` (original `<span class="pro">` preserved verbatim).
 2. **Global Theme Toggle** — Hardened `ThemeManager` (`siteTheme`, `'light'`/`'neon'`, strict validation, `try/catch` storage guards, single `destroy()`, duplicate-listener guard, independent of AOS CDN).
-3. **Global Music Widget** — Preserved baseline player (refinement & mobile overlap fix scheduled for Phase 5).
+3. **Global Music Widget** — Refined in Phase 5 without redesigning the widget or replacing the playlist (`js/music.js`, `css/components/music-widget.css`, `css/components/theme-toggle.css`): DPR-scaled Canvas visualization (SoundCloud-style 44 rounded bars in light mode; neon oscilloscope in dark mode), safe Web Audio `AnalyserNode` initialized post-`play()` with automatic non-CORS retry and honest flat/stationary playback-progress fallback, accessible pointer/keyboard seek and volume controls, hardened `musicPlayerState` persistence and safe DOM rendering, mobile overlap fix (`@media (max-width: 767px)`), reduced-motion and keyboard accessibility. Permanent audio-source licensing (9 JioSaavn hotlinks) remains pending before Phase 8 release.
 4. **Developer Zone (`pages/developer.html`)** — 5 verified skill categories (Languages, Web & Mobile, Data & Persistence, Cloud & DevOps, AI/ML), 4 featured projects summary, Experience & Leadership / Certifications / Personal Achievements, CTA to `projects.html`, `ProfilePage` JSON-LD, `© 2023–2026`.
 5. **Projects Showcase (`pages/projects.html`)** — 4 featured projects (with `.btn-project` tracking hooks) + 4 secondary projects, zero `via.placeholder.com` or disabled demo buttons, honest `.project-preview-card` fallbacks where clean UI screenshots are pending, `CollectionPage` JSON-LD, `© 2023–2026`.
 6. **About Page (`pages/about.html`)** — Preserved `Manoj.png` and philosophy cards; updated personal narrative (Deloitte role, Jun 2023 Cool-MJ origin, `B.Tech CSE (Core), VIT Vellore (2022–2026)`, karate highlights); added `Background & Beyond` section (Experience Snapshot, Beyond the Keyboard, Languages), `AboutPage` JSON-LD, `© 2023–2026`.
