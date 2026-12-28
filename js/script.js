@@ -13,28 +13,19 @@ import { isValidEmail, isNotEmpty } from './utils/validators.js';
 import { API, ANIMATION, MESSAGES, ELEMENTS } from './config/constants.js';
 
 document.addEventListener("DOMContentLoaded", function () {
-  // =================================================================
-  // ANIMATE ON SCROLL (AOS) INITIALIZATION
-  // =================================================================
-  
-  /**
-   * Initialize AOS library for scroll animations
-   * @see {@link https://michalsnik.github.io/aos/}
-   */
-  AOS.init({
-    duration: ANIMATION.AOS_DURATION,     // Animation duration in milliseconds
-    once: true,                           // Animation occurs only once
-    offset: 100,                          // Offset from original trigger point
-  });
-
-  // =================================================================
-  // THEME TOGGLE FUNCTIONALITY
-  // =================================================================
-  
-  // Initialize theme manager with centralized theme logic
+  // Initialize theme manager independently of external animation libraries
   const themeManager = new ThemeManager();
   themeManager.init();
-  
+
+  // Initialize AOS library if available
+  if (typeof AOS !== 'undefined' && typeof AOS.init === 'function') {
+    AOS.init({
+      duration: ANIMATION.AOS_DURATION,
+      once: true,
+      offset: 100,
+    });
+  }
+
   // =================================================================
   // CONTACT FORM SUBMISSION
   // =================================================================

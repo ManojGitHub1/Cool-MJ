@@ -1,11 +1,13 @@
 /**
  * @file Theme Manager - Centralized theme management
  * @description Handles theme switching between light and neon modes
- * with localStorage persistence across all pages
+ * with safe localStorage persistence and system-theme detection
  * @author Manoj Jivanagi
- * @version 2.0.0
+ * @version 2.1.0
  * @license MIT
  */
+
+const VALID_THEMES = new Set(['light', 'neon']);
 
 /**
  * ThemeManager class - Manages application theme state
@@ -22,47 +24,63 @@ export class ThemeManager {
    */
   constructor(options = {}) {
     this.storageKey = options.storageKey || 'siteTheme';
-    this.defaultTheme = options.defaultTheme || 'light';
+    this.defaultTheme = VALID_THEMES.has(options.defaultTheme) ? options.defaultTheme : 'light';
     this.toggleButtonId = options.toggleButtonId || 'themeToggle';
     this.respectSystemPreference = options.respectSystemPreference !== false;
-    
+
     this.themeToggle = document.getElementById(this.toggleButtonId);
     this.body = document.body;
-    
-    // Bind methods to preserve context
+    this.darkModeQuery = null;
+    this.isInitialized = false;
+
     this.handleToggle = this.handleToggle.bind(this);
     this.handleSystemThemeChange = this.handleSystemThemeChange.bind(this);
   }
 
   /**
-   * Initializes the theme manager
-   * Loads saved theme and sets up event listeners
+   * Reads a validated theme from localStorage without throwing
+   * @returns {('light'|'neon'|null)} Valid stored theme or null
+   */
+  readStoredTheme() {
+    try {
+      const value = localStorage.getItem(this.storageKey);
+      return VALID_THEMES.has(value) ? value : null;
+    } catch (error) {
+      console.warn('Failed to read saved theme:', error);
+      return null;
+    }
+  }
+
+  /**
+   * Initializes the theme manager safely without attaching duplicate listeners
    */
   init() {
-    // Check for saved theme first, then system preference
-    let themeToApply = this.getSavedTheme();
-    
-    // If no saved theme and system preference enabled, use system theme
-    if (!localStorage.getItem(this.storageKey) && this.respectSystemPreference) {
-      themeToApply = this.getSystemTheme();
-    }
-    
+    // Re-resolve DOM references in case init() runs after DOM changes
+    this.themeToggle = document.getElementById(this.toggleButtonId);
+    this.body = document.body;
+
+    const storedTheme = this.readStoredTheme();
+    const themeToApply = storedTheme
+      || (this.respectSystemPreference ? this.getSystemTheme() : this.defaultTheme);
+
     this.applyTheme(themeToApply);
-    
-    // Setup toggle button event listener
+
+    if (this.isInitialized) return;
+
     if (this.themeToggle) {
       this.themeToggle.addEventListener('click', this.handleToggle);
     }
-    
-    // Listen for system theme changes
+
     if (this.respectSystemPreference && window.matchMedia) {
       this.darkModeQuery = window.matchMedia('(prefers-color-scheme: dark)');
       this.darkModeQuery.addEventListener('change', this.handleSystemThemeChange);
     }
+
+    this.isInitialized = true;
   }
-  
+
   /**
-   * Cleanup method to remove event listeners
+   * Removes all attached event listeners
    */
   destroy() {
     if (this.themeToggle) {
@@ -72,51 +90,49 @@ export class ThemeManager {
       this.darkModeQuery.removeEventListener('change', this.handleSystemThemeChange);
       this.darkModeQuery = null;
     }
+    this.isInitialized = false;
   }
 
   /**
    * Gets the system's preferred theme
-   * @returns {string} 'neon' if dark mode, 'light' otherwise
+   * @returns {('light'|'neon')} 'neon' if dark mode, 'light' otherwise
    */
   getSystemTheme() {
-    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-      return 'neon';
+    try {
+      if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        return 'neon';
+      }
+    } catch (error) {
+      console.warn('Failed to read system theme preference:', error);
     }
-    return 'light';
+    return this.defaultTheme;
   }
 
   /**
-   * Handles system theme preference changes
-   * Only applies if no user preference is saved
+   * Handles system theme preference changes when no valid user preference is stored
    * @param {MediaQueryListEvent} e - Media query change event
    */
   handleSystemThemeChange(e) {
-    // Only auto-switch if user hasn't set a preference
-    if (!localStorage.getItem(this.storageKey)) {
-      const newTheme = e.matches ? 'neon' : 'light';
-      this.applyTheme(newTheme);
+    if (!this.readStoredTheme()) {
+      this.applyTheme(e.matches ? 'neon' : 'light');
     }
   }
 
   /**
-   * Gets the saved theme from localStorage
-   * @returns {string} The saved theme or default theme
+   * Gets the saved theme or falls back to defaultTheme
+   * @returns {('light'|'neon')} Valid theme name
    */
   getSavedTheme() {
-    try {
-      return localStorage.getItem(this.storageKey) || this.defaultTheme;
-    } catch (error) {
-      console.warn('Failed to get saved theme:', error);
-      return this.defaultTheme;
-    }
+    return this.readStoredTheme() || this.defaultTheme;
   }
 
   /**
-   * Saves the current theme to localStorage
-   * @param {string} theme - Theme to save ('light' or 'neon')
-   * @returns {boolean} True if successful
+   * Saves a valid theme to localStorage
+   * @param {('light'|'neon')} theme - Theme to save
+   * @returns {boolean} True if saved successfully
    */
   saveTheme(theme) {
+    if (!VALID_THEMES.has(theme)) return false;
     try {
       localStorage.setItem(this.storageKey, theme);
       return true;
@@ -128,14 +144,15 @@ export class ThemeManager {
 
   /**
    * Applies the specified theme to the page
-   * Updates body class and ARIA attributes with smooth transition
    * @param {('light'|'neon')} theme - Theme to apply
    */
   applyTheme(theme) {
-    // Add transition class for smooth color changes
+    const safeTheme = VALID_THEMES.has(theme) ? theme : this.defaultTheme;
+    if (!this.body) return;
+
     this.body.style.transition = 'background-color 0.3s ease, color 0.3s ease';
-    
-    if (theme === 'neon') {
+
+    if (safeTheme === 'neon') {
       this.body.classList.remove('light-mode');
       if (this.themeToggle) {
         this.themeToggle.setAttribute('aria-pressed', 'true');
@@ -151,40 +168,30 @@ export class ThemeManager {
   }
 
   /**
-   * Gets the current theme
+   * Gets the currently active theme
    * @returns {('light'|'neon')} Current theme
    */
   getCurrentTheme() {
+    if (!this.body) return this.defaultTheme;
     return this.body.classList.contains('light-mode') ? 'light' : 'neon';
   }
 
   /**
-   * Toggles between light and neon themes
+   * Toggles between light and neon themes and saves preference
    */
   toggleTheme() {
-    const currentTheme = this.getCurrentTheme();
-    const newTheme = currentTheme === 'light' ? 'neon' : 'light';
+    const newTheme = this.getCurrentTheme() === 'light' ? 'neon' : 'light';
     this.applyTheme(newTheme);
     this.saveTheme(newTheme);
   }
 
   /**
-   * Event handler for theme toggle button click
+   * Click handler for theme toggle button
    * @private
    */
   handleToggle() {
     this.toggleTheme();
   }
-
-  /**
-   * Removes event listeners (cleanup)
-   */
-  destroy() {
-    if (this.themeToggle) {
-      this.themeToggle.removeEventListener('click', this.handleToggle);
-    }
-  }
 }
 
-// Export singleton instance for convenience
 export default new ThemeManager();

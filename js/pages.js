@@ -10,26 +10,17 @@ import { ThemeManager } from './core/theme-manager.js';
 import { ANIMATION } from './config/constants.js';
 
 document.addEventListener("DOMContentLoaded", function() {
-  // =================================================================
-  // ANIMATE ON SCROLL (AOS) INITIALIZATION
-  // =================================================================
-  
-  /**
-   * Initialize AOS library for scroll animations
-   * @see {@link https://michalsnik.github.io/aos/}
-   */
-  AOS.init({
+  // Initialize theme manager independently of external animation libraries
+  const themeManager = new ThemeManager();
+  themeManager.init();
+
+  // Initialize AOS library if available
+  if (typeof AOS !== 'undefined' && typeof AOS.init === 'function') {
+    AOS.init({
       duration: ANIMATION.AOS_DURATION,
       easing: 'ease-in-out',
       once: true,
       mirror: false
-  });
-
-  // =================================================================
-  // THEME TOGGLE FUNCTIONALITY (FOR ALL SUB-PAGES)
-  // =================================================================
-  
-  // Initialize theme manager with centralized theme logic
-  const themeManager = new ThemeManager();
-  themeManager.init();
+    });
+  }
 });
