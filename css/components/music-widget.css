@@ -635,11 +635,13 @@ body:not(.light-mode) .playlist-container::-webkit-scrollbar-track {
   #music-widget.expanded .expanded-view {
     width: 100%;
     padding: 16px 18px;
+    box-sizing: border-box;
   }
 
   #music-widget .playlist-view {
     width: 100%;
     max-width: 360px;
+    box-sizing: border-box;
   }
 
   #music-widget .playlist-container {
