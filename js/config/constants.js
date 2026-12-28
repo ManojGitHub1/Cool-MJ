@@ -73,19 +73,6 @@ export const FORM = {
 };
 
 /**
- * Blog configuration
- * @constant {Object}
- */
-export const BLOG = {
-  /** Blog posts JSON file path */
-  POSTS_FILE: '/blog-posts.json',
-  /** Maximum posts per page */
-  POSTS_PER_PAGE: 10,
-  /** Default post excerpt length */
-  EXCERPT_LENGTH: 150,
-};
-
-/**
  * Element IDs
  * @constant {Object}
  */

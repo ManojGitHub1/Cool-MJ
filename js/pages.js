@@ -1,6 +1,6 @@
 /**
  * @file Subpages Script - Theme toggle and AOS initialization for all subpages
- * @description Handles theme switching and scroll animations for developer, projects, about, and blog pages
+ * @description Handles theme switching and scroll animations for developer, projects, and about pages
  * @author Manoj Jivanagi
  * @version 2.0.0
  * @license MIT
