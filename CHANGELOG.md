@@ -7,7 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-## [Unreleased] - Phases 2 & 3 (`develop`)
+## [Unreleased] - Phases 2, 3 & 4 (`develop`)
+
+### Added (Phase 4)
+- `css/components/consent-banner.css` (loaded dynamically by `js/analytics/analytics-consent.js` via `import.meta.url`): minimal, accessible, theme-aware GA4 consent dialog with equal-weight `Reject`/`Accept` buttons, subtle footer `Privacy` trigger, `Escape` close/focus restore, responsive positioning clearing fixed widgets on desktop and mobile, and `prefers-reduced-motion` support.
+- `Background & Beyond` section on `pages/about.html` (`css/pages/about.css` list styling) highlighting Experience Snapshot, karate achievements, and languages.
+- Honest HTML/CSS `.project-preview-card` fallback components on `pages/projects.html` (`css/pages/projects.css`) for Fitness Tracker and SKU Profitability while clean UI visuals are pending.
+- Verified GitHub architecture/workflow diagram PNGs (`loading="lazy"`) on `pages/projects.html` for Bingflix and Vehicle Insurance Fraud Detection.
+
+### Changed (Phase 4)
+- **Homepage (`index.html`)**: Updated title/meta/OG/Twitter/JSON-LD to **Software Engineer I at Deloitte**, hero subtitle to `A <span class="pro">Pro</span>grammer with Purpose.` (original `<span class="pro">` preserved verbatim), profile intro copy, karate black belt & national gold medalist note under Sports & Fitness, and footer copyright to `© 2023–2026`.
+- **Developer Zone (`pages/developer.html`, `css/pages/developer.css`)**: Reorganized verified skills into 5 categories, replaced legacy project cards with the 4 approved featured projects (with `dev1abhi` attribution on Bingflix and clearly labeled pizza sales dataset metrics including `$64K–$73K` monthly range on SKU Profitability), grouped Experience & Leadership / Certifications / Personal Achievements, updated `ProfilePage` JSON-LD, added CTA to `projects.html`, and updated copyright to `© 2023–2026`.
+- **Projects Showcase (`pages/projects.html`, `css/pages/projects.css`)**: Replaced legacy cards with the 4 approved featured projects (View Code links retaining `.btn-project` tracking) and 4 verified secondary projects (`Cool-MJ` live site, `E-Commerce Sales Analysis`, `FitKitty`, `Dart Frog Backend Prototype`), updated `CollectionPage` JSON-LD, corrected all verified vs. résumé discrepancies, and updated copyright to `© 2023–2026`.
+- **About Page (`pages/about.html`, `css/pages/about.css`)**: Updated narrative with Deloitte role, Jun 2023 Cool-MJ origin, `B.Tech CSE (Core), VIT Vellore (2022–2026)`, karate milestones, `AboutPage` JSON-LD, and copyright `© 2023–2026`.
+- **Analytics Consent (`js/analytics/analytics-consent.js`)**: Wired fail-closed Basic Consent Mode UI (zero GA4 requests prior to explicit consent; `Reject` withdraws consent and clears `_ga*` cookies best-effort; zero extra telemetry restored).
+- **Git History Hygiene**: Cleaned unpublished local `develop` commits (`9a6f910` → `18d7bac`, identical tree `67b3f3e`) to remove previously committed screenshot/artifact paths; preserved `backup/develop-pre-cleanup`, verified bundle, and external baseline screenshots in `C:\Users\MANOJ\Cool-MJ-Baseline-Archive\`.
+
+### Removed (Phase 4)
+- Removed `via.placeholder.com` image references and all disabled Demo buttons / `.disabled` CSS rules from `pages/projects.html` and `css/pages/projects.css`.
+- Removed inaccurate/unverified résumé claims (e.g., `TensorFlow` on Bingflix, `MLflow` on Vehicle Insurance, raw `JDBC` on Fitness Tracker, `$64K–$70K` monthly range, `>1M` E-commerce records, and full-stack Flutter/Dart Frog Task Manager framing).
 
 ### Added (Phase 3)
 - Scoped `.gitignore` preventing generated screenshots, logs, browser profiles, and scratch artifacts from being committed.

@@ -21,19 +21,27 @@
 | **ADR-013** | 2026-12-28 | **Preserve `Sky.png` and `Shri_Krishna.jpeg`** | `Sky.png` is referenced by `README.md`; `Shri_Krishna.jpeg` is part of the original homepage artwork/identity and must remain unchanged. | Approved (Final) |
 
 | **ADR-014** | 2026-12-28 | **Replace runtime `MetaManager` with pure static HTML SEO** | With only 4 static indexable pages, dynamic JS meta rewriting was redundant and broke OG images/schemas. Static HTML metadata works without JS execution and removes 2 JS modules (`-619` lines). | Implemented |
-| **ADR-015** | 2026-12-28 | **Basic Consent Mode gating for GA4 (default disabled)** | `js/analytics/analytics-consent.js` prevents `gtag.js` from loading or firing events until explicit consent is granted. No visible banner/settings control is rendered until product owner approves the UI proposal. | Implemented (UI Pending Approval) |
+| **ADR-015** | 2026-12-28 | **Basic Consent Mode gating for GA4 (default disabled)** | `js/analytics/analytics-consent.js` prevents `gtag.js` from loading or firing events until explicit consent is granted. Minimal UI subsequently implemented under ADR-019. | Implemented |
+| **ADR-016** | 2026-12-28 | **Unpublished `develop` history cleanup executed** | Rebuilt unpublished local `develop` commits from `legacy-v1` (`f019dab`) stripping removed screenshot/artifact paths from every commit (`9a6f910` → clean `18d7bac`). Verified identical final tree hash `67b3f3e257ae083e649ca96c81ec92441c8cc5c2` and zero artifact paths in `f019dab..develop`. Preserved local backup branch `backup/develop-pre-cleanup` (`9a6f910`), verified bundle `C:\Users\MANOJ\Cool-MJ-Baseline-Archive\cool-mj-develop-pre-cleanup.bundle`, and moved baseline screenshots to `C:\Users\MANOJ\Cool-MJ-Baseline-Archive\baseline-screenshots` (30 files, 7,014,260 bytes, 0 SHA-256 mismatches). `master` and `legacy-v1` untouched. | Implemented |
+| **ADR-017** | 2026-12-28 | **Approved homepage tagline `"A Programmer with Purpose."`** | Replaces `"A Programmer & Developer."` while strictly preserving the exact `<span class="pro">Pro</span>` element, classes, and light/dark styling. | Implemented (Phase 4) |
+| **ADR-018** | 2026-12-28 | **Curated 4 featured projects + Cool-MJ secondary + honest `.project-preview-card` fallback** | Features Bingflix, Vehicle Insurance Fraud Detection, Full-Stack Healthcare/Fitness Tracker, and SKU-Level Profitability Analysis (with Cool-MJ live site + verified secondary repos below). Uses theme-aware HTML/CSS `.project-preview-card` placeholders for Fitness Tracker and SKU Profitability to eliminate `via.placeholder.com` without fabricating screenshots or embedding uncropped Power BI PNGs exposing `22BCE2311`. | Implemented (Phase 4) |
+| **ADR-019** | 2026-12-28 | **Minimal, accessible GA4 consent UI completed** | Wired `js/analytics/analytics-consent.js` + dynamically loaded `css/components/consent-banner.css` with fail-closed default disabled, equal-weight `Reject`/`Accept` buttons, subtle footer `Privacy` trigger (`Escape` closes & restores focus), responsive positioning clearing `#music-widget` and `#themeToggle`, light/dark neon styles, `prefers-reduced-motion`, and zero restored telemetry. | Implemented (Phase 4) |
+| **ADR-020** | 2026-12-28 | **Code/asset verification overrides inaccurate résumé claims** | Portfolio copy strictly reflects verified repository facts over résumé/legacy text: SKU pizza sales monthly range is **`$64K–$73K`** (May `$71K`, Jul `$73K`), not `$64K–$70K`; **no MLflow** in Vehicle Insurance; **no TensorFlow** in Bingflix code; **Spring Data JPA/Hibernate** (not raw JDBC) in FitnessTracker; **`>1M` E-commerce records** unverified (`135,303` orders in 2017 printed, no total); **`DartFrogApp`** is a backend API prototype only (no full-stack Task Manager repo); **`bingflix2.vercel.app`** belongs to `dev1abhi` and is not presented as Manoj's standalone demo. | Approved (Final) |
+| **ADR-021** | 2026-12-28 | **Withhold outdated résumé PDF & flag external repo credential hygiene** | Do **not** publish the old résumé PDF (contains private contact info and omits the Deloitte role). Owner reminded to remove/rotate the redacted plaintext local MySQL password committed in `FitnessTracker/fitnessTracker/src/main/resources/application.properties` (no secret value recorded in this repo). | Active Constraint |
 
 ## Pending Product Owner Decisions
 
-1. **Unpublished `develop` Git history cleanup (from Phase 3):**
-   - Approve whether to rewrite unpublished local `develop` commits (after creating a local backup branch) to strip the `10.85 MB` of removed test screenshots/JSON before the first push.
-2. **Consent banner / settings UI proposal (Phase 3 follow-up):**
-   - Approve minimal Accept/Reject/Manage consent interface design before wiring it to `window.coolMjAnalytics`.
-3. **GA4 & Formspree dashboard manual actions:**
+1. **Updated public-safe résumé PDF (Phase 4 follow-up / future):**
+   - Provide a sanitized PDF reflecting **Software Engineer I at Deloitte** without private personal contact info before adding any résumé download link/tracking.
+2. **External `FitnessTracker` credential hygiene (outside Cool-MJ repo):**
+   - Rotate/remove the redacted plaintext local MySQL password committed in `FitnessTracker/fitnessTracker/src/main/resources/application.properties`.
+3. **Cropped SKU Power BI visuals (optional, for Phase 6):**
+   - Decide whether to supply cropped/re-exported Power BI dashboard PNGs (without the `22BCE2311` title bar) for the SKU Profitability case study.
+4. **GA4 & Formspree dashboard manual actions:**
    - Disable unnecessary GA4 Enhanced Measurement streams and review Formspree spam/notification/origin settings.
-4. **Music audio source licensing (Phase 5):**
+5. **Music audio source licensing (Phase 5):**
    - Current `js/music.js` hotlinks 9 copyrighted commercial songs from JioSaavn CDN (`aac.saavncdn.com`). Decide whether to switch to royalty-free/self-hosted audio, Creative Commons tracks, or an approved alternative before Phase 5.
-5. **External social links & résumé PDF (Phase 4):**
-   - Confirm status of Kaggle (`404` on HEAD) and Medium (`403` on HEAD) profile links, plus résumé PDF path/host.
 6. **Kill-switch `service-worker.js` eventual removal criteria:**
    - Do not remove on a fixed calendar assumption alone. Remove only after: (a) extended production operation on `master`, (b) verifying via hosting/analytics metrics or returning-client checks that traffic from legacy v1.0.x cached clients is negligible, and (c) explicit product owner approval.
+7. **Push, merge to `master`, & deployment approval:**
+   - Explicit product owner approval is required before pushing `develop`, merging into `master`, deleting `backup/develop-pre-cleanup`, or deploying to GitHub Pages.
