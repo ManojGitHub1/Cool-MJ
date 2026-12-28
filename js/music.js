@@ -147,8 +147,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const stateManager = new MusicPlayerState();
     let currentSongIndex = 0;
     let isPlaying = false;
-    let sessionStartTime = Date.now();
-    let currentSongStartTime = null;
     
     // --- 3. CACHE DOM ELEMENTS ---
     const audioPlayer = document.getElementById('audio-player');
@@ -194,20 +192,8 @@ document.addEventListener('DOMContentLoaded', () => {
         playPauseBtnExpanded.innerHTML = `<i class='bx bx-pause'></i>`;
         audioPlayer.play().catch(err => logError("Audio Playback Error:", err));
         
-        // Start autosave and track start time
-        currentSongStartTime = Date.now();
+        // Start autosave
         stateManager.startAutosave(saveState);
-        
-        // Track play event
-        if (typeof gtag === 'function') {
-            gtag('event', 'music_play', {
-                song_title: SONGS[currentSongIndex].title,
-                song_artist: SONGS[currentSongIndex].artist,
-                play_method: 'manual',
-                session_time: Math.round((Date.now() - sessionStartTime) / 1000)
-            });
-            console.log('[Analytics] Music play tracked');
-        }
     }
     
     function pauseSong() {
@@ -220,19 +206,6 @@ document.addEventListener('DOMContentLoaded', () => {
         // Stop autosave and save current state
         stateManager.stopAutosave();
         saveState();
-        
-        // Track pause event
-        if (typeof gtag === 'function') {
-            const listenDuration = currentSongStartTime ? Math.round((Date.now() - currentSongStartTime) / 1000) : 0;
-            const completionPercent = audioPlayer.duration ? Math.round((audioPlayer.currentTime / audioPlayer.duration) * 100) : 0;
-            
-            gtag('event', 'music_pause', {
-                song_title: SONGS[currentSongIndex].title,
-                listen_duration: listenDuration,
-                completion_percent: completionPercent
-            });
-            console.log('[Analytics] Music pause tracked:', listenDuration, 'seconds');
-        }
     }
     
     function togglePlayPause(e) { 
@@ -241,34 +214,12 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     
     function prevSong() {
-        // Track skip event
-        if (typeof gtag === 'function') {
-            const listenDuration = currentSongStartTime ? Math.round((Date.now() - currentSongStartTime) / 1000) : 0;
-            gtag('event', 'music_skip', {
-                song_title: SONGS[currentSongIndex].title,
-                direction: 'previous',
-                listen_duration: listenDuration
-            });
-            console.log('[Analytics] Music skip tracked: previous');
-        }
-        
         currentSongIndex = (currentSongIndex - 1 + SONGS.length) % SONGS.length;
         loadSong(SONGS[currentSongIndex]);
         playSong();
     }
     
     function nextSong() {
-        // Track skip event
-        if (typeof gtag === 'function') {
-            const listenDuration = currentSongStartTime ? Math.round((Date.now() - currentSongStartTime) / 1000) : 0;
-            gtag('event', 'music_skip', {
-                song_title: SONGS[currentSongIndex].title,
-                direction: 'next',
-                listen_duration: listenDuration
-            });
-            console.log('[Analytics] Music skip tracked: next');
-        }
-        
         currentSongIndex = (currentSongIndex + 1) % SONGS.length;
         loadSong(SONGS[currentSongIndex]);
         playSong();
@@ -357,19 +308,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     widget.classList.add('playing');
                     playPauseBtnCollapsed.innerHTML = `<i class='bx bx-pause'></i>`;
                     playPauseBtnExpanded.innerHTML = `<i class='bx bx-pause'></i>`;
-                    currentSongStartTime = Date.now();
                     stateManager.startAutosave(saveState);
-                    
-                    // Track play event
-                    if (typeof gtag === 'function') {
-                        gtag('event', 'music_play', {
-                            song_title: SONGS[currentSongIndex].title,
-                            song_artist: SONGS[currentSongIndex].artist,
-                            play_method: 'auto_resume',
-                            session_time: Math.round((Date.now() - sessionStartTime) / 1000)
-                        });
-                        console.log('[Analytics] Music auto-resume tracked');
-                    }
                 }).catch(err => {
                     // Failed (autoplay blocked) - UI already shows paused, user can click play
                     info('Autoplay blocked - click play to resume');
@@ -450,14 +389,6 @@ document.addEventListener('DOMContentLoaded', () => {
     
     playlistBtn.addEventListener('click', () => {
         widget.classList.add('playlist-open');
-        
-        // Track playlist view
-        if (typeof gtag === 'function') {
-            gtag('event', 'music_playlist_view', {
-                songs_in_playlist: SONGS.length
-            });
-            console.log('[Analytics] Playlist view tracked');
-        }
     });
     closePlaylistBtn.addEventListener('click', () => widget.classList.remove('playlist-open'));
 
@@ -466,30 +397,12 @@ document.addEventListener('DOMContentLoaded', () => {
         durationEl.textContent = formatTime(audioPlayer.duration);
     });
     audioPlayer.addEventListener('ended', () => {
-        // Track song completion
-        if (typeof gtag === 'function') {
-            gtag('event', 'music_complete', {
-                song_title: SONGS[currentSongIndex].title,
-                song_artist: SONGS[currentSongIndex].artist,
-                listen_duration: Math.round(audioPlayer.duration)
-            });
-            console.log('[Analytics] Music complete tracked:', SONGS[currentSongIndex].title);
-        }
         nextSong();
     });
     
     progressContainer.addEventListener('click', setProgress);
     
     volumeSlider.addEventListener('input', setVolume);
-    volumeSlider.addEventListener('change', (e) => {
-        // Track volume change
-        if (typeof gtag === 'function') {
-            gtag('event', 'music_volume_change', {
-                volume_level: e.target.value
-            });
-            console.log('[Analytics] Volume change tracked:', e.target.value);
-        }
-    });
 
     // --- 6. STATE PERSISTENCE EVENTS ---
     

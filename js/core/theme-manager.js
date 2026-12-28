@@ -166,14 +166,6 @@ export class ThemeManager {
     const newTheme = currentTheme === 'light' ? 'neon' : 'light';
     this.applyTheme(newTheme);
     this.saveTheme(newTheme);
-    
-    // Track theme change in Google Analytics
-    if (typeof gtag !== 'undefined') {
-      gtag('event', 'theme_change', {
-        event_category: 'Theme',
-        event_label: newTheme
-      });
-    }
   }
 
   /**
