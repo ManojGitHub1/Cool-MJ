@@ -1,4 +1,4 @@
-# AGENTS.md — AI Development Rules for Cool-MJ
+# AGENTS.md - AI Development Rules for Cool-MJ
 
 Cool-MJ is Manoj Jivanagi's first software project and holds significant sentimental value. Follow these rules in every session and phase.
 
@@ -8,7 +8,7 @@ Cool-MJ is Manoj Jivanagi's first software project and holds significant sentime
 - **Preserve existing layout, typography, colors, artwork, clouds, animations, and personal touches.**
 - **Retain both light and dark ("neon") themes** and smooth theme switching.
 - **Do not redesign the homepage.** Only factual content updates (approved in Phase 4) and bug/reliability/accessibility fixes are allowed.
-- **Approved homepage tagline:** `"A Programmer with Purpose."` — MUST keep the original `<span class="pro">Pro</span>` styling unchanged.
+- **Approved homepage tagline:** `"A Programmer with Purpose."` - MUST keep the original `<span class="pro">Pro</span>` styling unchanged.
 - **Preserve the custom `404.html` page** (path/analytics fixes only).
 - **Preserve original image assets** (including `Sky.png`, referenced by `README.md`, and `Shri_Krishna.jpeg` on `index.html`).
 - **Preserve existing useful code.** Remove only verified dead, obsolete, or explicitly approved unnecessary code.
@@ -70,4 +70,4 @@ Cool-MJ is Manoj Jivanagi's first software project and holds significant sentime
 - Keep concise verified outcomes in `docs/HANDOFF.md` and return detailed reports in conversation.
 - Preserve the original v1 baseline screenshots externally (`C:\Users\MANOJ\Cool-MJ-Baseline-Archive\baseline-screenshots`) until final Phase 8 visual QA completes.
 - Preserve failed-test evidence until the underlying issue is resolved; delete passing temporary artifacts after phase approval.
-- Keep `.gitignore` narrowly scoped to temporary artifact patterns — never globally ignore production `images/`, `js/`, or `json/`.
+- Keep `.gitignore` narrowly scoped to temporary artifact patterns - never globally ignore production `images/`, `js/`, or `json/`.

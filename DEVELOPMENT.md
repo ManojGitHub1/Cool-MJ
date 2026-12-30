@@ -8,7 +8,7 @@
 
 ---
 
-## Cache Management (Historical — Retired in Phase 2)
+## Cache Management (Historical - Retired in Phase 2)
 
 ### Problem
 When you make CSS/JS changes, browsers and service workers cache old versions, so users don't see updates immediately.

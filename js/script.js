@@ -246,9 +246,9 @@ export function initHomePage() {
       if (response.status === 404) {
         setStatus('Form endpoint not found. Please verify your Formspree form ID.', 'error');
       } else if (response.status === 429) {
-        setStatus('Too many requests. Your message was kept — please wait a moment and try again.', 'error');
+        setStatus('Too many requests. Your message was kept - please wait a moment and try again.', 'error');
       } else if (response.status >= 500) {
-        setStatus('The server is temporarily unavailable. Your message was kept — please try again shortly.', 'error');
+        setStatus('The server is temporarily unavailable. Your message was kept - please try again shortly.', 'error');
       } else {
         let errorMessage = MESSAGES.FORM_ERROR;
         try {
@@ -266,7 +266,7 @@ export function initHomePage() {
       }
     } catch (error) {
       if (error && error.name === 'AbortError') {
-        setStatus('The request timed out. Your message was kept — please check your connection and try again.', 'error');
+        setStatus('The request timed out. Your message was kept - please check your connection and try again.', 'error');
       } else {
         setStatus(MESSAGES.NETWORK_ERROR, 'error');
       }

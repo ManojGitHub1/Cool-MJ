@@ -1,6 +1,6 @@
-# Cool-MJ 2.0 — Finalized Scope & Roadmap
+# Cool-MJ 2.0 - Finalized Scope & Roadmap
 
-> **Status:** Phase 8A.2 Complete — Release Candidate Ready (awaiting explicit owner Phase 8B release approval; no push, merge, or deploy yet)  
+> **Status:** Phase 8A.2 Complete - Release Candidate Ready (awaiting explicit owner Phase 8B release approval; no push, merge, or deploy yet)  
 > **Last Updated:** 2026-12-30
 
 ## Finalized Product Scope
@@ -65,16 +65,16 @@
 
 ---
 
-## Verified Engineering Journey Milestones (2015–2026 — Draft for Phase 7)
+## Verified Engineering Journey Milestones (2015–2026 - Draft for Phase 7)
 
 > Concise factual inventory for **Phase 7**. No visual timeline is implemented yet, and no joining/graduation/promotion dates are invented.
 
 - **Apr 2015:** Karate Black Belt (USKA)
 - **Aug 2017:** Karate State Silver Medalist
 - **Jul 2018:** Karate National Gold Medalist
-- **Jan 2020:** PCMC Mayor's Trophy — 1st Place
+- **Jan 2020:** PCMC Mayor's Trophy - 1st Place
 - **2022–2026:** B.Tech in Computer Science and Engineering (Core), Vellore Institute of Technology, Vellore *(degree window only; no graduation status asserted)*
-- **Jun 2023:** Cool-MJ — first software project launched
+- **Jun 2023:** Cool-MJ - first software project launched
 - **2023–2024:** ACM Senior Core (VIT Vellore) & Smart India Hackathon Team Vehicomm (PoC; no win claimed)
 - **May–Sep 2024:** Full-Stack Healthcare / Fitness Tracker (`FitnessTracker`)
 - **Aug 2024:** Infosys Springboard certification

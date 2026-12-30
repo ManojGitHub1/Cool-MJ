@@ -1,6 +1,6 @@
-# Cool-MJ 2.0 — Handoff & Phase 8A Release-Candidate Summary
+# Cool-MJ 2.0 - Handoff & Phase 8A Release-Candidate Summary
 
-> **Current Phase:** Phase 8A.2 — Final Owner-Approved Correction (**Complete — Release Candidate Ready for Phase 8B**)  
+> **Current Phase:** Phase 8A.2 - Final Owner-Approved Correction (**Complete - Release Candidate Ready for Phase 8B**)  
 > **Active Branch:** `develop`  
 > **Production Branch:** `master` (untouched at `f019dab1213a2c4923053499fb77338a4cb31b14`)  
 > **Archival Tag:** `legacy-v1` → `f019dab1213a2c4923053499fb77338a4cb31b14`  
@@ -16,7 +16,7 @@
 All **3 approved advanced features** are complete on local `develop` (no push, merge to `master`, tag, or deploy authorized):
 1. **4 Professional Project Case Studies** (`pages/case-study-{bingflix,insurance-mlops,fitness-tracker,sku-profitability}.html`)
 2. **Interactive Native SVG/HTML System Architecture & Data-Flow Explorers** (`js/case-study.js`, `css/pages/case-study.css`)
-3. **Engineering Journey Chronological Timeline** (`pages/journey.html`, `css/pages/journey.css` — 11 verified milestones, 2015–2026 & onward)
+3. **Engineering Journey Chronological Timeline** (`pages/journey.html`, `css/pages/journey.css` - 11 verified milestones, 2015–2026 & onward)
 
 Total indexable content pages: **9** (+ custom `404.html`).
 
@@ -51,14 +51,14 @@ Total indexable content pages: **9** (+ custom `404.html`).
 
 ---
 
-## 3. Release Blockers Status (Resolved by Owner Confirmation — Ready for Phase 8B)
+## 3. Release Blockers Status (Resolved by Owner Confirmation - Ready for Phase 8B)
 
 The product owner has explicitly confirmed resolution of the previously open pre-release items. *(Note: these are recorded as **owner-confirmed resolutions**, distinct from independently verified third-party legal documentation.)*
 
 1. **Music audio-source licensing (`ADR-023`):** **Resolved by owner confirmation.** No track replacement performed; existing 9-track playlist retained.
 2. **Bingflix architecture diagram redistribution (`bingflix-v2-architecture.png`):** **Resolved by owner confirmation.** No diagram replacement performed.
 3. **Vehicle Insurance MLOps diagram redistribution (`insurance-mlops-workflow.png`):** **Resolved by owner confirmation.** No diagram replacement performed.
-4. **Remaining gate — Explicit Phase 8B release authorization:** Requires separate explicit owner approval before any `git push`, merge `develop` → `master`, tag, or GitHub Pages deployment.
+4. **Remaining gate - Explicit Phase 8B release authorization:** Requires separate explicit owner approval before any `git push`, merge `develop` → `master`, tag, or GitHub Pages deployment.
 
 *(Non-blocking optional items: public-safe updated résumé PDF, Fitness Tracker UI screenshot, binary DAX `Profit %` formula export already qualified in prose, deferred optional Journey repos, `docs/` files served via branch-based GitHub Pages with no secrets inside, and external `FitnessTracker/application.properties` credential hygiene.)*
 
@@ -67,4 +67,4 @@ The product owner has explicitly confirmed resolution of the previously open pre
 ## 4. Artifact Cleanup & Next Step
 
 - Obsolete `scratch/phase8a-verify/` removed; `scratch/phase8a1-verify/`, `scratch/phase8a2-verify/`, and external GitHub profile draft (`scratch/github-profile-draft/README.md`) kept temporarily outside the repo.
-- **Stop here.** Release candidate is ready on local `develop`. Next step: **Phase 8B — Production Release** upon explicit owner approval.
+- **Stop here.** Release candidate is ready on local `develop`. Next step: **Phase 8B - Production Release** upon explicit owner approval.

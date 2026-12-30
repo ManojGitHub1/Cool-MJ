@@ -33,7 +33,7 @@ const manoj = {
 - 🛠️ I can debug faster than my coffee cools down (well, most days).
 - ⌨️ My code editor has seen more emotions than my diary.
 - 👀 I can detect a missing semicolon from across the room.
-- 🧰 I can break something just by trying to fix something else — precision chaos.
+- 🧰 I can break something just by trying to fix something else - precision chaos.
 - 🧠 I know exactly when to restart the system and pretend it was my plan all along.
 
 
@@ -54,7 +54,7 @@ const manoj = {
 
 ## 🌱 Currently Learning
 
-- I'm currently diving deeper into **Cloud Architecture** also exploring that scary-sounding world of **“Kubernetes”** — which I now pronounce correctly, kind of..
+- I'm currently diving deeper into **Cloud Architecture** also exploring that scary-sounding world of **“Kubernetes”** - which I now pronounce correctly, kind of..
 - I don't always know what I'm doing... But Time is the Greatest Teacher, and I'm a Loyal student.
 
 
@@ -98,13 +98,13 @@ I'm always open to interesting conversations and opportunities. Feel free to rea
 
 > "Any fool can write code that a computer can understand. Good programmers write code that humans can understand." – Martin Fowler.
 
-⚡ Fun fact: I can solve a Rubik's cube in under 2 minutes!, Naaat... but I can center a div without Googling — that counts, right?
+⚡ Fun fact: I can solve a Rubik's cube in under 2 minutes!, Naaat... but I can center a div without Googling - that counts, right?
 
 Made with ❤️ and semicolons by Manoj
 
 ---
 
-## Cool-MJ 2.0 (Development Branch — Not Yet Released)
+## Cool-MJ 2.0 (Development Branch - Not Yet Released)
 
 Active modernization work lives on branch `develop` and has **not** yet been merged to `master` or deployed to GitHub Pages. Production remains unchanged at archival baseline tag `legacy-v1`.
 
