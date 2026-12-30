@@ -82,6 +82,7 @@
     <nav class="dev-nav" aria-label="Primary navigation" data-aos="fade-up" data-aos-delay="100">
       <a href="../index.html">Home</a>
       <a href="developer.html" class="active" aria-current="page">Developer Zone</a>
+      <a href="journey.html">Engineering Journey</a>
       <a href="projects.html">Projects</a>
       <a href="about.html">About Me</a>
     </nav>
@@ -89,71 +90,47 @@
     <main class="dev-main">
       <section class="tech-stack" data-aos="fade-up" data-aos-delay="200">
         <h2>My Digital Toolkit</h2>
-        <p class="section-note">Reflects verified academic, internship, and personal project experience — separate from Deloitte role responsibilities.</p>
+        <p class="section-note">Core technologies across personal, academic, and internship projects — supporting libraries and services appear inside each case study.</p>
 
-        <div class="tech-category">
-          <h3 class="tech-category-title">Languages</h3>
-          <div class="tech-grid">
-            <div class="tech-item">Python</div>
-            <div class="tech-item">Java</div>
-            <div class="tech-item">JavaScript</div>
-            <div class="tech-item">C</div>
-            <div class="tech-item">C++</div>
-            <div class="tech-item">SQL</div>
+        <div class="toolkit-grid">
+          <div class="tech-category">
+            <h3 class="tech-category-title">Programming</h3>
+            <div class="tech-grid">
+              <div class="tech-item">Python</div>
+              <div class="tech-item">Java</div>
+              <div class="tech-item">JavaScript / TypeScript</div>
+              <div class="tech-item">SQL</div>
+            </div>
           </div>
-        </div>
 
-        <div class="tech-category">
-          <h3 class="tech-category-title">Web &amp; Mobile</h3>
-          <div class="tech-grid">
-            <div class="tech-item">HTML5</div>
-            <div class="tech-item">CSS3</div>
-            <div class="tech-item">Angular 17</div>
-            <div class="tech-item">Spring Boot</div>
-            <div class="tech-item">Node.js</div>
-            <div class="tech-item">Express.js</div>
-            <div class="tech-item">Flask</div>
-            <div class="tech-item">FastAPI</div>
-            <div class="tech-item">Flutter</div>
-            <div class="tech-item">Chart.js</div>
+          <div class="tech-category">
+            <h3 class="tech-category-title">Application Engineering</h3>
+            <div class="tech-grid">
+              <div class="tech-item">Angular</div>
+              <div class="tech-item">Spring Boot</div>
+              <div class="tech-item">Node.js</div>
+              <div class="tech-item">FastAPI</div>
+            </div>
           </div>
-        </div>
 
-        <div class="tech-category">
-          <h3 class="tech-category-title">Data &amp; Persistence</h3>
-          <div class="tech-grid">
-            <div class="tech-item">MySQL</div>
-            <div class="tech-item">MongoDB Atlas</div>
-            <div class="tech-item">DynamoDB</div>
-            <div class="tech-item">JPA / Hibernate</div>
-            <div class="tech-item">Pandas</div>
-            <div class="tech-item">NumPy</div>
-            <div class="tech-item">Power BI</div>
+          <div class="tech-category">
+            <h3 class="tech-category-title">Cloud &amp; DevOps</h3>
+            <div class="tech-grid">
+              <div class="tech-item">AWS</div>
+              <div class="tech-item">Google Cloud</div>
+              <div class="tech-item">Docker</div>
+              <div class="tech-item">GitHub Actions</div>
+            </div>
           </div>
-        </div>
 
-        <div class="tech-category">
-          <h3 class="tech-category-title">Cloud &amp; DevOps</h3>
-          <div class="tech-grid">
-            <div class="tech-item">AWS (Lambda, API Gateway, SQS)</div>
-            <div class="tech-item">AWS (EC2, ECR, SSM, S3)</div>
-            <div class="tech-item">CodePipeline / CodeBuild</div>
-            <div class="tech-item">GCP (Cloud Run, Artifact Registry, Cloud Logging)</div>
-            <div class="tech-item">Docker</div>
-            <div class="tech-item">GitHub Actions</div>
-            <div class="tech-item">CI/CD</div>
-            <div class="tech-item">Vercel</div>
-            <div class="tech-item">GitHub Pages</div>
-          </div>
-        </div>
-
-        <div class="tech-category">
-          <h3 class="tech-category-title">AI / ML</h3>
-          <div class="tech-grid">
-            <div class="tech-item">Scikit-learn</div>
-            <div class="tech-item">TF-IDF &amp; Cosine Similarity</div>
-            <div class="tech-item">Generative AI</div>
-            <div class="tech-item">IBM Watsonx</div>
+          <div class="tech-category">
+            <h3 class="tech-category-title">AI &amp; Data Engineering</h3>
+            <div class="tech-grid">
+              <div class="tech-item">Scikit-learn</div>
+              <div class="tech-item">MySQL</div>
+              <div class="tech-item">DynamoDB</div>
+              <div class="tech-item">Power BI</div>
+            </div>
           </div>
         </div>
       </section>
@@ -164,46 +141,24 @@
 
           <div class="project-card" data-aos="fade-up" data-aos-delay="350">
             <div class="card-header">
-              <h3>Bingflix — Cloud-Native Movie Recommendation Platform</h3>
-              <p class="project-meta">Nov 2024–Sep 2025 · Collaborative project originally created by Abhilash Sarangi (dev1abhi)</p>
+              <h3><a href="case-study-bingflix.html" class="project-title-link">Bingflix — Cloud-Native Movie Recommendation Platform <span class="project-title-arrow" aria-hidden="true">&rarr;</span></a></h3>
+              <p class="project-meta">Nov 2024–Sep 2025 · Collaborative project</p>
             </div>
             <div class="card-body">
               <p>Evolved from a V1 hybrid setup (Flask, GCP Cloud Run, Artifact Registry, MongoDB Atlas, Vercel) to a V2 event-driven AWS architecture using Lambda, API Gateway, SQS, DynamoDB, Node.js/Express, and a Python Scikit-learn TF-IDF recommendation service.</p>
             </div>
-            <div class="card-footer"><p>AWS Lambda • API Gateway • SQS • DynamoDB • Node.js • Express • Python • Scikit-learn • GCP Cloud Run &nbsp;·&nbsp; <a href="case-study-bingflix.html" class="projects-cta-link">Case Study &rarr;</a></p></div>
+            <div class="card-footer"><p>AWS Lambda • API Gateway • SQS • DynamoDB • Node.js • Express • Python • Scikit-learn • GCP Cloud Run</p></div>
           </div>
 
           <div class="project-card" data-aos="fade-up" data-aos-delay="400">
             <div class="card-header">
-              <h3>Vehicle Insurance Fraud Detection — End-to-End MLOps</h3>
+              <h3><a href="case-study-insurance-mlops.html" class="project-title-link">Vehicle Insurance Fraud Detection — End-to-End MLOps <span class="project-title-arrow" aria-hidden="true">&rarr;</span></a></h3>
               <p class="project-meta">End-to-end MLOps pipeline</p>
             </div>
             <div class="card-body">
               <p>Modular ML pipeline ingesting data from MongoDB, storing artifacts in AWS S3, training a RandomForestClassifier with Scikit-learn and imbalanced-learn, serving predictions via FastAPI in Docker, and deploying through GitHub Actions CI/CD to AWS ECR and EC2.</p>
             </div>
-            <div class="card-footer"><p>Python • Scikit-learn • FastAPI • MongoDB • AWS S3 • Docker • GitHub Actions • AWS ECR / EC2 &nbsp;·&nbsp; <a href="case-study-insurance-mlops.html" class="projects-cta-link">Case Study &rarr;</a></p></div>
-          </div>
-
-          <div class="project-card" data-aos="fade-up" data-aos-delay="450">
-            <div class="card-header">
-              <h3>Full-Stack Healthcare / Fitness Tracker</h3>
-              <p class="project-meta">May–Sep 2024</p>
-            </div>
-            <div class="card-body">
-              <p>Interactive full-stack health and activity dashboard built with an Angular 17 frontend, Chart.js visualizations, Spring Boot 3 REST API (Java 23), Spring Data JPA/Hibernate persistence, and a MySQL database.</p>
-            </div>
-            <div class="card-footer"><p>Angular 17 • Spring Boot 3 • Spring Data JPA / Hibernate • MySQL • Chart.js &nbsp;·&nbsp; <a href="case-study-fitness-tracker.html" class="projects-cta-link">Case Study &rarr;</a></p></div>
-          </div>
-
-          <div class="project-card" data-aos="fade-up" data-aos-delay="500">
-            <div class="card-header">
-              <h3>SKU-Level Profitability &amp; Performance Analysis</h3>
-              <p class="project-meta">Power BI · Pizza sales dataset (21,350 orders)</p>
-            </div>
-            <div class="card-body">
-              <p>Power BI dashboard built with Power Query and DAX measures analyzing a pizza sales dataset of 21,350 orders. Analyzed dataset figures (not generated business outcomes): $817.86K total dataset sales, 74.0% displayed Profit % (calculation unverified), and a $64K–$73K monthly sales range.</p>
-            </div>
-            <div class="card-footer"><p>Power BI • Power Query • DAX • Data Analysis &nbsp;·&nbsp; <a href="case-study-sku-profitability.html" class="projects-cta-link">Case Study &rarr;</a></p></div>
+            <div class="card-footer"><p>Python • Scikit-learn • FastAPI • MongoDB • AWS S3 • Docker • GitHub Actions • AWS ECR / EC2</p></div>
           </div>
 
         </div>
@@ -235,10 +190,6 @@
         <ul>
           <li><strong>USKA Karate</strong> – Black Belt (2015), State Silver (2017), National Gold Medalist (2018), PCMC Mayor's Trophy First Place (2020)</li>
         </ul>
-
-        <p class="projects-cta">
-          <a href="journey.html" class="projects-cta-link">Explore my engineering journey &rarr;</a>
-        </p>
       </section>
     </main>
     

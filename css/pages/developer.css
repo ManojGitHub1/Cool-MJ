@@ -197,19 +197,77 @@ body:not(.light-mode) .certs li strong {
   color: #5c706f;
 }
 
-.tech-category {
-  margin-bottom: 28px;
+.toolkit-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  max-width: 880px;
+  margin: 0 auto;
 }
 
-.tech-category:last-child {
+.tech-category {
   margin-bottom: 0;
+  padding: 20px 18px;
+  border-radius: 10px;
+  border: 1px solid #dce5e4;
+  background-color: #ffffff;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04);
 }
 
 .tech-category-title {
   text-align: center;
   font-size: 1.05rem;
   color: #11999e;
-  margin: 0 0 12px;
+  margin: 0 0 14px;
+}
+
+.tech-category .tech-grid {
+  gap: 10px;
+}
+
+.tech-category .tech-item {
+  font-size: 0.92rem;
+  padding: 8px 14px;
+}
+
+.project-title-link {
+  display: inline;
+  color: inherit;
+  text-decoration: none;
+  border-bottom: 2px solid transparent;
+  transition: color 0.25s ease, border-color 0.25s ease;
+}
+
+.project-title-link:hover,
+.project-title-link:focus-visible {
+  color: #0d7a7e;
+  border-bottom-color: #11999e;
+}
+
+.project-title-link:focus-visible {
+  outline: 2px solid #11999e;
+  outline-offset: 4px;
+  border-radius: 3px;
+}
+
+.project-title-arrow {
+  display: inline-block;
+  font-size: 0.9em;
+  opacity: 0.75;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.project-title-link:hover .project-title-arrow,
+.project-title-link:focus-visible .project-title-arrow {
+  opacity: 1;
+  transform: translateX(4px);
+}
+
+@media (max-width: 767px) {
+  .toolkit-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
 }
 
 .project-meta {
@@ -254,9 +312,25 @@ body:not(.light-mode) .project-meta {
   color: #8892b0;
 }
 
+body:not(.light-mode) .tech-category {
+  background-color: rgba(17, 34, 64, 0.75);
+  border-color: rgba(100, 255, 218, 0.2);
+  box-shadow: none;
+}
+
 body:not(.light-mode) .tech-category-title,
 body:not(.light-mode) .certs-group-title {
   color: #64ffda;
+}
+
+body:not(.light-mode) .project-title-link:hover,
+body:not(.light-mode) .project-title-link:focus-visible {
+  color: #64ffda;
+  border-bottom-color: #64ffda;
+}
+
+body:not(.light-mode) .project-title-link:focus-visible {
+  outline-color: #64ffda;
 }
 
 body:not(.light-mode) .projects-cta-link {
