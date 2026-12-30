@@ -222,12 +222,18 @@ body:not(.light-mode) .certs li strong {
 }
 
 .tech-category .tech-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
 }
 
 .tech-category .tech-item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
   font-size: 0.92rem;
-  padding: 8px 14px;
+  padding: 9px 10px;
 }
 
 .project-title-link {

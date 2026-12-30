@@ -75,6 +75,18 @@ body:not(.light-mode) .dev-nav a.active::after {
 }
 
 /* ===== Responsive Navigation ===== */
+@media (min-width: 768px) and (max-width: 960px) {
+  .dev-nav {
+    gap: 10px 14px;
+    padding: 14px 8px;
+  }
+
+  .dev-nav a {
+    font-size: 1rem;
+    padding: 5px 8px;
+  }
+}
+
 @media (max-width: 767px) {
   .dev-nav {
     flex-direction: column;
