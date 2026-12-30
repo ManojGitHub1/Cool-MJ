@@ -54,6 +54,7 @@ Cool-MJ is Manoj Jivanagi's first software project and holds significant sentime
 - **Minimal analytics policy:** GA4 (`G-LR1FCJTJD0`) is strictly fail-closed behind Basic Consent Mode (`js/analytics/analytics-consent.js` + `css/components/consent-banner.css`): default disabled with zero GA4 requests until explicit consent, equal-weight `Reject`/`Accept` buttons, subtle footer `Privacy` trigger, and only essential signals (page views, basic visitor/device insights, `.btn-project` link clicks, and future résumé downloads). Never restore error telemetry, form-funnel, music-interaction, scroll-depth, or theme-change tracking.
 - **Never send real Formspree contact form submissions** during testing.
 - **Do not expose secrets, credentials, or private student/contact info** (e.g., do not embed uncropped SKU Power BI PNGs showing `22BCE2311`, do not publish the outdated résumé PDF, and never reproduce flagged credentials).
+- **Writing style - normal ASCII hyphens only:** Use normal ASCII hyphens (`-`) in documentation, copy, and code comments. Do not introduce Unicode em-dashes (`U+2014`), HTML em-dash entities, or escaped em-dash sequences.
 
 ## 5. Verification Before Completing Any Phase
 
