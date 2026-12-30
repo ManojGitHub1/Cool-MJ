@@ -6,12 +6,17 @@
  * @license MIT
  */
 
-import { ThemeManager } from './core/theme-manager.js';
+import themeManager from './core/theme-manager.js';
+import { initPjaxNav } from './core/pjax-nav.js';
 import { ANIMATION } from './config/constants.js';
 
-document.addEventListener("DOMContentLoaded", function() {
+/**
+ * Initialize shared subpage behaviors (theme and AOS).
+ * Safe to invoke again after progressive same-document navigation.
+ * @returns {Function} Cleanup callback
+ */
+export function initSubpage() {
   // Initialize theme manager independently of external animation libraries
-  const themeManager = new ThemeManager();
   themeManager.init();
 
   // Initialize AOS library if available
@@ -23,4 +28,18 @@ document.addEventListener("DOMContentLoaded", function() {
       mirror: false
     });
   }
-});
+
+  return () => {};
+}
+
+if (typeof document !== 'undefined' && !window.__coolMjPjaxManagedImport) {
+  const boot = () => {
+    const destroy = initSubpage();
+    initPjaxNav({ onDestroy: destroy });
+  };
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot, { once: true });
+  } else {
+    boot();
+  }
+}

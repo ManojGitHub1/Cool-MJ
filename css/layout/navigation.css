@@ -42,6 +42,9 @@
   text-shadow: 0 0 10px rgba(48, 227, 203, 0.6),
                0 0 20px rgba(48, 227, 203, 0.3);
   position: relative;
+}
+
+.dev-nav a.active[aria-current="page"] {
   pointer-events: none;
 }
 

@@ -7,7 +7,8 @@
  * @license MIT
  */
 
-import { ThemeManager } from './core/theme-manager.js';
+import themeManager from './core/theme-manager.js';
+import { initPjaxNav } from './core/pjax-nav.js';
 import { getElement } from './utils/dom.js';
 import { isValidEmail, isNotEmpty } from './utils/validators.js';
 import { API, ANIMATION, MESSAGES, ELEMENTS } from './config/constants.js';
@@ -15,9 +16,13 @@ import { API, ANIMATION, MESSAGES, ELEMENTS } from './config/constants.js';
 const FORM_TIMEOUT_MS = 12000;
 const MIN_MESSAGE_LENGTH = 10;
 
-document.addEventListener("DOMContentLoaded", function () {
+/**
+ * Initialize homepage behaviors (theme, AOS, and contact form).
+ * Safe to invoke again after progressive same-document navigation.
+ * @returns {Function} Cleanup function removing attached form listeners
+ */
+export function initHomePage() {
   // Initialize theme manager independently of external animation libraries
-  const themeManager = new ThemeManager();
   themeManager.init();
 
   // Initialize AOS library if available
@@ -37,7 +42,7 @@ document.addEventListener("DOMContentLoaded", function () {
   const statusDiv = getElement('#form-status');
   const submitBtn = getElement('#submitBtn');
 
-  if (!form) return;
+  if (!form) return () => {};
 
   const nameInput = form.querySelector('input[name="name"]');
   const emailInput = form.querySelector('input[name="email"]');
@@ -47,6 +52,8 @@ document.addEventListener("DOMContentLoaded", function () {
   const btnSpinner = submitBtn?.querySelector('.btn-spinner') || null;
 
   let isSubmitting = false;
+  let activeFetchController = null;
+  const fieldCleanups = [];
 
   /**
    * Clear error state from a form field
@@ -175,11 +182,17 @@ document.addEventListener("DOMContentLoaded", function () {
 
   [nameInput, emailInput, messageInput].forEach((field) => {
     if (!field) return;
-    field.addEventListener('blur', () => validateField(field));
-    field.addEventListener('input', () => {
+    const onBlur = () => validateField(field);
+    const onInput = () => {
       if (field.getAttribute('aria-invalid') === 'true') {
         validateField(field);
       }
+    };
+    field.addEventListener('blur', onBlur);
+    field.addEventListener('input', onInput);
+    fieldCleanups.push(() => {
+      field.removeEventListener('blur', onBlur);
+      field.removeEventListener('input', onInput);
     });
   });
 
@@ -205,6 +218,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     const data = new FormData(form);
     const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    activeFetchController = controller;
     const timeoutId = controller ? setTimeout(() => controller.abort(), FORM_TIMEOUT_MS) : null;
 
     isSubmitting = true;
@@ -258,10 +272,32 @@ document.addEventListener("DOMContentLoaded", function () {
       }
     } finally {
       if (timeoutId !== null) clearTimeout(timeoutId);
+      if (activeFetchController === controller) activeFetchController = null;
       isSubmitting = false;
       setLoading(false);
     }
   }
 
   form.addEventListener('submit', handleSubmit);
-});
+
+  return () => {
+    form.removeEventListener('submit', handleSubmit);
+    fieldCleanups.forEach((fn) => fn());
+    if (activeFetchController) {
+      activeFetchController.abort();
+      activeFetchController = null;
+    }
+  };
+}
+
+if (typeof document !== 'undefined' && !window.__coolMjPjaxManagedImport) {
+  const boot = () => {
+    const destroy = initHomePage();
+    initPjaxNav({ onDestroy: destroy });
+  };
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot, { once: true });
+  } else {
+    boot();
+  }
+}

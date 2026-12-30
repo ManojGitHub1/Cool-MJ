@@ -413,6 +413,21 @@ export function trackProjectInteraction(projectName, action, linkUrl) {
 }
 
 /**
+ * Send a single page_view event for a same-document route transition.
+ * Strictly no-ops unless consent is explicitly granted and gtag is loaded.
+ * @param {string} pagePath
+ * @param {string} pageTitle
+ */
+export function trackPageView(pagePath, pageTitle) {
+  if (!isGranted() || typeof window.gtag !== 'function') return;
+  window.gtag('event', 'page_view', {
+    page_path: pagePath || window.location.pathname,
+    page_title: pageTitle || document.title,
+    page_location: window.location.href,
+  });
+}
+
+/**
  * Initialize footer control and show the banner only when consent is unset
  */
 function initConsentUI() {
@@ -453,6 +468,8 @@ if (typeof window !== 'undefined') {
     denyConsent,
     revokeConsent,
     trackProjectInteraction,
+    trackPageView,
+    ensureFooterPrivacyControl,
     openConsentUI,
   };
 }

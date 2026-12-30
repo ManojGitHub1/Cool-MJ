@@ -6,9 +6,15 @@
 
 import { trackProjectInteraction } from './analytics-consent.js';
 
-document.addEventListener('DOMContentLoaded', () => {
-  document.querySelectorAll('.btn-project').forEach((btn) => {
-    btn.addEventListener('click', (e) => {
+export function initProjectTracker(root = document) {
+  const cleanups = [];
+  const buttons = root.querySelectorAll('.btn-project');
+
+  buttons.forEach((btn) => {
+    if (btn.dataset.trackerBound === 'true') return;
+    btn.dataset.trackerBound = 'true';
+
+    const handler = (e) => {
       const targetBtn = e.currentTarget;
       if (targetBtn.disabled || targetBtn.classList.contains('disabled')) return;
 
@@ -20,6 +26,24 @@ document.addEventListener('DOMContentLoaded', () => {
       const linkUrl = targetBtn.getAttribute('href') ? targetBtn.href : '';
 
       trackProjectInteraction(projectTitle, linkType, linkUrl);
+    };
+
+    btn.addEventListener('click', handler);
+    cleanups.push(() => {
+      btn.removeEventListener('click', handler);
+      delete btn.dataset.trackerBound;
     });
   });
-});
+
+  return () => {
+    cleanups.forEach((fn) => fn());
+  };
+}
+
+if (typeof document !== 'undefined' && !window.__coolMjPjaxManagedImport) {
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => initProjectTracker(document), { once: true });
+  } else {
+    initProjectTracker(document);
+  }
+}

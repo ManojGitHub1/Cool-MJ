@@ -59,6 +59,8 @@ function renderInspector(inspectorEl, data, nodeId, labelMap) {
 }
 
 function initExplorer(root) {
+  if (!root || root.dataset.archInitialized === 'true') return () => {};
+  root.dataset.archInitialized = 'true';
   const tabs = Array.from(root.querySelectorAll('[role="tab"]'));
   const panels = Array.from(root.querySelectorAll('[data-panel]'));
 
@@ -223,9 +225,24 @@ function initExplorer(root) {
       });
     });
   }
+  return () => {
+    delete root.dataset.archInitialized;
+  };
 }
 
-document.addEventListener('DOMContentLoaded', () => {
-  const explorers = document.querySelectorAll('[data-arch-explorer]');
-  explorers.forEach((root) => initExplorer(root));
-});
+export function initCaseStudyExplorers(container = document) {
+  const cleanups = [];
+  const explorers = container.querySelectorAll('[data-arch-explorer]');
+  explorers.forEach((root) => cleanups.push(initExplorer(root)));
+  return () => {
+    cleanups.forEach((fn) => fn());
+  };
+}
+
+if (typeof document !== 'undefined' && !window.__coolMjPjaxManagedImport) {
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => initCaseStudyExplorers(document), { once: true });
+  } else {
+    initCaseStudyExplorers(document);
+  }
+}
