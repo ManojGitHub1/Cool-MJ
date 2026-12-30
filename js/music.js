@@ -401,11 +401,11 @@ document.addEventListener('DOMContentLoaded', () => {
         ctx.save();
         ctx.shadowBlur = 0;
 
-        // Subtle translucent gradient beneath the full live wave (slightly richer teal shading)
+        // Subtle translucent gradient beneath the full live wave (softened teal shading)
         if (live) {
             const faintFill = ctx.createLinearGradient(0, midY - maxAmp, 0, bottomY);
-            faintFill.addColorStop(0, 'rgba(17, 153, 158, 0.22)');
-            faintFill.addColorStop(1, 'rgba(17, 153, 158, 0.04)');
+            faintFill.addColorStop(0, 'rgba(17, 153, 158, 0.17)');
+            faintFill.addColorStop(1, 'rgba(17, 153, 158, 0.02)');
             traceSmoothWave(points);
             ctx.lineTo(width, bottomY);
             ctx.lineTo(0, bottomY);
@@ -422,7 +422,7 @@ document.addEventListener('DOMContentLoaded', () => {
         ctx.lineJoin = 'round';
         ctx.stroke();
 
-        // Played portion clipped to exact track progress with slightly deeper teal-to-aqua fill & stroke
+        // Played portion clipped to exact track progress with softened teal-to-aqua fill & stroke
         if (playedX > 0.5) {
             ctx.save();
             ctx.beginPath();
@@ -431,8 +431,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
             if (live) {
                 const playedFill = ctx.createLinearGradient(0, midY - maxAmp, 0, bottomY);
-                playedFill.addColorStop(0, 'rgba(13, 122, 126, 0.36)');
-                playedFill.addColorStop(1, 'rgba(17, 153, 158, 0.08)');
+                playedFill.addColorStop(0, 'rgba(13, 122, 126, 0.31)');
+                playedFill.addColorStop(1, 'rgba(17, 153, 158, 0.05)');
                 traceSmoothWave(points);
                 ctx.lineTo(width, bottomY);
                 ctx.lineTo(0, bottomY);
