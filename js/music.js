@@ -356,28 +356,52 @@ document.addEventListener('DOMContentLoaded', () => {
         return p0.y + (p1.y - p0.y) * frac;
     }
 
+    function createNaturalShadowGradient(midY, maxAmp, bottomY, rgb, peakAlpha) {
+        const grad = ctx.createLinearGradient(0, midY - maxAmp, 0, bottomY);
+        grad.addColorStop(0.0, `rgba(${rgb}, ${peakAlpha})`);
+        grad.addColorStop(0.30, `rgba(${rgb}, ${(peakAlpha * 0.40).toFixed(4)})`);
+        grad.addColorStop(0.65, `rgba(${rgb}, ${(peakAlpha * 0.10).toFixed(4)})`);
+        grad.addColorStop(0.85, `rgba(${rgb}, 0)`);
+        grad.addColorStop(1.0, `rgba(${rgb}, 0)`);
+        return grad;
+    }
+
+    function fillUnderWave(points, width, bottomY, fillStyle) {
+        if (points.length < 2) return;
+        ctx.save();
+        traceSmoothWave(points);
+        ctx.lineTo(width, bottomY);
+        ctx.lineTo(0, bottomY);
+        ctx.closePath();
+        ctx.fillStyle = fillStyle;
+        ctx.fill();
+        ctx.restore();
+    }
+
     function drawLightFluidWave(width, height, progress, live) {
         const midY = height * 0.52;
         const maxAmp = Math.max(10, height * 0.36);
-        const bottomY = height - 4;
+        const bottomY = height;
         const playedX = width * progress;
         const points = [];
 
         if (live && analyser && freqData && smoothedWave) {
             analyser.getByteFrequencyData(freqData);
-            const usableBins = Math.max(WAVE_POINTS, Math.floor(freqData.length * 0.68));
+            const usableBins = Math.max(WAVE_POINTS, Math.floor(freqData.length * 0.55));
             // Phase is driven strictly by real playback time so motion halts naturally when paused
             const phase = (Number.isFinite(activeAudio.currentTime) ? activeAudio.currentTime : 0) * 5.2;
 
             for (let i = 0; i < WAVE_POINTS; i++) {
                 const u = i / (WAVE_POINTS - 1);
-                // Smoothly interpolate genuine audio frequency energy at each point along the curve
-                const binPos = u * (usableBins - 1);
+                // Fold active musical spectrum symmetrically so the right tail never flatlines
+                // into a dead straight line above the total duration timestamp.
+                const specU = Math.min(1, (1 - Math.abs(u * 2 - 1)) * 0.92);
+                const binPos = specU * (usableBins - 1);
                 const b0 = Math.floor(binPos);
                 const b1 = Math.min(usableBins - 1, b0 + 1);
                 const frac = binPos - b0;
                 const rawEnergy = ((freqData[b0] * (1 - frac) + freqData[b1] * frac) / 255);
-                // Spatial blend with gentle edge taper so the ribbon meets the edges peacefully
+                // Spatial blend with gentle edge taper so the ribbon meets both edges smoothly
                 const edgeTaper = Math.sin(u * Math.PI);
                 smoothedWave[i] = smoothedWave[i] * 0.55 + rawEnergy * 0.45;
                 const displacement = Math.sin(u * Math.PI * 6 - phase) * smoothedWave[i] * (0.25 + 0.75 * edgeTaper);
@@ -401,20 +425,13 @@ document.addEventListener('DOMContentLoaded', () => {
         ctx.save();
         ctx.shadowBlur = 0;
 
-        // Subtle translucent gradient beneath the full live wave (softened teal shading)
+        // Subtle falling-shadow gradient fading to 0 opacity before the bottom edge
         if (live) {
-            const faintFill = ctx.createLinearGradient(0, midY - maxAmp, 0, bottomY);
-            faintFill.addColorStop(0, 'rgba(17, 153, 158, 0.15)');
-            faintFill.addColorStop(1, 'rgba(17, 153, 158, 0.01)');
-            traceSmoothWave(points);
-            ctx.lineTo(width, bottomY);
-            ctx.lineTo(0, bottomY);
-            ctx.closePath();
-            ctx.fillStyle = faintFill;
-            ctx.fill();
+            const faintFill = createNaturalShadowGradient(midY, maxAmp, bottomY, '17, 153, 158', 0.055);
+            fillUnderWave(points, width, bottomY, faintFill);
         }
 
-        // Full unplayed wave / flat calm track stroke
+        // Full unplayed wave / flat calm track stroke (separate path from gradient fill)
         traceSmoothWave(points);
         ctx.strokeStyle = live ? 'rgba(17, 153, 158, 0.30)' : 'rgba(61, 74, 73, 0.26)';
         ctx.lineWidth = live ? 1.6 : 2;
@@ -422,7 +439,7 @@ document.addEventListener('DOMContentLoaded', () => {
         ctx.lineJoin = 'round';
         ctx.stroke();
 
-        // Played portion clipped to exact track progress with softened teal-to-aqua fill & stroke
+        // Played portion clipped to exact track progress with natural transparent falloff
         if (playedX > 0.5) {
             ctx.save();
             ctx.beginPath();
@@ -430,15 +447,8 @@ document.addEventListener('DOMContentLoaded', () => {
             ctx.clip();
 
             if (live) {
-                const playedFill = ctx.createLinearGradient(0, midY - maxAmp, 0, bottomY);
-                playedFill.addColorStop(0, 'rgba(13, 122, 126, 0.29)');
-                playedFill.addColorStop(1, 'rgba(17, 153, 158, 0.035)');
-                traceSmoothWave(points);
-                ctx.lineTo(width, bottomY);
-                ctx.lineTo(0, bottomY);
-                ctx.closePath();
-                ctx.fillStyle = playedFill;
-                ctx.fill();
+                const playedFill = createNaturalShadowGradient(midY, maxAmp, bottomY, '13, 122, 126', 0.10);
+                fillUnderWave(points, width, bottomY, playedFill);
             }
 
             const playedStroke = ctx.createLinearGradient(0, 0, Math.max(width * 0.4, playedX), 0);
@@ -470,27 +480,29 @@ document.addEventListener('DOMContentLoaded', () => {
     function drawDarkDualSilkWave(width, height, progress, live) {
         const midY = height * 0.52;
         const maxAmp = Math.max(10, height * 0.36);
-        const bottomY = height - 4;
+        const bottomY = height;
         const playedX = width * progress;
         const primaryPoints = [];
         const secondaryPoints = [];
 
         if (live && analyser && freqData && smoothedWave && smoothedWaveSecondary) {
             analyser.getByteFrequencyData(freqData);
-            const usableBins = Math.max(WAVE_POINTS, Math.floor(freqData.length * 0.68));
+            const usableBins = Math.max(WAVE_POINTS, Math.floor(freqData.length * 0.55));
             // Phase is driven strictly by playback time so motion halts naturally when paused
             const phase = (Number.isFinite(activeAudio.currentTime) ? activeAudio.currentTime : 0) * 4.8;
 
             for (let i = 0; i < WAVE_POINTS; i++) {
                 const u = i / (WAVE_POINTS - 1);
-                const binPos = u * (usableBins - 1);
+                // Fold active musical spectrum symmetrically so neither edge flatlines
+                const specU = Math.min(1, (1 - Math.abs(u * 2 - 1)) * 0.92);
+                const binPos = specU * (usableBins - 1);
                 const b0 = Math.floor(binPos);
                 const b1 = Math.min(usableBins - 1, b0 + 1);
                 const frac = binPos - b0;
                 const rawEnergy = (freqData[b0] * (1 - frac) + freqData[b1] * frac) / 255;
 
-                // Mirror slightly broader frequency spread for the secondary silk layer
-                const secPos = (1 - u) * (usableBins - 1) * 0.85;
+                // Mirror offset across active spectrum for the secondary silk layer
+                const secPos = Math.min(usableBins - 1, (1 - specU * 0.72) * (usableBins - 1) * 0.65);
                 const s0 = Math.floor(secPos);
                 const s1 = Math.min(usableBins - 1, s0 + 1);
                 const sFrac = secPos - s0;
@@ -525,30 +537,16 @@ document.addEventListener('DOMContentLoaded', () => {
         ctx.save();
         ctx.shadowBlur = 0;
 
-        // Subtle translucent silk fills beneath the full unplayed waves when live
+        // Subtle falling-shadow silk fills fading cleanly to 0 opacity before bottom
         if (live) {
-            const secUnplayedFill = ctx.createLinearGradient(0, midY - maxAmp, 0, bottomY);
-            secUnplayedFill.addColorStop(0, 'rgba(0, 217, 255, 0.04)');
-            secUnplayedFill.addColorStop(1, 'rgba(10, 25, 47, 0.005)');
-            traceSmoothWave(secondaryPoints);
-            ctx.lineTo(width, bottomY);
-            ctx.lineTo(0, bottomY);
-            ctx.closePath();
-            ctx.fillStyle = secUnplayedFill;
-            ctx.fill();
+            const secUnplayedFill = createNaturalShadowGradient(midY, maxAmp, bottomY, '0, 217, 255', 0.03);
+            fillUnderWave(secondaryPoints, width, bottomY, secUnplayedFill);
 
-            const priUnplayedFill = ctx.createLinearGradient(0, midY - maxAmp, 0, bottomY);
-            priUnplayedFill.addColorStop(0, 'rgba(100, 255, 218, 0.045)');
-            priUnplayedFill.addColorStop(1, 'rgba(10, 25, 47, 0.005)');
-            traceSmoothWave(primaryPoints);
-            ctx.lineTo(width, bottomY);
-            ctx.lineTo(0, bottomY);
-            ctx.closePath();
-            ctx.fillStyle = priUnplayedFill;
-            ctx.fill();
+            const priUnplayedFill = createNaturalShadowGradient(midY, maxAmp, bottomY, '100, 255, 218', 0.035);
+            fillUnderWave(primaryPoints, width, bottomY, priUnplayedFill);
         }
 
-        // Unplayed delicate strokes (or calm flat track when paused/fallback)
+        // Unplayed delicate strokes (separate paths from fills)
         if (live) {
             traceSmoothWave(secondaryPoints);
             ctx.strokeStyle = 'rgba(0, 217, 255, 0.22)';
@@ -573,15 +571,8 @@ document.addEventListener('DOMContentLoaded', () => {
             ctx.clip();
 
             if (live) {
-                const secPlayedFill = ctx.createLinearGradient(0, midY - maxAmp, 0, bottomY);
-                secPlayedFill.addColorStop(0, 'rgba(0, 217, 255, 0.08)');
-                secPlayedFill.addColorStop(1, 'rgba(10, 25, 47, 0.01)');
-                traceSmoothWave(secondaryPoints);
-                ctx.lineTo(width, bottomY);
-                ctx.lineTo(0, bottomY);
-                ctx.closePath();
-                ctx.fillStyle = secPlayedFill;
-                ctx.fill();
+                const secPlayedFill = createNaturalShadowGradient(midY, maxAmp, bottomY, '0, 217, 255', 0.07);
+                fillUnderWave(secondaryPoints, width, bottomY, secPlayedFill);
 
                 traceSmoothWave(secondaryPoints);
                 ctx.strokeStyle = 'rgba(0, 217, 255, 0.58)';
@@ -592,16 +583,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 ctx.shadowBlur = 3;
                 ctx.stroke();
 
-                const priPlayedFill = ctx.createLinearGradient(0, midY - maxAmp, 0, bottomY);
-                priPlayedFill.addColorStop(0, 'rgba(100, 255, 218, 0.11)');
-                priPlayedFill.addColorStop(1, 'rgba(0, 217, 255, 0.015)');
-                traceSmoothWave(primaryPoints);
-                ctx.lineTo(width, bottomY);
-                ctx.lineTo(0, bottomY);
-                ctx.closePath();
                 ctx.shadowBlur = 0;
-                ctx.fillStyle = priPlayedFill;
-                ctx.fill();
+                const priPlayedFill = createNaturalShadowGradient(midY, maxAmp, bottomY, '100, 255, 218', 0.09);
+                fillUnderWave(primaryPoints, width, bottomY, priPlayedFill);
             }
 
             const priStroke = ctx.createLinearGradient(0, 0, Math.max(width * 0.4, playedX), 0);
