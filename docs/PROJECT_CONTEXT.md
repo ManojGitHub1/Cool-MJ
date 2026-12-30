@@ -1,6 +1,6 @@
 # Cool-MJ - Project Context
 
-> **Last Updated:** 2026-12-30 (Post-Phase 8A.2 - Final owner-approved correction complete; release candidate ready for Phase 8B upon explicit owner approval)  
+> **Last Updated:** 2026-12-30 (Cool-MJ v2.0.0 release candidate finalized on `develop`; approved for manual push, merge to `master`, and deployment - not yet deployed)  
 > **Baseline Commit:** `f019dab1213a2c4923053499fb77338a4cb31b14` (archived at tag `legacy-v1`)  
 > **Active Branch:** `develop` (cleaned base commit `18d7bac`, backup branch `backup/develop-pre-cleanup` at `9a6f910`)  
 > **External Baseline Archive:** `C:\Users\MANOJ\Cool-MJ-Baseline-Archive\baseline-screenshots` (30 files, 7,014,260 bytes, 0 SHA-256 mismatches)  
@@ -35,7 +35,7 @@ In **Phase 4**, unpublished `develop` history was cleaned of previously committe
 | **JS (13)** | `service-worker.js` *(retirement kill-switch)*, `js/{script,pages,music,case-study}.js`, `js/core/{theme-manager,pjax-nav}.js`, `js/config/constants.js`, `js/utils/{dom,logger,validators}.js`, `js/analytics/{analytics-consent,project-tracker}.js` |
 | **SEO / Config** | `robots.txt` *(project-subpath note)*, `sitemap.xml` *(9 canonical URLs)*, `.gitignore` |
 | **Images (11)** | `Cloud.png`, `Mountain.webp`, `Manoj.png` (`711×1280`), `ShareCard.png` (`1881×963`), `Shri_Krishna.jpeg` (`640×800`), `Sky.png` (`981 KB`, README only), `favicon.ico`, `images/projects/{bingflix-v2-architecture,insurance-mlops-workflow,sku-sales-analysis,sku-top-selling}.png` |
-| **Historical Docs** | `README.md`, `TODO.md`, `DEVELOPMENT.md` *(Phase 2 notice)*, `AUDIT-REPORT.md`, `CHANGELOG.md` *(Unreleased section updated; historical entries untouched)*, `LICENSE` |
+| **Historical Docs** | `README.md`, `TODO.md`, `DEVELOPMENT.md` *(Phase 2 notice)*, `AUDIT-REPORT.md`, `CHANGELOG.md` *(finalized at v2.0.0; historical entries untouched)*, `LICENSE` |
 | **Project Docs** | `AGENTS.md`, `docs/{PROJECT_CONTEXT,ROADMAP,DECISIONS,HANDOFF}.md` *(no generated artifacts stored in repo)* |
 
 ## Current Features (Post-Phase 4)

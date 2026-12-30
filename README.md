@@ -115,12 +115,12 @@ Made with ❤️ and semicolons by Manoj
 
 ---
 
-## Cool-MJ 2.0 (Development Branch - Not Yet Released)
+## Cool-MJ 2.0.0 (Release Candidate)
 
-Cool-MJ 2.0 lives on branch `develop` and has **not** yet been merged to `master` or deployed to GitHub Pages. Production remains unchanged at archival baseline tag `legacy-v1`.
+Cool-MJ 2.0.0 is prepared as the release candidate on branch `develop` and approved by the owner for manual production release. Merging to `master` and deploying to GitHub Pages have **not** been executed yet. The prior production baseline remains archived at tag `legacy-v1`.
 
 - **Stack:** Vanilla HTML5, CSS3, ES6+ JavaScript, GitHub Pages, Formspree, consent-gated GA4 (no framework, bundler, CMS, database, or backend).
 - **Content Pages (9):** Homepage (`index.html`), Developer Zone (`pages/developer.html`), Engineering Journey (`pages/journey.html`), Projects (`pages/projects.html`), About Me (`pages/about.html`), and **4 Project Case Studies** with native interactive SVG/HTML explorers (`pages/case-study-*.html`), plus custom `404.html`.
 - **Music & Navigation:** Refined 44-bar light/dark waveform with progressive same-document navigation (`js/core/pjax-nav.js`) preserving uninterrupted playback across internal pages.
 - **Retired:** Blog system (no stub/redirect; old URLs serve `404.html`), PWA installation/offline caching (via self-unregistering `cool-mj-`-scoped `service-worker.js` kill-switch), and excessive telemetry.
-- **Local Development & Release Status:** See `DEVELOPMENT.md`, `docs/HANDOFF.md`, and `docs/ROADMAP.md` for setup and release details. All pre-release licensing and diagram redistribution items have been confirmed resolved by the owner; production release awaits explicit Phase 8B authorization.
+- **Local Development & Release Status:** See `DEVELOPMENT.md`, `docs/HANDOFF.md`, and `docs/ROADMAP.md` for setup and release details. All pre-release checks and owner confirmations are complete; `v2.0.0` awaits manual push, merge to `master`, and GitHub Pages deployment.

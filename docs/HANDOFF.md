@@ -1,6 +1,6 @@
 # Cool-MJ 2.0 - Handoff & Phase 8A Release-Candidate Summary
 
-> **Current Phase:** Phase 8A.2 - Final Owner-Approved Correction (**Complete - Release Candidate Ready for Phase 8B**)  
+> **Current Phase:** Phase 8B - Release Candidate Finalized (`v2.0.0`, approved for manual push, merge to `master`, and deployment; not yet deployed)  
 > **Active Branch:** `develop`  
 > **Production Branch:** `master` (untouched at `f019dab1213a2c4923053499fb77338a4cb31b14`)  
 > **Archival Tag:** `legacy-v1` → `f019dab1213a2c4923053499fb77338a4cb31b14`  
@@ -51,14 +51,14 @@ Total indexable content pages: **9** (+ custom `404.html`).
 
 ---
 
-## 3. Release Blockers Status (Resolved by Owner Confirmation - Ready for Phase 8B)
+## 3. Release Blockers Status (Resolved - v2.0.0 Release Candidate Approved)
 
-The product owner has explicitly confirmed resolution of the previously open pre-release items. *(Note: these are recorded as **owner-confirmed resolutions**, distinct from independently verified third-party legal documentation.)*
+The product owner has completed manual website review, approved the **Cool-MJ v2.0.0** release candidate, and explicitly confirmed resolution of the previously open pre-release items. *(Note: licensing and diagram items are recorded as **owner-confirmed resolutions**, distinct from independently verified third-party legal documentation.)*
 
 1. **Music audio-source licensing (`ADR-023`):** **Resolved by owner confirmation.** No track replacement performed; existing 9-track playlist retained.
 2. **Bingflix architecture diagram redistribution (`bingflix-v2-architecture.png`):** **Resolved by owner confirmation.** No diagram replacement performed.
 3. **Vehicle Insurance MLOps diagram redistribution (`insurance-mlops-workflow.png`):** **Resolved by owner confirmation.** No diagram replacement performed.
-4. **Remaining gate - Explicit Phase 8B release authorization:** Requires separate explicit owner approval before any `git push`, merge `develop` → `master`, tag, or GitHub Pages deployment.
+4. **Production execution:** **Not yet deployed.** The owner will execute the manual push, merge `develop` to `master`, optional `v2.0.0` tag, and GitHub Pages deployment.
 
 *(Non-blocking optional items: public-safe updated résumé PDF, Fitness Tracker UI screenshot, binary DAX `Profit %` formula export already qualified in prose, deferred optional Journey repos, `docs/` files served via branch-based GitHub Pages with no secrets inside, and external `FitnessTracker/application.properties` credential hygiene.)*
 
@@ -66,5 +66,6 @@ The product owner has explicitly confirmed resolution of the previously open pre
 
 ## 4. Artifact Cleanup & Next Step
 
-- Obsolete `scratch/phase8a-verify/` removed; `scratch/phase8a1-verify/`, `scratch/phase8a2-verify/`, and external GitHub profile draft (`scratch/github-profile-draft/README.md`) kept temporarily outside the repo.
-- **Stop here.** Release candidate is ready on local `develop`. Next step: **Phase 8B - Production Release** upon explicit owner approval.
+- Disposable temporary scratch files and `%TEMP%\coolmj-*` Chrome profiles removed (~735 MiB recovered).
+- Preserved outside the repository in `C:\Users\MANOJ\Cool-MJ-Baseline-Archive\`: verified recovery bundle (`cool-mj-develop-pre-cleanup.bundle`), original `baseline-screenshots\` (30 files), and finalized unpublished GitHub profile draft (`github-profile-README.md`).
+- **Next step:** Owner executes manual `v2.0.0` production release commands and verifies the live GitHub Pages site.

@@ -7,7 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-## [Unreleased] - Phases 2, 3, 4, 5, 6, 7, 8A, 8A.1 & 8A.2 (`develop`)
+## [2.0.0] - 2026-12-30
+
+*Release candidate prepared on `develop` and approved for manual production push, merge to `master`, and GitHub Pages deployment. Deployment has not been executed yet.*
+
+### Final Release Preparation (v2.0.0)
+- Updated the Sports & Fitness paragraph on `index.html` with the finalized owner-approved copy.
+- Replaced all Unicode em-dashes across tracked text files with normal ASCII hyphens (`-`) and documented the policy in `AGENTS.md`.
+- Synchronized `README.md` with the modernized humorous developer profile while keeping the original `Sky.png` banner, emojis, jokes, and closing signature.
+- Finalized `CHANGELOG.md` and active project documentation for the `v2.0.0` release candidate.
 
 ### Fixed (Phase 8A.2 - Final Owner-Approved Correction)
 - Removed `data-aos="fade-up" data-aos-delay="1000"` from `#music-widget` in `index.html` so the music widget is immediately visible and usable at `scrollY=0` on desktop and mobile while keeping all other homepage AOS animations unchanged.
