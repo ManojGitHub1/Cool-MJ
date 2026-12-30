@@ -1008,6 +1008,18 @@ body:not(.light-mode) .footer-links a:hover {
   border-color: #00ffff;
 }
 
+body:not(.light-mode) .footer-links a.leetcode {
+  background: #FFA116;
+  color: #0a0e27;
+}
+
+body:not(.light-mode) .footer-links a.leetcode:hover {
+  background: #FFA116;
+  color: #0a0e27;
+  box-shadow: 0 0 30px rgba(255, 161, 22, 0.7);
+  border-color: #FFA116;
+}
+
 body:not(.light-mode) .copyright {
   color: #64ffda;
   text-shadow: 0 0 15px rgba(100, 255, 218, 0.5);
