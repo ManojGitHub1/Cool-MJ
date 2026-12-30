@@ -62,4 +62,12 @@
     <priority>0.85</priority>
   </url>
 
+  <!-- Engineering Journey (Phase 7) -->
+  <url>
+    <loc>https://manojgithub1.github.io/Cool-MJ/pages/journey.html</loc>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+
 </urlset>

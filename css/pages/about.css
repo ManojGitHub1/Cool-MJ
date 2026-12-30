@@ -45,6 +45,25 @@
   margin-bottom: 20px;
 }
 
+.about-journey-link {
+  display: inline-block;
+  color: #11999e;
+  font-weight: 700;
+  text-decoration: none;
+  border-bottom: 2px solid transparent;
+  transition: border-color 0.25s ease, color 0.25s ease;
+}
+
+.about-journey-link:hover,
+.about-journey-link:focus-visible {
+  border-bottom-color: #11999e;
+}
+
+.about-journey-link:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
 /* ===== Philosophy Grid ===== */
 .philosophy-grid {
   display: grid;
@@ -127,6 +146,15 @@ body:not(.light-mode) .profile-photo img {
 
 body:not(.light-mode) .intro-text h2 {
   color: #ccd6f6;
+}
+
+body:not(.light-mode) .about-journey-link {
+  color: #64ffda;
+}
+
+body:not(.light-mode) .about-journey-link:hover,
+body:not(.light-mode) .about-journey-link:focus-visible {
+  border-bottom-color: #64ffda;
 }
 
 body:not(.light-mode) .philosophy-card {
