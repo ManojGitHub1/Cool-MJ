@@ -228,13 +228,18 @@ document.addEventListener('DOMContentLoaded', () => {
         : null;
     const AudioCtx = window.AudioContext || window.webkitAudioContext || null;
 
+    const WAVE_POINTS = 40;
+    const MATRIX_COLS = 28;
+    const MATRIX_ROWS = 7;
+
     let canvas = null;
     let ctx = null;
     let audioCtx = null;
     let analyser = null;
     let sourceNode = null;
     let freqData = null;
-    let smoothedBars = null;
+    let smoothedWave = null;
+    let smoothedCols = null;
     let analysisAvailable = false;
     let corsAttemptedForTrack = false;
     let corsFallbackForTrack = false;
@@ -298,7 +303,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 sourceNode.connect(analyser);
                 analyser.connect(audioCtx.destination);
                 freqData = new Uint8Array(analyser.frequencyBinCount);
-                smoothedBars = new Float32Array(44);
+                smoothedWave = new Float32Array(WAVE_POINTS);
+                smoothedCols = new Float32Array(MATRIX_COLS);
             }
             analysisAvailable = Boolean(analyser);
         } catch (err) {
@@ -324,88 +330,227 @@ document.addEventListener('DOMContentLoaded', () => {
         return Math.max(0, Math.min(1, t / d));
     }
 
-    function drawRoundedBar(x, y, w, h, r) {
-        const radius = Math.min(r, w / 2, h / 2);
+    function traceSmoothWave(points) {
+        if (points.length < 2) return;
         ctx.beginPath();
-        ctx.moveTo(x + radius, y);
-        ctx.lineTo(x + w - radius, y);
-        ctx.quadraticCurveTo(x + w, y, x + w, y + radius);
-        ctx.lineTo(x + w, y + h - radius);
-        ctx.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
-        ctx.lineTo(x + radius, y + h);
-        ctx.quadraticCurveTo(x, y + h, x, y + h - radius);
-        ctx.lineTo(x, y + radius);
-        ctx.quadraticCurveTo(x, y, x + radius, y);
-        ctx.closePath();
-        ctx.fill();
+        ctx.moveTo(points[0].x, points[0].y);
+        for (let i = 1; i < points.length - 1; i++) {
+            const xc = (points[i].x + points[i + 1].x) / 2;
+            const yc = (points[i].y + points[i + 1].y) / 2;
+            ctx.quadraticCurveTo(points[i].x, points[i].y, xc, yc);
+        }
+        const last = points[points.length - 1];
+        ctx.lineTo(last.x, last.y);
     }
 
-    function drawRoundedBarWaveform(width, height, progress, live, theme) {
-        const barCount = 44;
-        const gap = 2.5;
-        const barWidth = Math.max(2, (width - gap * (barCount - 1)) / barCount);
-        const midY = height / 2;
-        const maxBarH = height - 10;
-        const playedX = width * progress;
-        const isDark = theme === 'dark';
+    function getWaveYAtX(points, x, fallbackY) {
+        if (!points.length) return fallbackY;
+        if (x <= points[0].x) return points[0].y;
+        const last = points[points.length - 1];
+        if (x >= last.x) return last.y;
+        const span = last.x - points[0].x;
+        if (span <= 0) return fallbackY;
+        const scaled = ((x - points[0].x) / span) * (points.length - 1);
+        const idx = Math.floor(scaled);
+        const frac = scaled - idx;
+        const p0 = points[idx];
+        const p1 = points[Math.min(points.length - 1, idx + 1)];
+        return p0.y + (p1.y - p0.y) * frac;
+    }
 
-        if (live && analyser && freqData && smoothedBars) {
+    function drawLightFluidWave(width, height, progress, live) {
+        const midY = height * 0.52;
+        const maxAmp = Math.max(10, height * 0.36);
+        const bottomY = height - 4;
+        const playedX = width * progress;
+        const points = [];
+
+        if (live && analyser && freqData && smoothedWave) {
             analyser.getByteFrequencyData(freqData);
+            const usableBins = Math.max(WAVE_POINTS, Math.floor(freqData.length * 0.68));
+            // Phase is driven strictly by real playback time so motion halts naturally when paused
+            const phase = (Number.isFinite(activeAudio.currentTime) ? activeAudio.currentTime : 0) * 5.2;
+
+            for (let i = 0; i < WAVE_POINTS; i++) {
+                const u = i / (WAVE_POINTS - 1);
+                // Smoothly interpolate genuine audio frequency energy at each point along the curve
+                const binPos = u * (usableBins - 1);
+                const b0 = Math.floor(binPos);
+                const b1 = Math.min(usableBins - 1, b0 + 1);
+                const frac = binPos - b0;
+                const rawEnergy = ((freqData[b0] * (1 - frac) + freqData[b1] * frac) / 255);
+                // Spatial blend with gentle edge taper so the ribbon meets the edges peacefully
+                const edgeTaper = Math.sin(u * Math.PI);
+                smoothedWave[i] = smoothedWave[i] * 0.55 + rawEnergy * 0.45;
+                const displacement = Math.sin(u * Math.PI * 6 - phase) * smoothedWave[i] * (0.25 + 0.75 * edgeTaper);
+
+                points.push({
+                    x: u * width,
+                    y: midY + Math.max(-1, Math.min(1, displacement * 1.15)) * maxAmp
+                });
+            }
+        } else {
+            // Honest calm flat line when paused, reduced-motion, or analysis unavailable
+            if (smoothedWave) smoothedWave.fill(0);
+            for (let i = 0; i < WAVE_POINTS; i++) {
+                points.push({
+                    x: (i / (WAVE_POINTS - 1)) * width,
+                    y: midY
+                });
+            }
         }
 
         ctx.save();
-        let darkPlayedFill = null;
-        if (isDark) {
-            darkPlayedFill = ctx.createLinearGradient(0, 0, width, 0);
-            darkPlayedFill.addColorStop(0, '#64ffda');
-            darkPlayedFill.addColorStop(1, '#00d9ff');
+        ctx.shadowBlur = 0;
+
+        // Subtle translucent gradient beneath the full live wave
+        if (live) {
+            const faintFill = ctx.createLinearGradient(0, midY - maxAmp, 0, bottomY);
+            faintFill.addColorStop(0, 'rgba(48, 227, 203, 0.14)');
+            faintFill.addColorStop(1, 'rgba(17, 153, 158, 0.01)');
+            traceSmoothWave(points);
+            ctx.lineTo(width, bottomY);
+            ctx.lineTo(0, bottomY);
+            ctx.closePath();
+            ctx.fillStyle = faintFill;
+            ctx.fill();
         }
 
-        for (let i = 0; i < barCount; i++) {
-            const x = i * (barWidth + gap);
-            let barHeight = 6; // Honest calm baseline height (no fake peaks)
+        // Full unplayed wave / flat calm track stroke
+        traceSmoothWave(points);
+        ctx.strokeStyle = live ? 'rgba(17, 153, 158, 0.28)' : 'rgba(61, 74, 73, 0.24)';
+        ctx.lineWidth = live ? 1.6 : 2;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.stroke();
 
-            if (live && analyser && freqData && smoothedBars) {
-                const startBin = Math.floor((i / barCount) * (freqData.length * 0.72));
-                const endBin = Math.max(startBin + 1, Math.floor(((i + 1) / barCount) * (freqData.length * 0.72)));
-                let sum = 0;
-                for (let b = startBin; b < endBin; b++) sum += freqData[b];
-                const normalized = (sum / (endBin - startBin)) / 255;
-                smoothedBars[i] = smoothedBars[i] * 0.55 + normalized * 0.45;
-                barHeight = Math.max(6, Math.min(maxBarH, smoothedBars[i] * maxBarH * 1.15));
+        // Played portion clipped to exact track progress with rich teal-to-aqua wave fill & stroke
+        if (playedX > 0.5) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(0, 0, playedX, height);
+            ctx.clip();
+
+            if (live) {
+                const playedFill = ctx.createLinearGradient(0, midY - maxAmp, 0, bottomY);
+                playedFill.addColorStop(0, 'rgba(17, 153, 158, 0.28)');
+                playedFill.addColorStop(1, 'rgba(48, 227, 203, 0.03)');
+                traceSmoothWave(points);
+                ctx.lineTo(width, bottomY);
+                ctx.lineTo(0, bottomY);
+                ctx.closePath();
+                ctx.fillStyle = playedFill;
+                ctx.fill();
             }
 
-            const y = midY - barHeight / 2;
-            const isPlayed = (x + barWidth / 2) <= playedX;
+            const playedStroke = ctx.createLinearGradient(0, 0, Math.max(width * 0.4, playedX), 0);
+            playedStroke.addColorStop(0, '#11999e');
+            playedStroke.addColorStop(1, '#30e3cb');
+            traceSmoothWave(points);
+            ctx.strokeStyle = playedStroke;
+            ctx.lineWidth = live ? 2.2 : 2.6;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.stroke();
+            ctx.restore();
+        }
 
-            if (isDark) {
-                if (isPlayed) {
-                    ctx.fillStyle = darkPlayedFill;
-                    ctx.shadowColor = 'rgba(100, 255, 218, 0.45)';
-                    ctx.shadowBlur = live ? 5 : 0;
+        // Crisp minimal playhead dot riding the wave at the exact playback position
+        const headX = Math.max(4, Math.min(width - 4, playedX));
+        const headY = getWaveYAtX(points, headX, midY);
+        ctx.fillStyle = '#0d7a7e';
+        ctx.beginPath();
+        ctx.arc(headX, headY, 3.6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+
+        ctx.restore();
+    }
+
+    function drawDarkDotMatrix(width, height, progress, live) {
+        const topPad = 4;
+        const railHeight = 2;
+        const railY = height - 3;
+        const matrixBottom = railY - 6;
+        const matrixHeight = Math.max(24, matrixBottom - topPad);
+        const colStep = width / MATRIX_COLS;
+        const rowStep = matrixHeight / MATRIX_ROWS;
+        const dotRadius = Math.max(1.7, Math.min(2.5, Math.min(colStep, rowStep) * 0.34));
+        const playedX = width * progress;
+
+        if (live && analyser && freqData && smoothedCols) {
+            analyser.getByteFrequencyData(freqData);
+            const usableBins = Math.max(MATRIX_COLS, Math.floor(freqData.length * 0.72));
+            for (let c = 0; c < MATRIX_COLS; c++) {
+                const startBin = Math.floor((c / MATRIX_COLS) * usableBins);
+                const endBin = Math.max(startBin + 1, Math.floor(((c + 1) / MATRIX_COLS) * usableBins));
+                let sum = 0;
+                for (let b = startBin; b < endBin; b++) {
+                    sum += freqData[b];
+                }
+                const normalized = (sum / (endBin - startBin)) / 255;
+                smoothedCols[c] = smoothedCols[c] * 0.58 + normalized * 0.42;
+            }
+        } else if (smoothedCols) {
+            smoothedCols.fill(0);
+        }
+
+        ctx.save();
+
+        // Draw compact LED dot matrix (genuine frequency-driven illumination when live)
+        for (let c = 0; c < MATRIX_COLS; c++) {
+            const cx = colStep * (c + 0.5);
+            const level = live && smoothedCols ? Math.min(1, smoothedCols[c] * 1.18) : 0;
+            const litRows = live ? Math.round(level * MATRIX_ROWS) : 0;
+
+            for (let r = 0; r < MATRIX_ROWS; r++) {
+                const cy = matrixBottom - rowStep * (r + 0.5);
+                const isLit = r < litRows;
+
+                if (isLit) {
+                    const rowRatio = r / Math.max(1, MATRIX_ROWS - 1);
+                    // Subtle transition from neon mint (#64ffda) to cyan (#00d9ff) toward upper peaks
+                    const green = Math.round(255 - rowRatio * (255 - 217));
+                    const blue = Math.round(218 + rowRatio * (255 - 218));
+                    const red = Math.round(100 - rowRatio * 100);
+                    ctx.fillStyle = `rgb(${red}, ${green}, ${blue})`;
+                    ctx.shadowColor = `rgba(${red}, ${green}, ${blue}, 0.52)`;
+                    ctx.shadowBlur = 4;
                 } else {
-                    ctx.fillStyle = 'rgba(136, 146, 176, 0.28)';
+                    ctx.fillStyle = 'rgba(136, 146, 176, 0.16)';
                     ctx.shadowBlur = 0;
                 }
-            } else {
-                ctx.fillStyle = isPlayed ? '#11999e' : 'rgba(61, 74, 73, 0.24)';
-                ctx.shadowBlur = 0;
+
+                ctx.beginPath();
+                ctx.arc(cx, cy, dotRadius, 0, Math.PI * 2);
+                ctx.fill();
             }
-
-            drawRoundedBar(x, y, barWidth, barHeight, 2);
         }
 
-        // Crisp vertical playhead indicator
-        const headX = Math.max(1, Math.min(width - 1, playedX));
-        if (isDark) {
-            ctx.fillStyle = '#64ffda';
-            ctx.shadowColor = 'rgba(100, 255, 218, 0.45)';
-            ctx.shadowBlur = live ? 5 : 0;
-        } else {
-            ctx.fillStyle = '#0d7a7e';
-            ctx.shadowBlur = 0;
+        // Dedicated ultra-thin full-track playback progress rail beneath the dot matrix
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = 'rgba(136, 146, 176, 0.24)';
+        ctx.fillRect(0, railY - railHeight / 2, width, railHeight);
+
+        if (playedX > 0) {
+            const railGrad = ctx.createLinearGradient(0, 0, Math.max(width * 0.4, playedX), 0);
+            railGrad.addColorStop(0, '#64ffda');
+            railGrad.addColorStop(1, '#00d9ff');
+            ctx.fillStyle = railGrad;
+            ctx.fillRect(0, railY - railHeight / 2, playedX, railHeight);
         }
-        ctx.fillRect(headX - 0.75, 4, 1.5, height - 8);
+
+        // Crisp playhead dot on the progress rail
+        const headX = Math.max(2.5, Math.min(width - 2.5, playedX));
+        ctx.fillStyle = '#64ffda';
+        ctx.shadowColor = live ? 'rgba(100, 255, 218, 0.55)' : 'transparent';
+        ctx.shadowBlur = live ? 4 : 0;
+        ctx.beginPath();
+        ctx.arc(headX, railY, 2.6, 0, Math.PI * 2);
+        ctx.fill();
+
         ctx.restore();
     }
 
@@ -417,7 +562,12 @@ document.addEventListener('DOMContentLoaded', () => {
         ctx.clearRect(0, 0, width, height);
         const progress = getProgressRatio();
         const live = analysisAvailable && activeAudio === corsAudio && isPlaying && !prefersReducedMotion() && !corsFallbackForTrack;
-        drawRoundedBarWaveform(width, height, progress, live, isLightMode() ? 'light' : 'dark');
+
+        if (isLightMode()) {
+            drawLightFluidWave(width, height, progress, live);
+        } else {
+            drawDarkDotMatrix(width, height, progress, live);
+        }
     }
 
     function stopVisualizationLoop() {
@@ -670,7 +820,8 @@ document.addEventListener('DOMContentLoaded', () => {
         if (waveformProgress) {
             waveformProgress.style.clipPath = 'inset(0 100% 0 0)';
         }
-        if (smoothedBars) smoothedBars.fill(0);
+        if (smoothedWave) smoothedWave.fill(0);
+        if (smoothedCols) smoothedCols.fill(0);
         updateVizModeAttr();
         renderVisualizationFrame();
 
