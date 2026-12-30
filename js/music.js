@@ -229,8 +229,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const AudioCtx = window.AudioContext || window.webkitAudioContext || null;
 
     const WAVE_POINTS = 40;
-    const MATRIX_COLS = 28;
-    const MATRIX_ROWS = 7;
 
     let canvas = null;
     let ctx = null;
@@ -239,7 +237,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let sourceNode = null;
     let freqData = null;
     let smoothedWave = null;
-    let smoothedCols = null;
+    let smoothedWaveSecondary = null;
     let analysisAvailable = false;
     let corsAttemptedForTrack = false;
     let corsFallbackForTrack = false;
@@ -304,7 +302,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 analyser.connect(audioCtx.destination);
                 freqData = new Uint8Array(analyser.frequencyBinCount);
                 smoothedWave = new Float32Array(WAVE_POINTS);
-                smoothedCols = new Float32Array(MATRIX_COLS);
+                smoothedWaveSecondary = new Float32Array(WAVE_POINTS);
             }
             analysisAvailable = Boolean(analyser);
         } catch (err) {
@@ -403,11 +401,11 @@ document.addEventListener('DOMContentLoaded', () => {
         ctx.save();
         ctx.shadowBlur = 0;
 
-        // Subtle translucent gradient beneath the full live wave
+        // Subtle translucent gradient beneath the full live wave (slightly richer teal shading)
         if (live) {
             const faintFill = ctx.createLinearGradient(0, midY - maxAmp, 0, bottomY);
-            faintFill.addColorStop(0, 'rgba(48, 227, 203, 0.14)');
-            faintFill.addColorStop(1, 'rgba(17, 153, 158, 0.01)');
+            faintFill.addColorStop(0, 'rgba(17, 153, 158, 0.22)');
+            faintFill.addColorStop(1, 'rgba(17, 153, 158, 0.04)');
             traceSmoothWave(points);
             ctx.lineTo(width, bottomY);
             ctx.lineTo(0, bottomY);
@@ -418,13 +416,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Full unplayed wave / flat calm track stroke
         traceSmoothWave(points);
-        ctx.strokeStyle = live ? 'rgba(17, 153, 158, 0.28)' : 'rgba(61, 74, 73, 0.24)';
+        ctx.strokeStyle = live ? 'rgba(17, 153, 158, 0.30)' : 'rgba(61, 74, 73, 0.26)';
         ctx.lineWidth = live ? 1.6 : 2;
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
         ctx.stroke();
 
-        // Played portion clipped to exact track progress with rich teal-to-aqua wave fill & stroke
+        // Played portion clipped to exact track progress with slightly deeper teal-to-aqua fill & stroke
         if (playedX > 0.5) {
             ctx.save();
             ctx.beginPath();
@@ -433,8 +431,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
             if (live) {
                 const playedFill = ctx.createLinearGradient(0, midY - maxAmp, 0, bottomY);
-                playedFill.addColorStop(0, 'rgba(17, 153, 158, 0.28)');
-                playedFill.addColorStop(1, 'rgba(48, 227, 203, 0.03)');
+                playedFill.addColorStop(0, 'rgba(13, 122, 126, 0.36)');
+                playedFill.addColorStop(1, 'rgba(17, 153, 158, 0.08)');
                 traceSmoothWave(points);
                 ctx.lineTo(width, bottomY);
                 ctx.lineTo(0, bottomY);
@@ -469,86 +467,165 @@ document.addEventListener('DOMContentLoaded', () => {
         ctx.restore();
     }
 
-    function drawDarkDotMatrix(width, height, progress, live) {
-        const topPad = 4;
-        const railHeight = 2;
-        const railY = height - 3;
-        const matrixBottom = railY - 6;
-        const matrixHeight = Math.max(24, matrixBottom - topPad);
-        const colStep = width / MATRIX_COLS;
-        const rowStep = matrixHeight / MATRIX_ROWS;
-        const dotRadius = Math.max(1.7, Math.min(2.5, Math.min(colStep, rowStep) * 0.34));
+    function drawDarkDualSilkWave(width, height, progress, live) {
+        const midY = height * 0.52;
+        const maxAmp = Math.max(10, height * 0.36);
+        const bottomY = height - 4;
         const playedX = width * progress;
+        const primaryPoints = [];
+        const secondaryPoints = [];
 
-        if (live && analyser && freqData && smoothedCols) {
+        if (live && analyser && freqData && smoothedWave && smoothedWaveSecondary) {
             analyser.getByteFrequencyData(freqData);
-            const usableBins = Math.max(MATRIX_COLS, Math.floor(freqData.length * 0.72));
-            for (let c = 0; c < MATRIX_COLS; c++) {
-                const startBin = Math.floor((c / MATRIX_COLS) * usableBins);
-                const endBin = Math.max(startBin + 1, Math.floor(((c + 1) / MATRIX_COLS) * usableBins));
-                let sum = 0;
-                for (let b = startBin; b < endBin; b++) {
-                    sum += freqData[b];
-                }
-                const normalized = (sum / (endBin - startBin)) / 255;
-                smoothedCols[c] = smoothedCols[c] * 0.58 + normalized * 0.42;
+            const usableBins = Math.max(WAVE_POINTS, Math.floor(freqData.length * 0.68));
+            // Phase is driven strictly by playback time so motion halts naturally when paused
+            const phase = (Number.isFinite(activeAudio.currentTime) ? activeAudio.currentTime : 0) * 4.8;
+
+            for (let i = 0; i < WAVE_POINTS; i++) {
+                const u = i / (WAVE_POINTS - 1);
+                const binPos = u * (usableBins - 1);
+                const b0 = Math.floor(binPos);
+                const b1 = Math.min(usableBins - 1, b0 + 1);
+                const frac = binPos - b0;
+                const rawEnergy = (freqData[b0] * (1 - frac) + freqData[b1] * frac) / 255;
+
+                // Mirror slightly broader frequency spread for the secondary silk layer
+                const secPos = (1 - u) * (usableBins - 1) * 0.85;
+                const s0 = Math.floor(secPos);
+                const s1 = Math.min(usableBins - 1, s0 + 1);
+                const sFrac = secPos - s0;
+                const secEnergy = (freqData[s0] * (1 - sFrac) + freqData[s1] * sFrac) / 255;
+
+                const edgeTaper = Math.sin(u * Math.PI);
+                smoothedWave[i] = smoothedWave[i] * 0.54 + rawEnergy * 0.46;
+                smoothedWaveSecondary[i] = smoothedWaveSecondary[i] * 0.62 + secEnergy * 0.38;
+
+                const primaryDisp = Math.sin(u * Math.PI * 5.2 - phase) * smoothedWave[i] * (0.24 + 0.76 * edgeTaper);
+                const secondaryDisp = Math.sin(u * Math.PI * 4.0 + phase * 0.72 + 1.35) * smoothedWaveSecondary[i] * (0.20 + 0.80 * edgeTaper) * 0.78;
+
+                primaryPoints.push({
+                    x: u * width,
+                    y: midY + Math.max(-1, Math.min(1, primaryDisp * 1.15)) * maxAmp
+                });
+                secondaryPoints.push({
+                    x: u * width,
+                    y: midY + Math.max(-1, Math.min(1, secondaryDisp * 1.05)) * maxAmp
+                });
             }
-        } else if (smoothedCols) {
-            smoothedCols.fill(0);
+        } else {
+            if (smoothedWave) smoothedWave.fill(0);
+            if (smoothedWaveSecondary) smoothedWaveSecondary.fill(0);
+            for (let i = 0; i < WAVE_POINTS; i++) {
+                const x = (i / (WAVE_POINTS - 1)) * width;
+                primaryPoints.push({ x, y: midY });
+                secondaryPoints.push({ x, y: midY });
+            }
         }
 
         ctx.save();
+        ctx.shadowBlur = 0;
 
-        // Draw compact LED dot matrix (genuine frequency-driven illumination when live)
-        for (let c = 0; c < MATRIX_COLS; c++) {
-            const cx = colStep * (c + 0.5);
-            const level = live && smoothedCols ? Math.min(1, smoothedCols[c] * 1.18) : 0;
-            const litRows = live ? Math.round(level * MATRIX_ROWS) : 0;
+        // Subtle translucent silk fills beneath the full unplayed waves when live
+        if (live) {
+            const secUnplayedFill = ctx.createLinearGradient(0, midY - maxAmp, 0, bottomY);
+            secUnplayedFill.addColorStop(0, 'rgba(0, 217, 255, 0.08)');
+            secUnplayedFill.addColorStop(1, 'rgba(10, 25, 47, 0.01)');
+            traceSmoothWave(secondaryPoints);
+            ctx.lineTo(width, bottomY);
+            ctx.lineTo(0, bottomY);
+            ctx.closePath();
+            ctx.fillStyle = secUnplayedFill;
+            ctx.fill();
 
-            for (let r = 0; r < MATRIX_ROWS; r++) {
-                const cy = matrixBottom - rowStep * (r + 0.5);
-                const isLit = r < litRows;
+            const priUnplayedFill = ctx.createLinearGradient(0, midY - maxAmp, 0, bottomY);
+            priUnplayedFill.addColorStop(0, 'rgba(100, 255, 218, 0.09)');
+            priUnplayedFill.addColorStop(1, 'rgba(10, 25, 47, 0.01)');
+            traceSmoothWave(primaryPoints);
+            ctx.lineTo(width, bottomY);
+            ctx.lineTo(0, bottomY);
+            ctx.closePath();
+            ctx.fillStyle = priUnplayedFill;
+            ctx.fill();
+        }
 
-                if (isLit) {
-                    const rowRatio = r / Math.max(1, MATRIX_ROWS - 1);
-                    // Subtle transition from neon mint (#64ffda) to cyan (#00d9ff) toward upper peaks
-                    const green = Math.round(255 - rowRatio * (255 - 217));
-                    const blue = Math.round(218 + rowRatio * (255 - 218));
-                    const red = Math.round(100 - rowRatio * 100);
-                    ctx.fillStyle = `rgb(${red}, ${green}, ${blue})`;
-                    ctx.shadowColor = `rgba(${red}, ${green}, ${blue}, 0.52)`;
-                    ctx.shadowBlur = 4;
-                } else {
-                    ctx.fillStyle = 'rgba(136, 146, 176, 0.16)';
-                    ctx.shadowBlur = 0;
-                }
+        // Unplayed delicate strokes (or calm flat track when paused/fallback)
+        if (live) {
+            traceSmoothWave(secondaryPoints);
+            ctx.strokeStyle = 'rgba(0, 217, 255, 0.22)';
+            ctx.lineWidth = 1.3;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.stroke();
+        }
 
-                ctx.beginPath();
-                ctx.arc(cx, cy, dotRadius, 0, Math.PI * 2);
+        traceSmoothWave(primaryPoints);
+        ctx.strokeStyle = live ? 'rgba(100, 255, 218, 0.24)' : 'rgba(136, 146, 176, 0.28)';
+        ctx.lineWidth = live ? 1.6 : 2;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.stroke();
+
+        // Played layered silk waves clipped cleanly to exact full-track progress
+        if (playedX > 0.5) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(0, 0, playedX, height);
+            ctx.clip();
+
+            if (live) {
+                const secPlayedFill = ctx.createLinearGradient(0, midY - maxAmp, 0, bottomY);
+                secPlayedFill.addColorStop(0, 'rgba(0, 217, 255, 0.16)');
+                secPlayedFill.addColorStop(1, 'rgba(10, 25, 47, 0.02)');
+                traceSmoothWave(secondaryPoints);
+                ctx.lineTo(width, bottomY);
+                ctx.lineTo(0, bottomY);
+                ctx.closePath();
+                ctx.fillStyle = secPlayedFill;
+                ctx.fill();
+
+                traceSmoothWave(secondaryPoints);
+                ctx.strokeStyle = 'rgba(0, 217, 255, 0.58)';
+                ctx.lineWidth = 1.5;
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+                ctx.shadowColor = 'rgba(0, 217, 255, 0.30)';
+                ctx.shadowBlur = 3;
+                ctx.stroke();
+
+                const priPlayedFill = ctx.createLinearGradient(0, midY - maxAmp, 0, bottomY);
+                priPlayedFill.addColorStop(0, 'rgba(100, 255, 218, 0.22)');
+                priPlayedFill.addColorStop(1, 'rgba(0, 217, 255, 0.03)');
+                traceSmoothWave(primaryPoints);
+                ctx.lineTo(width, bottomY);
+                ctx.lineTo(0, bottomY);
+                ctx.closePath();
+                ctx.shadowBlur = 0;
+                ctx.fillStyle = priPlayedFill;
                 ctx.fill();
             }
+
+            const priStroke = ctx.createLinearGradient(0, 0, Math.max(width * 0.4, playedX), 0);
+            priStroke.addColorStop(0, '#64ffda');
+            priStroke.addColorStop(1, '#00d9ff');
+            traceSmoothWave(primaryPoints);
+            ctx.strokeStyle = priStroke;
+            ctx.lineWidth = live ? 2.1 : 2.5;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.shadowColor = live ? 'rgba(100, 255, 218, 0.35)' : 'transparent';
+            ctx.shadowBlur = live ? 3.5 : 0;
+            ctx.stroke();
+            ctx.restore();
         }
 
-        // Dedicated ultra-thin full-track playback progress rail beneath the dot matrix
-        ctx.shadowBlur = 0;
-        ctx.fillStyle = 'rgba(136, 146, 176, 0.24)';
-        ctx.fillRect(0, railY - railHeight / 2, width, railHeight);
-
-        if (playedX > 0) {
-            const railGrad = ctx.createLinearGradient(0, 0, Math.max(width * 0.4, playedX), 0);
-            railGrad.addColorStop(0, '#64ffda');
-            railGrad.addColorStop(1, '#00d9ff');
-            ctx.fillStyle = railGrad;
-            ctx.fillRect(0, railY - railHeight / 2, playedX, railHeight);
-        }
-
-        // Crisp playhead dot on the progress rail
-        const headX = Math.max(2.5, Math.min(width - 2.5, playedX));
+        // Crisp restrained playhead dot riding the primary silk wave
+        const headX = Math.max(4, Math.min(width - 4, playedX));
+        const headY = getWaveYAtX(primaryPoints, headX, midY);
+        ctx.shadowColor = live ? 'rgba(100, 255, 218, 0.45)' : 'transparent';
+        ctx.shadowBlur = live ? 3.5 : 0;
         ctx.fillStyle = '#64ffda';
-        ctx.shadowColor = live ? 'rgba(100, 255, 218, 0.55)' : 'transparent';
-        ctx.shadowBlur = live ? 4 : 0;
         ctx.beginPath();
-        ctx.arc(headX, railY, 2.6, 0, Math.PI * 2);
+        ctx.arc(headX, headY, 3.4, 0, Math.PI * 2);
         ctx.fill();
 
         ctx.restore();
@@ -566,7 +643,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (isLightMode()) {
             drawLightFluidWave(width, height, progress, live);
         } else {
-            drawDarkDotMatrix(width, height, progress, live);
+            drawDarkDualSilkWave(width, height, progress, live);
         }
     }
 
@@ -821,7 +898,7 @@ document.addEventListener('DOMContentLoaded', () => {
             waveformProgress.style.clipPath = 'inset(0 100% 0 0)';
         }
         if (smoothedWave) smoothedWave.fill(0);
-        if (smoothedCols) smoothedCols.fill(0);
+        if (smoothedWaveSecondary) smoothedWaveSecondary.fill(0);
         updateVizModeAttr();
         renderVisualizationFrame();
 
