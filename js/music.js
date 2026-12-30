@@ -404,8 +404,8 @@ document.addEventListener('DOMContentLoaded', () => {
         // Subtle translucent gradient beneath the full live wave (softened teal shading)
         if (live) {
             const faintFill = ctx.createLinearGradient(0, midY - maxAmp, 0, bottomY);
-            faintFill.addColorStop(0, 'rgba(17, 153, 158, 0.17)');
-            faintFill.addColorStop(1, 'rgba(17, 153, 158, 0.02)');
+            faintFill.addColorStop(0, 'rgba(17, 153, 158, 0.15)');
+            faintFill.addColorStop(1, 'rgba(17, 153, 158, 0.01)');
             traceSmoothWave(points);
             ctx.lineTo(width, bottomY);
             ctx.lineTo(0, bottomY);
@@ -431,8 +431,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
             if (live) {
                 const playedFill = ctx.createLinearGradient(0, midY - maxAmp, 0, bottomY);
-                playedFill.addColorStop(0, 'rgba(13, 122, 126, 0.31)');
-                playedFill.addColorStop(1, 'rgba(17, 153, 158, 0.05)');
+                playedFill.addColorStop(0, 'rgba(13, 122, 126, 0.29)');
+                playedFill.addColorStop(1, 'rgba(17, 153, 158, 0.035)');
                 traceSmoothWave(points);
                 ctx.lineTo(width, bottomY);
                 ctx.lineTo(0, bottomY);
@@ -528,8 +528,8 @@ document.addEventListener('DOMContentLoaded', () => {
         // Subtle translucent silk fills beneath the full unplayed waves when live
         if (live) {
             const secUnplayedFill = ctx.createLinearGradient(0, midY - maxAmp, 0, bottomY);
-            secUnplayedFill.addColorStop(0, 'rgba(0, 217, 255, 0.08)');
-            secUnplayedFill.addColorStop(1, 'rgba(10, 25, 47, 0.01)');
+            secUnplayedFill.addColorStop(0, 'rgba(0, 217, 255, 0.04)');
+            secUnplayedFill.addColorStop(1, 'rgba(10, 25, 47, 0.005)');
             traceSmoothWave(secondaryPoints);
             ctx.lineTo(width, bottomY);
             ctx.lineTo(0, bottomY);
@@ -538,8 +538,8 @@ document.addEventListener('DOMContentLoaded', () => {
             ctx.fill();
 
             const priUnplayedFill = ctx.createLinearGradient(0, midY - maxAmp, 0, bottomY);
-            priUnplayedFill.addColorStop(0, 'rgba(100, 255, 218, 0.09)');
-            priUnplayedFill.addColorStop(1, 'rgba(10, 25, 47, 0.01)');
+            priUnplayedFill.addColorStop(0, 'rgba(100, 255, 218, 0.045)');
+            priUnplayedFill.addColorStop(1, 'rgba(10, 25, 47, 0.005)');
             traceSmoothWave(primaryPoints);
             ctx.lineTo(width, bottomY);
             ctx.lineTo(0, bottomY);
@@ -574,8 +574,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
             if (live) {
                 const secPlayedFill = ctx.createLinearGradient(0, midY - maxAmp, 0, bottomY);
-                secPlayedFill.addColorStop(0, 'rgba(0, 217, 255, 0.16)');
-                secPlayedFill.addColorStop(1, 'rgba(10, 25, 47, 0.02)');
+                secPlayedFill.addColorStop(0, 'rgba(0, 217, 255, 0.08)');
+                secPlayedFill.addColorStop(1, 'rgba(10, 25, 47, 0.01)');
                 traceSmoothWave(secondaryPoints);
                 ctx.lineTo(width, bottomY);
                 ctx.lineTo(0, bottomY);
@@ -593,8 +593,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 ctx.stroke();
 
                 const priPlayedFill = ctx.createLinearGradient(0, midY - maxAmp, 0, bottomY);
-                priPlayedFill.addColorStop(0, 'rgba(100, 255, 218, 0.22)');
-                priPlayedFill.addColorStop(1, 'rgba(0, 217, 255, 0.03)');
+                priPlayedFill.addColorStop(0, 'rgba(100, 255, 218, 0.11)');
+                priPlayedFill.addColorStop(1, 'rgba(0, 217, 255, 0.015)');
                 traceSmoothWave(primaryPoints);
                 ctx.lineTo(width, bottomY);
                 ctx.lineTo(0, bottomY);
