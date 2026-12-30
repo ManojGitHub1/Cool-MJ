@@ -1,6 +1,6 @@
 # Cool-MJ 2.0 — Handoff & Phase 8A Release-Candidate Summary
 
-> **Current Phase:** Phase 8A — Final QA & Release Candidate Preparation (**Complete; Production Release Blocked Pending Owner Decisions**)  
+> **Current Phase:** Phase 8A.1 — Owner Review, UX Refinement & Continuous Music Playback (**Complete; Production Release Blocked Pending Owner Decisions**)  
 > **Active Branch:** `develop`  
 > **Production Branch:** `master` (untouched at `f019dab1213a2c4923053499fb77338a4cb31b14`)  
 > **Archival Tag:** `legacy-v1` → `f019dab1213a2c4923053499fb77338a4cb31b14`  
@@ -22,20 +22,23 @@ Total indexable content pages: **9** (+ custom `404.html`).
 
 ---
 
-## 2. Verified Phase 8A QA Summary (Artifacts Outside Repo in `scratch/phase8a-verify/`)
+## 2. Verified Phase 8A / 8A.1 QA Summary (Artifacts Outside Repo in `scratch/phase8a1-verify/`)
 
+### Phase 8A.1 Owner Review Refinements (Commits `657ef87`–`8c7862f`)
+- **Homepage copy & social links (`657ef87`):** Updated Sports & Fitness paragraph to approved copy; removed inactive Medium link from footer & JSON-LD `sameAs`; added verified LeetCode (`https://leetcode.com/u/manojjivanagi/`). Preserved `"I'm Manoj Jivanagi"`, `"A <span class="pro">Pro</span>grammer with Purpose."`, `Shri_Krishna.jpeg`, `Sky.png`, and no subpage navbar on `index.html`.
+- **Bingflix attribution consolidation (`a960a6b`, `2e0a891`):** Removed repeated `Abhilash Sarangi` / `dev1abhi` mentions from `developer.html`, `projects.html`, and `journey.html` while preserving full attribution inside `pages/case-study-bingflix.html`.
+- **Curated Digital Toolkit, Signature Projects & Primary Nav (`2e0a891`, `8c7862f`):** Curated `pages/developer.html` toolkit to **4 balanced categories × 4 skills = 16 items** in a symmetric 2×2 pill grid; simplified Signature Projects to **2 cards** (Bingflix, Vehicle Insurance MLOps) with clickable `<h3>` anchors (`project-title-link`) and no redundant right-side `Case Study` link; retained all 4 featured + 4 secondary projects on `pages/projects.html`; promoted **Engineering Journey** into primary nav (`Home | Developer Zone | Engineering Journey | Projects | About Me`, single row at `768px`, `404.html` updated); removed duplicate bottom Developer Zone Journey CTA.
+- **Dark-mode rounded-bar waveform (`7eec134`):** Replaced the dark-mode oscilloscope curve in `js/music.js` with a unified 44-bar rounded renderer matching light-mode geometry (cyan-to-aqua `#64ffda`→`#00d9ff` played bars with restrained `shadowBlur: 5` only when live; muted slate unplayed bars; flat honest fallback when paused or reduced-motion).
+- **Continuous music playback across internal navigation (`290e50a`):** Added lightweight zero-dependency `js/core/pjax-nav.js` (strict 9-page same-origin allowlist supporting root & `/Cool-MJ/`, `AbortController`, `DOMParser` with zero script execution, destination `css/pages/*.css` loaded before removing stale CSS, live `<audio>` / `#audio-player-native-fallback` / `AudioContext` / `AnalyserNode` / `#music-widget` never detached or reloaded). Made `js/script.js`, `js/pages.js`, `js/case-study.js`, `js/analytics/project-tracker.js` cleanly re-initializable and added `trackPageView` + `ensureFooterPrivacyControl` to `js/analytics/analytics-consent.js`. Scoped `pointer-events: none` on `.dev-nav a.active[aria-current="page"]` so top-nav `Projects` is clickable from case studies (`aria-current="true"`).
+- **Phase 8A.1 Verification Results:** Exact same `<audio>` & `#music-widget` DOM nodes with monotonically advancing `currentTime` across full 8-hop route chain, Back/Forward, rapid clicks, and non-CORS fallback continuity; paused stayed paused; direct reload restored `musicPlayerState` without autoplay; HTTP 500 fell back gracefully to native browser navigation; contact form validation & mocked `200` succeeded after PJAX return to Home; Bingflix interactive explorer switched tabs & inspected nodes after PJAX; `0` GA4 requests before consent and exactly `1` `page_view` per PJAX transition after consent; `0/24` persistent horizontal overflows (`320`, `390`, `768`, `1280`); `0` service workers registered on fresh visit; `0` console errors / uncaught exceptions.
+- **Separate External Draft (NOT in Cool-MJ repo):** Proposed GitHub profile README for `ManojGitHub1/ManojGitHub1` + 6 recommended pinned repositories written outside the repo at `scratch/github-profile-draft/README.md`.
+- **Pre-existing quirk noted:** On `index.html`, `#music-widget` carries `data-aos="fade-up" data-aos-delay="1000"` which keeps it at `opacity: 0; translateY(100px)` at `scrollY=0` until scrolling triggers AOS. Flagged transparently for owner decision (preserved untouched to honor homepage preservation rules).
+
+### Prior Phase 8A Baseline Results (Retained for Reference)
 - **Online Fonts & Artwork:** `Merienda`, `Sacramento`, and `boxicons` loaded live; **`21/21`** homepage images loaded (`brokenImgs: []`).
-- **Baseline Comparison:** Original desktop & mobile light/dark homepage matches `C:\Users\MANOJ\Cool-MJ-Baseline-Archive\baseline-screenshots\` (only approved tagline `"A Programmer with Purpose."` with original `<span class="pro">Pro</span>`, refined music player, and mobile `#themeToggle` overlap fix differ).
-- **Responsive Sweep (45/45):** Zero permanent horizontal overflows across all **9** pages × `320×568`, `390×844`, `768×1024`, `1280×800`, `1440×900` *(transient AOS horizontal slide at `768×1024` settled cleanly to `scrollWidth: 753 <= 768`, `0` culprits)*.
-- **Functional Regressions:** Zero GA4 requests before consent (`0`); `service-worker.js` kill-switch deleted `cool-mj-v1.0.12`, kept unrelated cache, unregistered self, preserved `siteTheme`; mocked contact form validation / `500` recovery / `200` clear all passed; dual-element music fallback (`cors-webaudio` → untainted `native-fallback` → `cors-webaudio`) passed; all 5 invalid/blog routes returned `404` + `noindex, nofollow` under both root and `/Cool-MJ/`.
-- **Accessibility Spot-Checks (9/9):** `h1Count: 1`, `imgsNoAlt: 0`, `btnsNoName: 0`, `linksNoName: 0`.
-- **Lab Performance (localhost, not RUM):**
-  - `index.html`: LCP `108ms`, CLS `0.0609`, TBT `0ms`, `391 KB`, `258` DOM nodes
-  - `pages/projects.html`: LCP `80ms`, CLS `0.0623`, TBT `0ms`, `442 KB`, `322` DOM nodes
-  - `pages/case-study-bingflix.html`: LCP `140ms`, CLS `0.0209`, TBT `90ms`, `133 KB`, `555` DOM nodes
-  - `pages/journey.html`: LCP `84ms`, CLS `0.1912` *(webfont swap)*, TBT `0ms`, `119 KB`, `380` DOM nodes
-- **Security, Privacy & SEO Static Audit:** `9/9` valid titles/descriptions/canonicals/OG/Twitter/JSON-LD, `sitemap.xml` exact match (`9` URLs, `0` duplicates, `0` blog URLs), `0` secrets, `0` PII (`22BCE2311`/phone), `0` raw `innerHTML`, `0` inline handlers, `0` missing `noopener`, `0` mixed HTTP content, `0` blog/PWA leftovers, `0` broken assets, `0` artifacts in `f019dab..HEAD` history (`41` commits).
-- **Console / Exceptions:** `0` console errors, `0` uncaught exceptions.
+- **Baseline Comparison:** Original desktop & mobile light/dark homepage matches `C:\Users\MANOJ\Cool-MJ-Baseline-Archive\baseline-screenshots\`.
+- **Security, Privacy & SW Checks:** `service-worker.js` kill-switch verified, `0` secrets, `0` PII (`22BCE2311`/phone), `0` raw `innerHTML`, `0` inline handlers, `0` blog/PWA leftovers, `0` artifacts in `f019dab..HEAD` history.
+- **Lab Performance (Phase 8A localhost, not RUM):** `index.html` LCP `108ms` / CLS `0.0609`; `projects.html` LCP `80ms` / CLS `0.0623`; `case-study-bingflix.html` LCP `140ms` / CLS `0.0209`; `journey.html` LCP `84ms` / CLS `0.1912` *(webfont swap)*.
 
 ---
 
@@ -51,5 +54,5 @@ Total indexable content pages: **9** (+ custom `404.html`).
 
 ## 4. Artifact Cleanup & Next Step
 
-- Obsolete `scratch/phase7-verify/` removed; `scratch/phase8a-verify/` kept temporarily for owner acceptance review.
+- Obsolete `scratch/phase8a-verify/` removed; `scratch/phase8a1-verify/` and external GitHub profile draft (`scratch/github-profile-draft/README.md`) kept temporarily outside the repo for owner acceptance review.
 - **Stop here.** Await product owner decisions on blockers above before authorizing **Phase 8B — Production Release**.

@@ -7,7 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-## [Unreleased] - Phases 2, 3, 4, 5, 6, 7 & 8A (`develop`)
+## [Unreleased] - Phases 2, 3, 4, 5, 6, 7, 8A & 8A.1 (`develop`)
+
+### Added (Phase 8A.1 — Owner Review, UX Refinement & Continuous Playback)
+- `js/core/pjax-nav.js`: lightweight zero-dependency progressive same-document navigation (strict 9-page allowlist supporting root & `/Cool-MJ/`, `AbortController`, `DOMParser` without executing fetched scripts, zero-flash `css/pages/*.css` swapping, History API Back/Forward, route announcer, graceful full-page fallback) preserving the live `<audio>`, `#audio-player-native-fallback`, `AudioContext`, `AnalyserNode`, and `#music-widget` DOM across internal navigation.
+- Exposed clean re-init/cleanup lifecycles in `js/script.js`, `js/pages.js`, `js/case-study.js`, and `js/analytics/project-tracker.js`, plus `trackPageView` and `ensureFooterPrivacyControl` in `js/analytics/analytics-consent.js` (zero GA4 calls before consent; at most 1 `page_view` per transition after consent).
+- Promoted **Engineering Journey** to primary navigation across all 8 subpages and `404.html` (`Home | Developer Zone | Engineering Journey | Projects | About Me`, single horizontal row at `768px`).
+
+### Changed (Phase 8A.1)
+- Replaced the dark-mode oscilloscope curve in `js/music.js` with unified 44-bar neon rounded bars (`#64ffda`→`#00d9ff` played bars with restrained glow when live) sharing light-mode geometry.
+- Updated homepage Sports & Fitness paragraph to approved copy and replaced inactive Medium link with verified LeetCode (`https://leetcode.com/u/manojjivanagi/`) in `index.html` footer and JSON-LD `sameAs`.
+- Curated `pages/developer.html` Digital Toolkit to 4 balanced categories × 4 skills (16 items) in a symmetric 2×2 pill grid; simplified Signature Projects to 2 cards (Bingflix, Vehicle Insurance MLOps) with clickable `<h3>` case-study links and removed redundant right-side `Case Study` link and duplicate bottom Journey CTA.
+- Consolidated repeated `Abhilash Sarangi (dev1abhi)` inline attribution out of `developer.html`, `projects.html`, and `journey.html` while keeping full attribution inside `pages/case-study-bingflix.html`.
+- Changed `Projects` nav link on the 4 case studies to `aria-current="true"` and scoped `pointer-events: none` to `.dev-nav a.active[aria-current="page"]` so clicking top-nav `Projects` from a case study navigates smoothly back to `pages/projects.html`.
 
 ### Verified & Documented (Phase 8A — Release Candidate QA)
 - Completed final QA pass across all 9 indexable content pages and custom `404.html`: online Google Fonts (`Merienda`, `Sacramento`, `boxicons`) and `21/21` homepage images loaded, baseline visual preservation confirmed, 45/45 page×viewport responsive checks passed (zero persistent horizontal overflow), mocked contact form & dual-element Web Audio fallback regressions passed, `service-worker.js` retirement sanity check passed, static SEO/sitemap (`9` URLs) and security/privacy audits returned zero defects, and `0` console errors / exceptions.
