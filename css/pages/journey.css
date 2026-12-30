@@ -445,6 +445,13 @@ body:not(.light-mode) .journey-action-link:hover {
   }
 }
 
+@media (max-width: 420px) {
+  .journey-container .dev-header h1 {
+    font-size: clamp(2.15rem, 11vw, 3rem);
+    line-height: 1.2;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .journey-nav-link,
   .journey-card,
