@@ -359,9 +359,9 @@ document.addEventListener('DOMContentLoaded', () => {
     function createNaturalShadowGradient(midY, maxAmp, bottomY, rgb, peakAlpha) {
         const grad = ctx.createLinearGradient(0, midY - maxAmp, 0, bottomY);
         grad.addColorStop(0.0, `rgba(${rgb}, ${peakAlpha})`);
-        grad.addColorStop(0.30, `rgba(${rgb}, ${(peakAlpha * 0.40).toFixed(4)})`);
-        grad.addColorStop(0.65, `rgba(${rgb}, ${(peakAlpha * 0.10).toFixed(4)})`);
-        grad.addColorStop(0.85, `rgba(${rgb}, 0)`);
+        grad.addColorStop(0.35, `rgba(${rgb}, ${(peakAlpha * 0.55).toFixed(4)})`);
+        grad.addColorStop(0.68, `rgba(${rgb}, ${(peakAlpha * 0.16).toFixed(4)})`);
+        grad.addColorStop(0.88, `rgba(${rgb}, 0)`);
         grad.addColorStop(1.0, `rgba(${rgb}, 0)`);
         return grad;
     }
@@ -427,7 +427,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Subtle falling-shadow gradient fading to 0 opacity before the bottom edge
         if (live) {
-            const faintFill = createNaturalShadowGradient(midY, maxAmp, bottomY, '17, 153, 158', 0.055);
+            const faintFill = createNaturalShadowGradient(midY, maxAmp, bottomY, '17, 153, 158', 0.12);
             fillUnderWave(points, width, bottomY, faintFill);
         }
 
@@ -447,7 +447,7 @@ document.addEventListener('DOMContentLoaded', () => {
             ctx.clip();
 
             if (live) {
-                const playedFill = createNaturalShadowGradient(midY, maxAmp, bottomY, '13, 122, 126', 0.10);
+                const playedFill = createNaturalShadowGradient(midY, maxAmp, bottomY, '13, 122, 126', 0.22);
                 fillUnderWave(points, width, bottomY, playedFill);
             }
 
@@ -539,10 +539,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Subtle falling-shadow silk fills fading cleanly to 0 opacity before bottom
         if (live) {
-            const secUnplayedFill = createNaturalShadowGradient(midY, maxAmp, bottomY, '0, 217, 255', 0.03);
+            const secUnplayedFill = createNaturalShadowGradient(midY, maxAmp, bottomY, '0, 217, 255', 0.08);
             fillUnderWave(secondaryPoints, width, bottomY, secUnplayedFill);
 
-            const priUnplayedFill = createNaturalShadowGradient(midY, maxAmp, bottomY, '100, 255, 218', 0.035);
+            const priUnplayedFill = createNaturalShadowGradient(midY, maxAmp, bottomY, '100, 255, 218', 0.10);
             fillUnderWave(primaryPoints, width, bottomY, priUnplayedFill);
         }
 
@@ -571,7 +571,7 @@ document.addEventListener('DOMContentLoaded', () => {
             ctx.clip();
 
             if (live) {
-                const secPlayedFill = createNaturalShadowGradient(midY, maxAmp, bottomY, '0, 217, 255', 0.07);
+                const secPlayedFill = createNaturalShadowGradient(midY, maxAmp, bottomY, '0, 217, 255', 0.15);
                 fillUnderWave(secondaryPoints, width, bottomY, secPlayedFill);
 
                 traceSmoothWave(secondaryPoints);
@@ -584,7 +584,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 ctx.stroke();
 
                 ctx.shadowBlur = 0;
-                const priPlayedFill = createNaturalShadowGradient(midY, maxAmp, bottomY, '100, 255, 218', 0.09);
+                const priPlayedFill = createNaturalShadowGradient(midY, maxAmp, bottomY, '100, 255, 218', 0.20);
                 fillUnderWave(primaryPoints, width, bottomY, priPlayedFill);
             }
 
