@@ -1,7 +1,7 @@
 # Cool-MJ 2.0 — Product & Architecture Decisions
 
 > Decision log recording approved product, scope, and technical decisions.  
-> **Last Updated:** 2026-12-29
+> **Last Updated:** 2026-12-30
 
 | ID | Date | Decision | Rationale | Status |
 |---|---|---|---|---|
@@ -33,6 +33,8 @@
 | **ADR-024** | 2026-12-29 | **Dual-element Web Audio fallback & transition-immune mobile playlist bounds** | Keeps `#audio-player` strictly for CORS-compatible Web Audio analysis and lazily spawns an untainted `#audio-player-native-fallback` (never passed to `createMediaElementSource`) when a track lacks CORS headers, eliminating silent routing after switching tracks. Uses `position: absolute` compact mode on cramped screens (`320×568`) and `offsetHeight` + `ResizeObserver` bounds so `#playlist-view` clears both `#cool-mj-consent-banner` and `#themeToggle`. | Implemented (Phase 6) |
 | **ADR-025** | 2026-12-29 | **Static HTML case studies with zero-dependency interactive SVG/HTML explorers** | Dedicated `pages/case-study-*.html` pages keep all prose, tables, and SVG nodes readable without JavaScript while `js/case-study.js` adds keyboard-operable component inspection and tab switching via safe DOM APIs (no raw `innerHTML`, no diagramming library). Case Study buttons use `.btn-case-study` (not `.btn-project`) so GA4 `project-tracker.js` does not emit misleading `live_demo` events. | Implemented (Phase 6) |
 | **ADR-026** | 2026-12-29 | **Local verified diagrams & freshly cropped PII-free SKU Power BI canvases** | Copied verified repository diagram PNGs locally under `images/projects/` and freshly re-encoded cropped `sku-sales-analysis.png` / `sku-top-selling.png` strictly to the report canvas (removing `22BCE2311`, Power BI chrome, and source metadata). Fitness Tracker retains an honest architecture preview card (no fabricated screenshot). | Implemented (Phase 6) |
+| **ADR-027** | 2026-12-30 | **Dedicated pure HTML/CSS Engineering Journey page (`pages/journey.html`)** | Delivers the 3rd and final approved advanced feature without redesigning `developer.html`, `about.html`, or site-wide nav. Uses semantic `<ol>` + CSS timeline (`css/pages/journey.css`) with zero extra JS, zero new analytics events, and full visibility even if AOS CDN fails or JS is disabled. Linked cleanly from Developer Zone and About Me. | Implemented (Phase 7) |
+| **ADR-028** | 2026-12-30 | **Defer optional repo milestones pending owner approval** | `SmartAgriculture-IoT`, `RAG-System`, `Synapses-Emergency-Healthcare-System`, and `SkillBridge` are intentionally excluded from the initial Engineering Journey timeline until explicitly approved by the product owner. | Active Constraint |
 
 ## Pending Product Owner Decisions
 

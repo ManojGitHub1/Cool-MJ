@@ -7,7 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-## [Unreleased] - Phases 2, 3, 4, 5 & 6 (`develop`)
+## [Unreleased] - Phases 2, 3, 4, 5, 6 & 7 (`develop`)
+
+### Added (Phase 7)
+- `pages/journey.html` and `css/pages/journey.css`: pure semantic HTML/CSS **Engineering Journey** chronological vertical timeline (11 verified milestones, 2015–2026 & onward) completing the third and final approved advanced portfolio feature. Fully readable without JavaScript or AOS CDN, with light/dark neon styling, reduced-motion support, and `WebPage` JSON-LD.
+- Concise Engineering Journey links in `pages/developer.html` and `pages/about.html` (`css/pages/about.css`), plus `sitemap.xml` update (9 canonical URLs).
+
+### Fixed (Phase 7)
+- Aligned SKU `Profit %` wording across `pages/developer.html`, `pages/projects.html`, and `pages/case-study-sku-profitability.html` to clearly note **`74.0% displayed Profit % (calculation unverified)`**.
+- Clamped `Engineering Journey` cursive `<h1>` sizing on narrow screens (`<= 420px`) in `css/pages/journey.css` to prevent right-edge clipping at `320px`.
 
 ### Added (Phase 6)
 - Four static, no-JS-readable professional case study pages under `pages/`: `case-study-bingflix.html`, `case-study-insurance-mlops.html`, `case-study-fitness-tracker.html`, and `case-study-sku-profitability.html` with `TechArticle` JSON-LD and canonical URLs.

@@ -1,6 +1,6 @@
 # Cool-MJ — Project Context
 
-> **Last Updated:** 2026-12-29 (Post-Phase 6 — Project Case Studies, Interactive Architecture & Phase 5 Correctives complete, pending review)  
+> **Last Updated:** 2026-12-30 (Post-Phase 7 — Engineering Journey & Developer Zone Integration complete, pending review)  
 > **Baseline Commit:** `f019dab1213a2c4923053499fb77338a4cb31b14` (archived at tag `legacy-v1`)  
 > **Active Branch:** `develop` (cleaned base commit `18d7bac`, backup branch `backup/develop-pre-cleanup` at `9a6f910`)  
 > **External Baseline Archive:** `C:\Users\MANOJ\Cool-MJ-Baseline-Archive\baseline-screenshots` (30 files, 7,014,260 bytes, 0 SHA-256 mismatches)  
@@ -30,10 +30,10 @@ In **Phase 4**, unpublished `develop` history was cleaned of previously committe
 
 | Layer | Files |
 |---|---|
-| **HTML Pages (9)** | `index.html`, `pages/developer.html`, `pages/projects.html`, `pages/about.html`, `pages/case-study-{bingflix,insurance-mlops,fitness-tracker,sku-profitability}.html`, `404.html` |
-| **CSS (14)** | `css/shared.css`, `css/base/{reset,variables}.css`, `css/layout/{header,navigation,footer}.css`, `css/components/{theme-toggle,music-widget,consent-banner}.css`, `css/pages/{home,developer,projects,about,case-study}.css` |
+| **HTML Pages (10)** | `index.html`, `pages/developer.html`, `pages/projects.html`, `pages/about.html`, `pages/journey.html`, `pages/case-study-{bingflix,insurance-mlops,fitness-tracker,sku-profitability}.html`, `404.html` |
+| **CSS (15)** | `css/shared.css`, `css/base/{reset,variables}.css`, `css/layout/{header,navigation,footer}.css`, `css/components/{theme-toggle,music-widget,consent-banner}.css`, `css/pages/{home,developer,projects,about,case-study,journey}.css` |
 | **JS (12)** | `service-worker.js` *(retirement kill-switch)*, `js/{script,pages,music,case-study}.js`, `js/core/theme-manager.js`, `js/config/constants.js`, `js/utils/{dom,logger,validators}.js`, `js/analytics/{analytics-consent,project-tracker}.js` |
-| **SEO / Config** | `robots.txt` *(project-subpath note)*, `sitemap.xml` *(8 canonical URLs)*, `.gitignore` |
+| **SEO / Config** | `robots.txt` *(project-subpath note)*, `sitemap.xml` *(9 canonical URLs)*, `.gitignore` |
 | **Images (11)** | `Cloud.png`, `Mountain.webp`, `Manoj.png` (`711×1280`), `ShareCard.png` (`1881×963`), `Shri_Krishna.jpeg` (`640×800`), `Sky.png` (`981 KB`, README only), `favicon.ico`, `images/projects/{bingflix-v2-architecture,insurance-mlops-workflow,sku-sales-analysis,sku-top-selling}.png` |
 | **Historical Docs** | `README.md`, `TODO.md`, `DEVELOPMENT.md` *(Phase 2 notice)*, `AUDIT-REPORT.md`, `CHANGELOG.md` *(Unreleased section updated; historical entries untouched)*, `LICENSE` |
 | **Project Docs** | `AGENTS.md`, `docs/{PROJECT_CONTEXT,ROADMAP,DECISIONS,HANDOFF}.md` *(no generated artifacts stored in repo)* |
@@ -45,6 +45,7 @@ In **Phase 4**, unpublished `develop` history was cleaned of previously committe
 3. **Global Music Widget** — Refined in Phase 5 and hardened in Phase 6 (`js/music.js`, `css/components/music-widget.css`, `css/components/theme-toggle.css`): DPR-scaled Canvas visualization (SoundCloud-style 44 rounded bars in light mode; neon oscilloscope in dark mode), **dual-element Web Audio fallback** (`corsAudio` + separate untainted `nativeAudio` so CORS-incompatible tracks never route through a `MediaElementAudioSourceNode`), transition-immune mobile playlist bounds clearing `#cool-mj-consent-banner` (`320×568` compact mode & `390×844` normal mode), accessible seek/volume/state/a11y, and reduced-motion support. Permanent audio-source licensing (9 JioSaavn hotlinks) remains pending before Phase 8 release.
 4. **Developer Zone (`pages/developer.html`)** — 5 verified skill categories (Languages, Web & Mobile, Data & Persistence, Cloud & DevOps, AI/ML), 4 featured projects summary, Experience & Leadership / Certifications / Personal Achievements, CTA to `projects.html`, `ProfilePage` JSON-LD, `© 2023–2026`.
 5. **Projects Showcase & 4 Case Studies (`pages/projects.html`, `pages/case-study-*.html`)** — 4 featured projects with separate `.btn-case-study` links (avoiding unintended GA4 `project-tracker.js` events), local verified diagrams and cropped PII-free SKU Power BI report canvases (`images/projects/*.png`), honest Fitness Tracker architecture card, 4 secondary projects, zero `via.placeholder.com` or disabled demo buttons. Each case study provides static no-JS-readable content plus lightweight zero-dependency native SVG + HTML interactive architecture/data-flow explorers (`css/pages/case-study.css`, `js/case-study.js`).
+6. **Engineering Journey (`pages/journey.html`, `css/pages/journey.css`)** — Pure HTML/CSS chronological vertical timeline (11 milestones spanning 2015–2026 & onward) linking to all 4 case studies, `SQL-Python-Ecommerce-Project`, and `Cool-MJ`. Integrated naturally from `pages/developer.html` and `pages/about.html`; zero extra JS, zero new analytics events, 100% readable without JavaScript. **All 3 approved advanced portfolio features are now implemented.**
 6. **About Page (`pages/about.html`)** — Preserved `Manoj.png` and philosophy cards; updated personal narrative (Deloitte role, Jun 2023 Cool-MJ origin, `B.Tech CSE (Core), VIT Vellore (2022–2026)`, karate highlights); added `Background & Beyond` section (Experience Snapshot, Beyond the Keyboard, Languages), `AboutPage` JSON-LD, `© 2023–2026`.
 7. **Service Worker Retirement Script (`service-worker.js`)** — Self-unregistering, `cool-mj-`-scoped cache-clearing kill-switch (no `fetch` handler, no forced reload).
 8. **Custom `404.html`** — `noindex, nofollow`, environment-aware paths working from both root and `/Cool-MJ/` (shallow and deep URLs), no inline `onclick`, reduced-motion support.
