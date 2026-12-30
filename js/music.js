@@ -234,7 +234,6 @@ document.addEventListener('DOMContentLoaded', () => {
     let analyser = null;
     let sourceNode = null;
     let freqData = null;
-    let timeData = null;
     let smoothedBars = null;
     let analysisAvailable = false;
     let corsAttemptedForTrack = false;
@@ -299,7 +298,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 sourceNode.connect(analyser);
                 analyser.connect(audioCtx.destination);
                 freqData = new Uint8Array(analyser.frequencyBinCount);
-                timeData = new Uint8Array(analyser.fftSize);
                 smoothedBars = new Float32Array(44);
             }
             analysisAvailable = Boolean(analyser);
@@ -342,16 +340,25 @@ document.addEventListener('DOMContentLoaded', () => {
         ctx.fill();
     }
 
-    function drawLightWaveform(width, height, progress, live) {
+    function drawRoundedBarWaveform(width, height, progress, live, theme) {
         const barCount = 44;
         const gap = 2.5;
         const barWidth = Math.max(2, (width - gap * (barCount - 1)) / barCount);
         const midY = height / 2;
         const maxBarH = height - 10;
         const playedX = width * progress;
+        const isDark = theme === 'dark';
 
         if (live && analyser && freqData && smoothedBars) {
             analyser.getByteFrequencyData(freqData);
+        }
+
+        ctx.save();
+        let darkPlayedFill = null;
+        if (isDark) {
+            darkPlayedFill = ctx.createLinearGradient(0, 0, width, 0);
+            darkPlayedFill.addColorStop(0, '#64ffda');
+            darkPlayedFill.addColorStop(1, '#00d9ff');
         }
 
         for (let i = 0; i < barCount; i++) {
@@ -370,74 +377,35 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const y = midY - barHeight / 2;
             const isPlayed = (x + barWidth / 2) <= playedX;
-            ctx.fillStyle = isPlayed ? '#11999e' : 'rgba(61, 74, 73, 0.24)';
+
+            if (isDark) {
+                if (isPlayed) {
+                    ctx.fillStyle = darkPlayedFill;
+                    ctx.shadowColor = 'rgba(100, 255, 218, 0.45)';
+                    ctx.shadowBlur = live ? 5 : 0;
+                } else {
+                    ctx.fillStyle = 'rgba(136, 146, 176, 0.28)';
+                    ctx.shadowBlur = 0;
+                }
+            } else {
+                ctx.fillStyle = isPlayed ? '#11999e' : 'rgba(61, 74, 73, 0.24)';
+                ctx.shadowBlur = 0;
+            }
+
             drawRoundedBar(x, y, barWidth, barHeight, 2);
         }
 
         // Crisp vertical playhead indicator
         const headX = Math.max(1, Math.min(width - 1, playedX));
-        ctx.fillStyle = '#0d7a7e';
-        ctx.fillRect(headX - 0.75, 4, 1.5, height - 8);
-    }
-
-    function drawDarkOscilloscope(width, height, progress, live) {
-        const midY = height / 2;
-        const playedX = width * progress;
-
-        // Subtle baseline track
-        ctx.save();
-        ctx.strokeStyle = 'rgba(100, 255, 218, 0.2)';
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.moveTo(0, midY);
-        ctx.lineTo(width, midY);
-        ctx.stroke();
-
-        // Real oscilloscope curve when live analysis is active
-        if (live && analyser && timeData) {
-            analyser.getByteTimeDomainData(timeData);
-            const grad = ctx.createLinearGradient(0, 0, width, 0);
-            grad.addColorStop(0, '#64ffda');
-            grad.addColorStop(1, '#00d9ff');
-
-            ctx.strokeStyle = grad;
-            ctx.lineWidth = 2;
-            ctx.lineJoin = 'round';
-            ctx.lineCap = 'round';
-            ctx.shadowColor = 'rgba(100, 255, 218, 0.55)';
-            ctx.shadowBlur = 6;
-            ctx.beginPath();
-
-            const step = width / (timeData.length - 1);
-            for (let i = 0; i < timeData.length; i++) {
-                const v = (timeData[i] - 128) / 128;
-                const x = i * step;
-                const y = midY + v * (height * 0.42);
-                if (i === 0) ctx.moveTo(x, y);
-                else ctx.lineTo(x, y);
-            }
-            ctx.stroke();
-        }
-
-        // Played progress highlight line along baseline
-        if (playedX > 0) {
-            ctx.shadowBlur = live ? 4 : 0;
+        if (isDark) {
+            ctx.fillStyle = '#64ffda';
             ctx.shadowColor = 'rgba(100, 255, 218, 0.45)';
-            ctx.strokeStyle = '#64ffda';
-            ctx.lineWidth = 2.2;
-            ctx.beginPath();
-            ctx.moveTo(0, midY);
-            ctx.lineTo(playedX, midY);
-            ctx.stroke();
+            ctx.shadowBlur = live ? 5 : 0;
+        } else {
+            ctx.fillStyle = '#0d7a7e';
+            ctx.shadowBlur = 0;
         }
-
-        // Playhead dot
-        const headX = Math.max(2, Math.min(width - 2, playedX));
-        ctx.shadowBlur = 0;
-        ctx.fillStyle = '#64ffda';
-        ctx.beginPath();
-        ctx.arc(headX, midY, 3, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.fillRect(headX - 0.75, 4, 1.5, height - 8);
         ctx.restore();
     }
 
@@ -449,12 +417,7 @@ document.addEventListener('DOMContentLoaded', () => {
         ctx.clearRect(0, 0, width, height);
         const progress = getProgressRatio();
         const live = analysisAvailable && activeAudio === corsAudio && isPlaying && !prefersReducedMotion() && !corsFallbackForTrack;
-
-        if (isLightMode()) {
-            drawLightWaveform(width, height, progress, live);
-        } else {
-            drawDarkOscilloscope(width, height, progress, live);
-        }
+        drawRoundedBarWaveform(width, height, progress, live, isLightMode() ? 'light' : 'dark');
     }
 
     function stopVisualizationLoop() {
