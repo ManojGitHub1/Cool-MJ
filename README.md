@@ -101,3 +101,15 @@ I'm always open to interesting conversations and opportunities. Feel free to rea
 ⚡ Fun fact: I can solve a Rubik's cube in under 2 minutes!, Naaat... but I can center a div without Googling — that counts, right?
 
 Made with ❤️ and semicolons by Manoj
+
+---
+
+## Cool-MJ 2.0 (Development Branch — Not Yet Released)
+
+Active modernization work lives on branch `develop` and has **not** yet been merged to `master` or deployed to GitHub Pages. Production remains unchanged at archival baseline tag `legacy-v1`.
+
+- **Stack:** Vanilla HTML5, CSS3, ES6+ JavaScript, GitHub Pages, Formspree, consent-gated GA4 (no framework, bundler, CMS, database, or backend).
+- **Content Pages (9):** Homepage (`index.html`), Developer Zone (`pages/developer.html`), Projects (`pages/projects.html`), About Me (`pages/about.html`), **4 Project Case Studies** with native interactive SVG/HTML architecture & data-flow explorers (`pages/case-study-*.html`), and **Engineering Journey** (`pages/journey.html`), plus custom `404.html`.
+- **Retired:** Blog system (no stub/redirect; old URLs serve `404.html`), PWA installation/offline caching (via self-unregistering `cool-mj-`-scoped `service-worker.js` kill-switch), and excessive telemetry.
+- **Local Preview:** Serve the repository root with any static HTTP server (e.g., `npx serve` or Node HTTP server) and open `http://localhost:8000/`. Do not submit real Formspree test messages.
+- **Release Gate:** Permanent music audio-source licensing, diagram redistribution confirmation (`Movie-Recommendation-Bingflix`, `Vehicle-Insurance-MLOPS-Project`), and explicit product owner approval are required before pushing, merging to `master`, or deploying. See `docs/HANDOFF.md` and `docs/ROADMAP.md` for details.

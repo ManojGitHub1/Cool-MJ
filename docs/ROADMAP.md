@@ -1,6 +1,6 @@
 # Cool-MJ 2.0 — Finalized Scope & Roadmap
 
-> **Status:** Phase 7 In Review (awaiting ChatGPT & owner approval before Phase 8 final QA & release)  
+> **Status:** Phase 8A Complete — Release Candidate Blocked Pending Owner Decisions (no push, merge, or deploy authorized)  
 > **Last Updated:** 2026-12-30
 
 ## Finalized Product Scope
@@ -60,8 +60,8 @@
 | **Phase 4** | **Professional Content Modernization** | Approved tagline (`"A Programmer with Purpose."`), role **Software Engineer I at Deloitte**, verified bio/skills/achievements, 4 featured projects + verified secondary projects, honest `.project-preview-card` fallbacks, minimal GA4 consent banner UI (`Reject`/`Accept` + `Privacy` footer link), verified social links, `© 2023–2026` *(public-safe résumé PDF pending)* | **Done** (`455b4a6`) |
 | **Phase 5** | **Existing Music Player Refinement** | Refine existing player without redesign: SoundCloud-style light waveform, neon dark oscilloscope, safe Web Audio `AnalyserNode` with honest progress fallback, seek/volume/state/a11y improvements, mobile overlap fix (`#music-widget` vs `#themeToggle`) *(permanent audio-source licensing decision pending before Phase 8)* | **Done** (`25bd43e`) |
 | **Phase 6** | **Project Case Studies & Interactive Architecture** | Completed Phase 5 correctives (dual-element Web Audio fallback + mobile playlist/consent overlap fix) + 4 evidence-based static case studies (`Bingflix`, `Insurance MLOps`, `Fitness Tracker`, `SKU Profitability`) with zero-dependency interactive SVG/HTML architecture & data-flow explorers, cropped PII-free SKU Power BI canvases, local diagrams, `.btn-case-study` navigation & `sitemap.xml` (8 URLs) | **Done** (`637abb0`) |
-| **Phase 7** | **Engineering Journey & Developer Zone Integration** | Dedicated pure HTML/CSS chronological timeline (`pages/journey.html`, `css/pages/journey.css`, 11 verified milestones 2015–2026 & onward), integrated into `pages/developer.html` & `pages/about.html`, `sitemap.xml` (9 URLs), Phase 6 follow-up consistency checks (SKU `Profit %` wording, no-JS checks on remaining 3 case studies, asset metadata/license audit). **All 3 approved advanced features complete.** | **In Review** |
-| **Phase 8** | **QA & Production Release** | Full desktop/mobile light/dark visual regression check against `C:\Users\MANOJ\Cool-MJ-Baseline-Archive\baseline-screenshots`, link/SEO/a11y/performance verification, explicit owner approval, merge `develop` → `master`, GitHub Pages deploy, post-deploy verification | Pending |
+| **Phase 7** | **Engineering Journey & Developer Zone Integration** | Dedicated pure HTML/CSS chronological timeline (`pages/journey.html`, `css/pages/journey.css`, 11 verified milestones 2015–2026 & onward), integrated into `pages/developer.html` & `pages/about.html`, `sitemap.xml` (9 URLs), Phase 6 follow-up consistency checks (SKU `Profit %` wording, no-JS checks on remaining 3 case studies, asset metadata/license audit). **All 3 approved advanced features complete.** | **Done** (`90bab5b`) |
+| **Phase 8** | **QA & Production Release** | **8A complete:** online font/artwork check, 9-page × 5-viewport responsive sweep, a11y/SEO/security/privacy audit, SW kill-switch sanity check, lab perf metrics, baseline visual check, docs finalized. **8B blocked:** awaiting permanent audio-source licensing, diagram redistribution confirmation, visual acceptance, and explicit owner push/merge/deploy approval. | **8A Complete / 8B Blocked** |
 
 ---
 

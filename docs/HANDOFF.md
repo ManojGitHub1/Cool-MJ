@@ -1,57 +1,55 @@
-# Cool-MJ 2.0 — Handoff & Phase 7 Summary
+# Cool-MJ 2.0 — Handoff & Phase 8A Release-Candidate Summary
 
-> **Current Phase:** Phase 7 — Engineering Journey & Developer Zone Integration (Complete, Awaiting Review)  
+> **Current Phase:** Phase 8A — Final QA & Release Candidate Preparation (**Complete; Production Release Blocked Pending Owner Decisions**)  
 > **Active Branch:** `develop`  
 > **Production Branch:** `master` (untouched at `f019dab1213a2c4923053499fb77338a4cb31b14`)  
 > **Archival Tag:** `legacy-v1` → `f019dab1213a2c4923053499fb77338a4cb31b14`  
 > **Backup Branch (Local Only):** `backup/develop-pre-cleanup` → `9a6f910b33d0f661f6156852df244876e2bdb729`  
-> **External Baseline Archive:** `C:\Users\MANOJ\Cool-MJ-Baseline-Archive\`  
+> **External Backup Bundle:** `C:\Users\MANOJ\Cool-MJ-Baseline-Archive\cool-mj-develop-pre-cleanup.bundle` (`is okay`, 7 refs, 24.8 MB)  
+> **External Baseline Archive:** `C:\Users\MANOJ\Cool-MJ-Baseline-Archive\baseline-screenshots\` (30 files)  
 > **Last Updated:** 2026-12-30
 
 ---
 
-## 1. Phase 7 Commits on `develop` (Local Only — Not Pushed)
+## 1. Feature Freeze & Phase Status
 
-1. `84f4680` — `fix: align project summaries with verified case study facts`
-2. `e83cc56` — `feat: add engineering journey timeline`
-3. `6bd4ff3` — `feat: integrate engineering journey navigation`
-4. Header clamp commit — `fix: clamp Engineering Journey heading on narrow screens`
-5. Final docs commit — `docs: update phase 7 handoff and release preparation`
+All **3 approved advanced features** are complete on local `develop` (no push, merge to `master`, tag, or deploy authorized):
+1. **4 Professional Project Case Studies** (`pages/case-study-{bingflix,insurance-mlops,fitness-tracker,sku-profitability}.html`)
+2. **Interactive Native SVG/HTML System Architecture & Data-Flow Explorers** (`js/case-study.js`, `css/pages/case-study.css`)
+3. **Engineering Journey Chronological Timeline** (`pages/journey.html`, `css/pages/journey.css` — 11 verified milestones, 2015–2026 & onward)
 
-*(Previous Phase 6 HEAD was `637abb0`. `master` and `legacy-v1` remain untouched at `f019dab`.)*
-
----
-
-## 2. Verified Phase 7 Outcomes
-
-All temporary verification scripts, screenshots, and isolated Chrome profiles were stored **outside the Git repository** (`scratch/phase7-verify/`). Obsolete Phase 6 temporary verification artifacts (`phase6-verify/`) are removed after review; external v1 baseline screenshots remain preserved in `C:\Users\MANOJ\Cool-MJ-Baseline-Archive\baseline-screenshots\`.
-
-- **Phase 6 Follow-Up Checks:**
-  - Confirmed zero inaccurate claims (no TensorFlow on Bingflix, no MLflow on Vehicle Insurance, no raw JDBC or user auth on Fitness Tracker, no `>1M` E-commerce claim, no `22BCE2311`, no `"coming soon"` copy) across `index.html` and `pages/*.html`.
-  - Tightened SKU `Profit %` wording across `developer.html`, `projects.html`, and `case-study-sku-profitability.html` to **`74.0% displayed Profit % (calculation unverified)`**.
-  - Verified all **4/4** local PNGs in `images/projects/` have zero EXIF/tEXt/iTXt/zTXt metadata chunks. Flagged that `sku-powerbi` has an `MIT License` (`Copyright (c) 2025 Manoj jivanagi`), while `bingflix` and `insurance-mlops` lack a `LICENSE` file on disk (minor owner housekeeping item).
-  - Verified JS-disabled readability on the remaining 3 case studies (`insurance-mlops`: 4 sections / 16 SVG nodes; `fitness-tracker`: 5 sections / 6 SVG nodes; `sku-profitability`: 4 sections / 6 SVG nodes — all `opacity > 0.9`, `allVisible: true`).
-- **Engineering Journey (`pages/journey.html`, `css/pages/journey.css`):**
-  - Pure semantic HTML `<ol>` + scoped CSS vertical timeline with **11 milestones** (2015–2020 foundation → 2022 VIT CSE → Jun 2023 Cool-MJ → 2023–2024 ACM/SIH → May–Sep 2024 Fitness Tracker → Aug–Sep 2024 E-Commerce → Oct–Dec 2024 CropSky → Nov 2024–Sep 2025 Bingflix V1→V2 → 2025 MLOps / SKU Power BI / certs → 2026 Deloitte USI → Onward).
-  - Zero extra JavaScript, zero timeline tracking, zero optional unapproved repos (`SmartAgriculture-IoT`, `RAG-System`, `Synapses-Emergency-Healthcare-System`, `SkillBridge` deferred).
-  - Caught & fixed `Neonderthaw` heading overflow on `320px` dark mode via `@media (max-width: 420px)` `clamp(2.15rem, 11vw, 3rem)`.
-  - Verified across **`320×568`**, **`390×844`**, **`768×1024`**, and **`1280×800`**: `0` horizontal overflows, `0` widget/toggle overlaps, `0` broken internal links, `0` `#` links, light/dark persistence across `journey.html` → `developer.html`, `/Cool-MJ/` subpath hosting (`cssLoaded: true`), `prefers-reduced-motion: reduce` (`transitionDuration: 0s`), and JS-disabled readability (`11` milestones, `5,984` chars, `allVisible: true`).
-- **Navigation, SEO & Homepage:** Linked naturally from `developer.html` and `about.html`; `sitemap.xml` updated to **9 canonical URLs**; valid `WebPage` JSON-LD; homepage `<h1>` `"I'm Manoj Jivanagi"` + `<span class="pro">Pro</span>` preserved intact.
-- **Errors:** `0` console errors, `0` uncaught exceptions.
-
-*(All **3 approved advanced features** are now complete: Case Studies, Interactive Architecture, and Engineering Journey.)*
+Total indexable content pages: **9** (+ custom `404.html`).
 
 ---
 
-## 3. Remaining Release Blockers (Before Phase 8 Production Deploy)
+## 2. Verified Phase 8A QA Summary (Artifacts Outside Repo in `scratch/phase8a-verify/`)
 
-1. **Permanent audio-source licensing (CRITICAL):** Existing 9 commercial JioSaavn streams remain a development-state dependency (`ADR-023`). Replace with authorized/royalty-free audio or obtain permission before publishing to `master`.
-2. **External `FitnessTracker` credential hygiene (separate repo):** Rotate/remove the redacted plaintext local MySQL password committed in `FitnessTracker/fitnessTracker/src/main/resources/application.properties`.
-3. **Optional owner items:** Add `LICENSE` files to `Movie-Recommendation-Bingflix` and `Vehicle-Insurance-MLOPS-Project`; decide on public-safe updated résumé PDF; decide on optional `order_details.Profit` DAX export from `pizza_sales.pbix`; decide on optional deferred Journey milestones.
-4. **Manual dashboard actions:** Disable unnecessary GA4 Enhanced Measurement streams; review Formspree settings.
+- **Online Fonts & Artwork:** `Merienda`, `Sacramento`, and `boxicons` loaded live; **`21/21`** homepage images loaded (`brokenImgs: []`).
+- **Baseline Comparison:** Original desktop & mobile light/dark homepage matches `C:\Users\MANOJ\Cool-MJ-Baseline-Archive\baseline-screenshots\` (only approved tagline `"A Programmer with Purpose."` with original `<span class="pro">Pro</span>`, refined music player, and mobile `#themeToggle` overlap fix differ).
+- **Responsive Sweep (45/45):** Zero permanent horizontal overflows across all **9** pages × `320×568`, `390×844`, `768×1024`, `1280×800`, `1440×900` *(transient AOS horizontal slide at `768×1024` settled cleanly to `scrollWidth: 753 <= 768`, `0` culprits)*.
+- **Functional Regressions:** Zero GA4 requests before consent (`0`); `service-worker.js` kill-switch deleted `cool-mj-v1.0.12`, kept unrelated cache, unregistered self, preserved `siteTheme`; mocked contact form validation / `500` recovery / `200` clear all passed; dual-element music fallback (`cors-webaudio` → untainted `native-fallback` → `cors-webaudio`) passed; all 5 invalid/blog routes returned `404` + `noindex, nofollow` under both root and `/Cool-MJ/`.
+- **Accessibility Spot-Checks (9/9):** `h1Count: 1`, `imgsNoAlt: 0`, `btnsNoName: 0`, `linksNoName: 0`.
+- **Lab Performance (localhost, not RUM):**
+  - `index.html`: LCP `108ms`, CLS `0.0609`, TBT `0ms`, `391 KB`, `258` DOM nodes
+  - `pages/projects.html`: LCP `80ms`, CLS `0.0623`, TBT `0ms`, `442 KB`, `322` DOM nodes
+  - `pages/case-study-bingflix.html`: LCP `140ms`, CLS `0.0209`, TBT `90ms`, `133 KB`, `555` DOM nodes
+  - `pages/journey.html`: LCP `84ms`, CLS `0.1912` *(webfont swap)*, TBT `0ms`, `119 KB`, `380` DOM nodes
+- **Security, Privacy & SEO Static Audit:** `9/9` valid titles/descriptions/canonicals/OG/Twitter/JSON-LD, `sitemap.xml` exact match (`9` URLs, `0` duplicates, `0` blog URLs), `0` secrets, `0` PII (`22BCE2311`/phone), `0` raw `innerHTML`, `0` inline handlers, `0` missing `noopener`, `0` mixed HTTP content, `0` blog/PWA leftovers, `0` broken assets, `0` artifacts in `f019dab..HEAD` history (`41` commits).
+- **Console / Exceptions:** `0` console errors, `0` uncaught exceptions.
 
 ---
 
-## 4. Next Step — Phase 8 (Final QA & Production Release)
+## 3. Release Blockers & Required Owner Decisions (Before Phase 8B)
 
-Await **ChatGPT and product owner review & approval** of Phase 7 before starting **Phase 8 — Final QA & Production Release** (full cross-page regression check against `C:\Users\MANOJ\Cool-MJ-Baseline-Archive\baseline-screenshots\`, audio-licensing resolution, final link/SEO/a11y/performance pass, and explicit separate owner approval prior to any `git push`, merge `develop` → `master`, or GitHub Pages deploy).
+1. **Permanent music audio-source licensing (CRITICAL):** Existing 9 commercial JioSaavn streams (`js/music.js`) remain a development-state dependency (`ADR-023`). Replace with authorized/royalty-free audio or confirm permission before publishing to `master`.
+2. **Diagram redistribution confirmation:** `bingflix-v2-architecture.png` and `insurance-mlops-workflow.png` originate from owner repos that lack a `LICENSE` file on disk (Power BI crops originate from MIT-licensed `SKU-Profitability-Insights-PowerBI`). Confirm permission before publication.
+3. **Final owner acceptance & explicit release approval:** Visual/functional acceptance of local preview, then explicit separate approval before any `git push`, merge `develop` → `master`, or GitHub Pages deployment.
+
+*(Non-blocking: missing public-safe updated résumé PDF, missing Fitness Tracker UI screenshot, unverified binary DAX `Profit %` formula already qualified, deferred optional Journey repos, `docs/` files being publicly served via branch-based GitHub Pages with no secrets inside, and external `FitnessTracker/application.properties` credential hygiene.)*
+
+---
+
+## 4. Artifact Cleanup & Next Step
+
+- Obsolete `scratch/phase7-verify/` removed; `scratch/phase8a-verify/` kept temporarily for owner acceptance review.
+- **Stop here.** Await product owner decisions on blockers above before authorizing **Phase 8B — Production Release**.

@@ -7,7 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-## [Unreleased] - Phases 2, 3, 4, 5, 6 & 7 (`develop`)
+## [Unreleased] - Phases 2, 3, 4, 5, 6, 7 & 8A (`develop`)
+
+### Verified & Documented (Phase 8A — Release Candidate QA)
+- Completed final QA pass across all 9 indexable content pages and custom `404.html`: online Google Fonts (`Merienda`, `Sacramento`, `boxicons`) and `21/21` homepage images loaded, baseline visual preservation confirmed, 45/45 page×viewport responsive checks passed (zero persistent horizontal overflow), mocked contact form & dual-element Web Audio fallback regressions passed, `service-worker.js` retirement sanity check passed, static SEO/sitemap (`9` URLs) and security/privacy audits returned zero defects, and `0` console errors / exceptions.
+- Updated `README.md` (preserving `Sky.png` and original personality) and `DEVELOPMENT.md` with accurate Cool-MJ 2.0 local-development status and release-gate notices; kept all changes under `[Unreleased]` pending owner decisions and explicit Phase 8B release approval.
 
 ### Added (Phase 7)
 - `pages/journey.html` and `css/pages/journey.css`: pure semantic HTML/CSS **Engineering Journey** chronological vertical timeline (11 verified milestones, 2015–2026 & onward) completing the third and final approved advanced portfolio feature. Fully readable without JavaScript or AOS CDN, with light/dark neon styling, reduced-motion support, and `WebPage` JSON-LD.
