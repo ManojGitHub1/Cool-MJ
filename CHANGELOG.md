@@ -7,6 +7,116 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [2.0.0] - 2026-12-30
+
+*Release candidate prepared on `develop` and approved for manual production push, merge to `master`, and GitHub Pages deployment. Deployment has not been executed yet.*
+
+### Final Release Preparation (v2.0.0)
+- Updated the Sports & Fitness paragraph on `index.html` with the finalized owner-approved copy.
+- Replaced all Unicode em-dashes across tracked text files with normal ASCII hyphens (`-`) and documented the policy in `AGENTS.md`.
+- Synchronized `README.md` with the modernized humorous developer profile while keeping the original `Sky.png` banner, emojis, jokes, and closing signature.
+- Finalized `CHANGELOG.md` and active project documentation for the `v2.0.0` release candidate.
+
+### Fixed (Phase 8A.2 - Final Owner-Approved Correction)
+- Removed `data-aos="fade-up" data-aos-delay="1000"` from `#music-widget` in `index.html` so the music widget is immediately visible and usable at `scrollY=0` on desktop and mobile while keeping all other homepage AOS animations unchanged.
+
+### Added (Phase 8A.1 - Owner Review, UX Refinement & Continuous Playback)
+- `js/core/pjax-nav.js`: lightweight zero-dependency progressive same-document navigation (strict 9-page allowlist supporting root & `/Cool-MJ/`, `AbortController`, `DOMParser` without executing fetched scripts, zero-flash `css/pages/*.css` swapping, History API Back/Forward, route announcer, graceful full-page fallback) preserving the live `<audio>`, `#audio-player-native-fallback`, `AudioContext`, `AnalyserNode`, and `#music-widget` DOM across internal navigation.
+- Exposed clean re-init/cleanup lifecycles in `js/script.js`, `js/pages.js`, `js/case-study.js`, and `js/analytics/project-tracker.js`, plus `trackPageView` and `ensureFooterPrivacyControl` in `js/analytics/analytics-consent.js` (zero GA4 calls before consent; at most 1 `page_view` per transition after consent).
+- Promoted **Engineering Journey** to primary navigation across all 8 subpages and `404.html` (`Home | Developer Zone | Engineering Journey | Projects | About Me`, single horizontal row at `768px`).
+
+### Changed (Phase 8A.1)
+- Replaced the dark-mode oscilloscope curve in `js/music.js` with unified 44-bar neon rounded bars (`#64ffda`→`#00d9ff` played bars with restrained glow when live) sharing light-mode geometry.
+- Updated homepage Sports & Fitness paragraph to approved copy and replaced inactive Medium link with verified LeetCode (`https://leetcode.com/u/manojjivanagi/`) in `index.html` footer and JSON-LD `sameAs`.
+- Curated `pages/developer.html` Digital Toolkit to 4 balanced categories × 4 skills (16 items) in a symmetric 2×2 pill grid; simplified Signature Projects to 2 cards (Bingflix, Vehicle Insurance MLOps) with clickable `<h3>` case-study links and removed redundant right-side `Case Study` link and duplicate bottom Journey CTA.
+- Consolidated repeated `Abhilash Sarangi (dev1abhi)` inline attribution out of `developer.html`, `projects.html`, and `journey.html` while keeping full attribution inside `pages/case-study-bingflix.html`.
+- Changed `Projects` nav link on the 4 case studies to `aria-current="true"` and scoped `pointer-events: none` to `.dev-nav a.active[aria-current="page"]` so clicking top-nav `Projects` from a case study navigates smoothly back to `pages/projects.html`.
+
+### Verified & Documented (Phase 8A - Release Candidate QA)
+- Completed final QA pass across all 9 indexable content pages and custom `404.html`: online Google Fonts (`Merienda`, `Sacramento`, `boxicons`) and `21/21` homepage images loaded, baseline visual preservation confirmed, 45/45 page×viewport responsive checks passed (zero persistent horizontal overflow), mocked contact form & dual-element Web Audio fallback regressions passed, `service-worker.js` retirement sanity check passed, static SEO/sitemap (`9` URLs) and security/privacy audits returned zero defects, and `0` console errors / exceptions.
+- Updated `README.md` (preserving `Sky.png` and original personality) and `DEVELOPMENT.md` with accurate Cool-MJ 2.0 local-development status and release-gate notices; kept all changes under `[Unreleased]` pending owner decisions and explicit Phase 8B release approval.
+
+### Added (Phase 7)
+- `pages/journey.html` and `css/pages/journey.css`: pure semantic HTML/CSS **Engineering Journey** chronological vertical timeline (11 verified milestones, 2015–2026 & onward) completing the third and final approved advanced portfolio feature. Fully readable without JavaScript or AOS CDN, with light/dark neon styling, reduced-motion support, and `WebPage` JSON-LD.
+- Concise Engineering Journey links in `pages/developer.html` and `pages/about.html` (`css/pages/about.css`), plus `sitemap.xml` update (9 canonical URLs).
+
+### Fixed (Phase 7)
+- Aligned SKU `Profit %` wording across `pages/developer.html`, `pages/projects.html`, and `pages/case-study-sku-profitability.html` to clearly note **`74.0% displayed Profit % (calculation unverified)`**.
+- Clamped `Engineering Journey` cursive `<h1>` sizing on narrow screens (`<= 420px`) in `css/pages/journey.css` to prevent right-edge clipping at `320px`.
+
+### Added (Phase 6)
+- Four static, no-JS-readable professional case study pages under `pages/`: `case-study-bingflix.html`, `case-study-insurance-mlops.html`, `case-study-fitness-tracker.html`, and `case-study-sku-profitability.html` with `TechArticle` JSON-LD and canonical URLs.
+- Shared scoped case study styles (`css/pages/case-study.css`) and zero-dependency interactive native SVG + HTML architecture/data-flow explorer (`js/case-study.js`) using safe DOM APIs, keyboard navigation, and reduced-motion support.
+- Verified local production assets under `images/projects/`: `bingflix-v2-architecture.png`, `insurance-mlops-workflow.png`, and freshly cropped PII-free Power BI report canvases (`sku-sales-analysis.png`, `sku-top-selling.png`).
+- `.btn-case-study` links on `pages/projects.html` (kept separate from `.btn-project` tracking hooks) and Developer Zone signature project links; updated `sitemap.xml` from 4 to 8 canonical URLs.
+
+### Fixed (Phase 6)
+- **Dual-element Web Audio fallback (`js/music.js`):** Separated CORS-compatible Web Audio analysis (`#audio-player`) from a lazy untainted native fallback (`#audio-player-native-fallback`) so switching from a CORS track to a non-CORS track never routes through `MediaElementAudioSourceNode` or silences playback.
+- **Short mobile playlist/consent overlap (`css/components/music-widget.css`, `js/music.js`):** Added `position: absolute` compact mode (`320×568`) and transition-immune `offsetHeight` + `ResizeObserver` bounds so `#playlist-view` clears both `#cool-mj-consent-banner` and `#themeToggle`.
+- **Explorer & diagram polish:** Fixed `js/case-study.js` to initialize single-panel `[data-panel]` explorers and routed Bingflix V2 CI/CD arrow cleanly around SQS.
+- Removed misleading `"UI preview coming soon"` text on Fitness Tracker in `pages/projects.html` and clarified SKU `Profit %` phrasing (`displayed dataset Profit %`) across `projects.html` and `developer.html`.
+
+### Added (Phase 5)
+- Lightweight DPR-scaled single-`<canvas>` music visualization inside `.waveform`: SoundCloud-style rounded teal bars in light mode and restrained neon oscilloscope curve in dark mode, driven by native Web Audio API `AnalyserNode` when permitted and falling back honestly to a calm playback-progress bar/line when paused, reduced-motion, or analysis unavailable.
+- Pointer/touch drag and keyboard seeking (`ArrowLeft`/`ArrowRight`/`ArrowUp`/`ArrowDown`, `Shift+Arrow`, `Home`, `End`) on `#progress-container` with safe clamping and ARIA slider semantics.
+- Scoped mobile responsive layout (`<= 767px` and `<= 360px`) with safe-area insets resolving the `#music-widget` / `#themeToggle` overlap while keeping desktop (`>= 768px`) positioning unchanged.
+
+### Changed (Phase 5)
+- Hardened `js/music.js` with DOM null guards, strict `musicPlayerState` validation/clamping, safe DOM APIs in `renderPlaylist()` (replacing raw `innerHTML`), graceful `audio` error handling (`Audio unavailable`), autoplay-policy compliance, and a single `requestAnimationFrame` lifecycle that stops when paused, collapsed, hidden, or under `prefers-reduced-motion`.
+- Connected `MediaElementAudioSourceNode` only after playback succeeds with `crossOrigin="anonymous"`, with automatic non-CORS retry fallback so audio playback is never sacrificed for visualization.
+- Added static `type="button"`, `aria-label`, `aria-expanded`, `aria-pressed`, dynamic album-art alt text, `Enter`/`Space` keyboard activation, `Escape` playlist close with focus restoration, and `:focus-visible` outlines across all 4 retained pages.
+
+### Added (Phase 4)
+- `css/components/consent-banner.css` (loaded dynamically by `js/analytics/analytics-consent.js` via `import.meta.url`): minimal, accessible, theme-aware GA4 consent dialog with equal-weight `Reject`/`Accept` buttons, subtle footer `Privacy` trigger, `Escape` close/focus restore, responsive positioning clearing fixed widgets on desktop and mobile, and `prefers-reduced-motion` support.
+- `Background & Beyond` section on `pages/about.html` (`css/pages/about.css` list styling) highlighting Experience Snapshot, karate achievements, and languages.
+- Honest HTML/CSS `.project-preview-card` fallback components on `pages/projects.html` (`css/pages/projects.css`) for Fitness Tracker and SKU Profitability while clean UI visuals are pending.
+- Verified GitHub architecture/workflow diagram PNGs (`loading="lazy"`) on `pages/projects.html` for Bingflix and Vehicle Insurance Fraud Detection.
+
+### Changed (Phase 4)
+- **Homepage (`index.html`)**: Updated title/meta/OG/Twitter/JSON-LD to **Software Engineer I at Deloitte**, hero subtitle to `A <span class="pro">Pro</span>grammer with Purpose.` (original `<span class="pro">` preserved verbatim), profile intro copy, karate black belt & national gold medalist note under Sports & Fitness, and footer copyright to `© 2023–2026`.
+- **Developer Zone (`pages/developer.html`, `css/pages/developer.css`)**: Reorganized verified skills into 5 categories, replaced legacy project cards with the 4 approved featured projects (with `dev1abhi` attribution on Bingflix and clearly labeled pizza sales dataset metrics including `$64K–$73K` monthly range on SKU Profitability), grouped Experience & Leadership / Certifications / Personal Achievements, updated `ProfilePage` JSON-LD, added CTA to `projects.html`, and updated copyright to `© 2023–2026`.
+- **Projects Showcase (`pages/projects.html`, `css/pages/projects.css`)**: Replaced legacy cards with the 4 approved featured projects (View Code links retaining `.btn-project` tracking) and 4 verified secondary projects (`Cool-MJ` live site, `E-Commerce Sales Analysis`, `FitKitty`, `Dart Frog Backend Prototype`), updated `CollectionPage` JSON-LD, corrected all verified vs. résumé discrepancies, and updated copyright to `© 2023–2026`.
+- **About Page (`pages/about.html`, `css/pages/about.css`)**: Updated narrative with Deloitte role, Jun 2023 Cool-MJ origin, `B.Tech CSE (Core), VIT Vellore (2022–2026)`, karate milestones, `AboutPage` JSON-LD, and copyright `© 2023–2026`.
+- **Analytics Consent (`js/analytics/analytics-consent.js`)**: Wired fail-closed Basic Consent Mode UI (zero GA4 requests prior to explicit consent; `Reject` withdraws consent and clears `_ga*` cookies best-effort; zero extra telemetry restored).
+- **Git History Hygiene**: Cleaned unpublished local `develop` commits (`9a6f910` → `18d7bac`, identical tree `67b3f3e`) to remove previously committed screenshot/artifact paths; preserved `backup/develop-pre-cleanup`, verified bundle, and external baseline screenshots in `C:\Users\MANOJ\Cool-MJ-Baseline-Archive\`.
+
+### Removed (Phase 4)
+- Removed `via.placeholder.com` image references and all disabled Demo buttons / `.disabled` CSS rules from `pages/projects.html` and `css/pages/projects.css`.
+- Removed inaccurate/unverified résumé claims (e.g., `TensorFlow` on Bingflix, `MLflow` on Vehicle Insurance, raw `JDBC` on Fitness Tracker, `$64K–$70K` monthly range, `>1M` E-commerce records, and full-stack Flutter/Dart Frog Task Manager framing).
+
+### Added (Phase 3)
+- Scoped `.gitignore` preventing generated screenshots, logs, browser profiles, and scratch artifacts from being committed.
+- `js/analytics/analytics-consent.js`: minimal Basic Consent Mode gate (default disabled; zero GA4 network requests or events until explicit consent is granted). No visible banner rendered yet pending UI approval.
+- Static `<link rel="canonical">`, complete Open Graph/Twitter metadata (`images/ShareCard.png`), and clean JSON-LD structured data on all 4 indexable pages; `<meta name="robots" content="noindex, nofollow">` on `404.html`.
+- `:focus-visible` keyboard focus rings and `@media (prefers-reduced-motion: reduce)` support across homepage, shared header, and `404.html`.
+
+### Changed (Phase 3)
+- **Theme Reliability (`js/core/theme-manager.js`)**: Removed duplicate `destroy()` method, strictly validated stored values (`'light'`/`'neon'`), wrapped all `localStorage` access in `try/catch`, guarded against duplicate listeners on repeated `init()`, and decoupled initialization from AOS CDN availability.
+- **Contact Form (`index.html`, `js/script.js`)**: Added `novalidate`, `aria-invalid`, `aria-describedby`, `role="alert"`/`role="status"`, duplicate-submission guard, 12s `AbortController` timeout (no auto-retry), specific `404`/`429`/`5xx`/timeout/network recovery messages preserving entered values, and safe re-submission after success.
+- **404 & HTML Fixes**: Fixed `pages/about.html` SVG namespace (`w.org` → `w3.org`), fixed `fonts.gstatic` preconnect typos on `about.html` and `projects.html`, removed invalid `orient="horizontal"` attributes, made `404.html` links/favicon environment-aware for both root and `/Cool-MJ/` hosting (shallow and deep URLs), and replaced inline `onclick` on `404.html` with `addEventListener`.
+- **Accessibility**: Added static `type="button"` and `aria-label` on `#themeToggle`, `aria-current="page"` and `aria-label` on `.dev-nav`, improved project preview alt text, and converted disabled Live Demo links on `pages/projects.html` to semantic disabled `<button>` elements.
+- **SEO & Config**: Trimmed `sitemap.xml` to the 4 canonical URLs and cleaned obsolete directives from `robots.txt` (with project-subpath limitation note).
+
+### Removed (Phase 3)
+- Removed previously committed `docs/baseline-screenshots/` and `docs/phase2-screenshots/` from the active repository working tree (preserved externally until Phase 8).
+- Removed redundant runtime SEO modules `js/meta-manager.js` and `js/config/meta-config.js` along with their inline page initialization blocks.
+- Removed direct unconditional `gtag.js` tags from HTML in favor of consent-gated loading.
+
+### Removed (Phase 2)
+- **Blog System (Complete Removal)**: Deleted `pages/blog.html`, `blog-posts.json`, `css/pages/blog.css`, `js/blog-init.js`, and `js/blog-renderer.js`; removed all blog navigation links, `404.html` blog link, `sitemap.xml` blog entries, `index.html` schema mention, `BLOG` constant, and blog meta configuration/helpers in `js/config/meta-config.js`. No retirement stub or redirects were created (old blog URLs fall through to `404.html`). Full blog history remains preserved in Git tag `legacy-v1`.
+- **PWA Installation & Offline Caching**: Deleted `manifest.json` and `offline.html`; removed `<link rel="manifest">`, `<meta name="theme-color">`, obsolete `?v=1.0.12` query parameters, and normal service worker registration from `js/script.js`.
+- **Excessive Analytics & Telemetry**: Deleted `js/analytics/scroll-tracker.js` and `js/analytics/error-tracker.js`; removed `trackEnhancedPageView()`, `FormTracker`, custom `form_submit` events, all 8 `music_*` `gtag()` calls, `theme_change` tracking, dead `404.html` `gtag` snippet, `project_image_view`, and unused `.tech-tag` listener.
+- **Verified Dead Code**: Removed unused exports/keys from `js/config/constants.js`, `js/utils/dom.js`, `js/utils/validators.js`, `js/utils/logger.js`, and unused schema/cleanup helpers from `js/meta-manager.js`.
+
+### Changed
+- **Service Worker Retirement**: Replaced `service-worker.js` at its original URL with a minimal self-unregistering retirement script that activates via `skipWaiting()`, deletes only `cool-mj-*` Cache Storage entries, unregisters only itself, omits any `fetch` handler, and does not forcibly reload client pages.
+- **Project Tracking**: Simplified `js/analytics/project-tracker.js` to track only active `.btn-project` link clicks (`view_code` / `live_demo`).
+
+### Preserved
+- Original homepage layout, typography, artwork (`Cloud.png`, `Mountain.webp`, `Shri_Krishna.jpeg`, `Sky.png`), animations, light/dark themes, music player functionality, contact form functionality, custom `404.html`, and all historical documentation.
+
+---
+
 ## [1.0.11] - 2025-11-27
 
 ### Fixed

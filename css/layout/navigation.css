@@ -6,10 +6,11 @@
 /* ===== Navigation Bar ===== */
 .dev-nav {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
-  gap: 30px;
+  gap: 14px 24px;
   margin-bottom: 80px;
-  padding: 15px 0;
+  padding: 15px 12px;
   border-top: 1px solid #dce5e4;
   border-bottom: 1px solid #dce5e4;
   transition: border-color 0.4s ease;
@@ -28,6 +29,12 @@
   color: #30e3cb;
 }
 
+.dev-nav a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
 /* Active page indicator */
 .dev-nav a.active {
   color: #30e3cb;
@@ -35,6 +42,9 @@
   text-shadow: 0 0 10px rgba(48, 227, 203, 0.6),
                0 0 20px rgba(48, 227, 203, 0.3);
   position: relative;
+}
+
+.dev-nav a.active[aria-current="page"] {
   pointer-events: none;
 }
 
@@ -65,6 +75,18 @@ body:not(.light-mode) .dev-nav a.active::after {
 }
 
 /* ===== Responsive Navigation ===== */
+@media (min-width: 768px) and (max-width: 960px) {
+  .dev-nav {
+    gap: 10px 14px;
+    padding: 14px 8px;
+  }
+
+  .dev-nav a {
+    font-size: 1rem;
+    padding: 5px 8px;
+  }
+}
+
 @media (max-width: 767px) {
   .dev-nav {
     flex-direction: column;

@@ -1,61 +1,49 @@
 /**
- * Project Interaction Tracking for Google Analytics 4
- * Tracks clicks on project links, images, and tech stack items
+ * Simplified, Consent-Gated Project Link Click Tracking for GA4
+ * Tracks clicks on active project links (View Code / Live Demo) only when
+ * analytics consent has been explicitly granted.
  */
 
-document.addEventListener('DOMContentLoaded', () => {
-  // Track project card button clicks (View Code, Live Demo)
-  document.querySelectorAll('.btn-project').forEach(btn => {
-    btn.addEventListener('click', (e) => {
-      const projectCard = e.target.closest('.project-entry');
+import { trackProjectInteraction } from './analytics-consent.js';
+
+export function initProjectTracker(root = document) {
+  const cleanups = [];
+  const buttons = root.querySelectorAll('.btn-project');
+
+  buttons.forEach((btn) => {
+    if (btn.dataset.trackerBound === 'true') return;
+    btn.dataset.trackerBound = 'true';
+
+    const handler = (e) => {
+      const targetBtn = e.currentTarget;
+      if (targetBtn.disabled || targetBtn.classList.contains('disabled')) return;
+
+      const projectCard = targetBtn.closest('.project-entry');
       if (!projectCard) return;
-      
-      const projectTitle = projectCard.querySelector('h3')?.textContent || 'Unknown Project';
-      const linkType = e.target.textContent.toLowerCase().includes('code') ? 'view_code' : 'live_demo';
-      const linkUrl = e.target.href;
 
-      if (typeof gtag === 'function') {
-        gtag('event', 'project_interaction', {
-          project_name: projectTitle,
-          action: linkType,
-          link_url: linkUrl,
-          page_path: window.location.pathname
-        });
-        console.log(`[Analytics] Project interaction tracked: ${projectTitle} - ${linkType}`);
-      }
+      const projectTitle = projectCard.querySelector('h3')?.textContent?.trim() || 'Unknown Project';
+      const linkType = targetBtn.textContent.toLowerCase().includes('code') ? 'view_code' : 'live_demo';
+      const linkUrl = targetBtn.getAttribute('href') ? targetBtn.href : '';
+
+      trackProjectInteraction(projectTitle, linkType, linkUrl);
+    };
+
+    btn.addEventListener('click', handler);
+    cleanups.push(() => {
+      btn.removeEventListener('click', handler);
+      delete btn.dataset.trackerBound;
     });
   });
 
-  // Track project image clicks
-  document.querySelectorAll('.project-image-column img').forEach(img => {
-    img.addEventListener('click', (e) => {
-      const projectCard = e.target.closest('.project-entry');
-      if (!projectCard) return;
-      
-      const projectTitle = projectCard.querySelector('h3')?.textContent || 'Unknown Project';
+  return () => {
+    cleanups.forEach((fn) => fn());
+  };
+}
 
-      if (typeof gtag === 'function') {
-        gtag('event', 'project_image_view', {
-          project_name: projectTitle,
-          page_path: window.location.pathname
-        });
-        console.log(`[Analytics] Project image view tracked: ${projectTitle}`);
-      }
-    });
-  });
-
-  // Track tech stack tag clicks (if they're clickable)
-  document.querySelectorAll('.tech-tag').forEach(tag => {
-    tag.addEventListener('click', (e) => {
-      const techName = e.target.textContent.trim();
-      
-      if (typeof gtag === 'function') {
-        gtag('event', 'tech_stack_click', {
-          technology: techName,
-          page_path: window.location.pathname
-        });
-        console.log(`[Analytics] Tech stack click tracked: ${techName}`);
-      }
-    });
-  });
-});
+if (typeof document !== 'undefined' && !window.__coolMjPjaxManagedImport) {
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => initProjectTracker(document), { once: true });
+  } else {
+    initProjectTracker(document);
+  }
+}

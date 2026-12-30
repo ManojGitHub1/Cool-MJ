@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>SKU-Level Profitability Power BI Case Study | Manoj Jivanagi</title>
+  <meta name="description" content="Business intelligence case study for SKU-Level Profitability & Performance Analysis built in Power BI Desktop using Power Query, a 5-table relational model, custom DAX measures, and two interactive report pages on a pizza sales dataset." />
+  <link rel="canonical" href="https://manojgithub1.github.io/Cool-MJ/pages/case-study-sku-profitability.html" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Manoj Jivanagi" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:title" content="SKU-Level Profitability Power BI Case Study | Manoj Jivanagi" />
+  <meta property="og:description" content="Interactive Power BI data-flow case study exploring 21,350 analyzed orders, $817.86K dataset sales, category/size mix, and peak ordering windows." />
+  <meta property="og:url" content="https://manojgithub1.github.io/Cool-MJ/pages/case-study-sku-profitability.html" />
+  <meta property="og:image" content="https://manojgithub1.github.io/Cool-MJ/images/ShareCard.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="SKU-Level Profitability Power BI Case Study | Manoj Jivanagi" />
+  <meta name="twitter:description" content="Interactive Power BI data-flow case study exploring 21,350 analyzed orders, $817.86K dataset sales, category/size mix, and peak ordering windows." />
+  <meta name="twitter:image" content="https://manojgithub1.github.io/Cool-MJ/images/ShareCard.png" />
+
+  <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+  <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/shared.css" />
+  <link rel="stylesheet" href="../css/pages/case-study.css" />
+  <link rel="icon" href="../images/favicon.ico" />
+
+  <script type="module" src="../js/analytics/analytics-consent.js"></script>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "SKU-Level Profitability & Performance Analysis - Power BI Case Study",
+    "description": "End-to-end Power BI Desktop analytics report analyzing a pizza sales dataset with Power Query, a 5-table data model, and DAX measures.",
+    "url": "https://manojgithub1.github.io/Cool-MJ/pages/case-study-sku-profitability.html",
+    "image": "https://manojgithub1.github.io/Cool-MJ/images/ShareCard.png",
+    "author": {
+      "@type": "Person",
+      "name": "Manoj Jivanagi",
+      "url": "https://manojgithub1.github.io/Cool-MJ/"
+    },
+    "about": "Business Intelligence, Power BI, Power Query, DAX, Data Modeling"
+  }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Merienda:wght@400;700&family=Neonderthaw&family=Sacramento&family=Fira+Code:wght@500&display=swap" rel="stylesheet">
+</head>
+<body class="light-mode">
+  <div class="dev-container cs-container">
+    <header class="dev-header">
+      <h1>SKU Profitability Case Study</h1>
+      <p class="header-subtitle">Power BI Desktop analytics, 5-table data model, DAX measures, and sales/demand insights.</p>
+    </header>
+
+    <nav class="dev-nav" aria-label="Primary navigation">
+      <a href="../index.html">Home</a>
+      <a href="developer.html">Developer Zone</a>
+      <a href="journey.html">Engineering Journey</a>
+      <a href="projects.html" class="active" aria-current="true">Projects</a>
+      <a href="about.html">About Me</a>
+    </nav>
+
+    <main class="cs-main">
+      <div class="cs-breadcrumb">
+        <a href="projects.html" class="cs-back-link"><span aria-hidden="true">&larr;</span> Back to Projects</a>
+      </div>
+
+      <!-- 1. Overview -->
+      <section class="cs-section" aria-labelledby="overview-heading">
+        <div class="cs-hero-meta">
+          <span class="cs-pill">Featured Project 4</span>
+          <span class="cs-pill">Power BI Desktop</span>
+          <span class="cs-pill cs-pill--verified">Reviewed commit: 636b1b8</span>
+        </div>
+        <h2 id="overview-heading">Overview &amp; Analyzed Dataset Metrics</h2>
+        <p><a class="cs-inline-link" href="https://github.com/ManojGitHub1/SKU-Profitability-Insights-PowerBI" target="_blank" rel="noopener noreferrer">SKU-Profitability-Insights-PowerBI</a> packages an interactive 2-page Power BI Desktop workbook (<code>pizza_sales.pbix</code>) built to compare SKU sales volume, category and size mix, monthly seasonality, day-of-week demand, and hourly order peaks across a restaurant pizza sales dataset.</p>
+        <div class="cs-metrics-grid">
+          <div class="cs-metric-card">
+            <p class="cs-metric-value">21,350</p>
+            <p class="cs-metric-label">Analyzed orders (OrdersPerHour total)</p>
+          </div>
+          <div class="cs-metric-card">
+            <p class="cs-metric-value">$817.86K</p>
+            <p class="cs-metric-label">Total dataset sales (Page 1 KPI)</p>
+          </div>
+          <div class="cs-metric-card">
+            <p class="cs-metric-value">74.0%</p>
+            <p class="cs-metric-label">Displayed Profit % (calculation unverified*)</p>
+          </div>
+          <div class="cs-metric-card">
+            <p class="cs-metric-value">$64K–$73K</p>
+            <p class="cs-metric-label">Monthly dataset sales range (Sep/Oct $64K – Jul $73K)</p>
+          </div>
+        </div>
+        <div class="cs-callout">
+          <p><strong>Context &amp; integrity:</strong> All numbers above are <strong>analyzed sample dataset figures</strong> visible in the Power BI dashboard - not commercial revenue or profit personally generated by me. *Because the compressed binary <code>DataModel</code> inside <code>pizza_sales.pbix</code> was not executed during static inspection, the exact DAX expression behind <code>order_details.Profit</code> (displayed as 74.0% overall and 20.0% when sliced to <em>Classic</em>) could not be verified statically.</p>
+        </div>
+      </section>
+
+      <!-- 2. Interactive Analytics Data-Flow Diagram -->
+      <section class="cs-section" aria-labelledby="flow-heading">
+        <h2 id="flow-heading">Interactive Analytics Data-Flow Explorer</h2>
+        <div class="cs-legend">
+          <span><span class="cs-pill cs-pill--verified">Solid border</span> Verified in <code>pizza_sales.pbix</code> layout / screenshots</span>
+          <span><span class="cs-pill cs-pill--reported">Dashed border</span> Course-reported workflow / Power BI Service</span>
+        </div>
+
+        <div class="arch-explorer" data-arch-explorer>
+          <div class="arch-panel" role="region" aria-label="Power BI analytics data flow" data-panel="bi">
+            <div class="arch-svg-scroll" role="region" aria-label="SKU profitability Power BI data-flow diagram">
+              <svg class="arch-svg" viewBox="0 0 880 185" role="img" aria-label="Analytics data flow from source dataset through Power Query, 5-table data model, DAX measures, Power BI report pages, to decision-support insights">
+                <defs>
+                  <marker id="bi-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 0 L 10 5 L 0 10 z" fill="#6d8987"></path>
+                  </marker>
+                  <marker id="bi-arrow-active" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                    <path d="M 0 0 L 10 5 L 0 10 z" fill="#0d7a7e"></path>
+                  </marker>
+                </defs>
+
+                <path class="arch-edge" data-from="src" data-to="pq" d="M 134 92 L 156 92" marker-end="url(#bi-arrow)"></path>
+                <path class="arch-edge" data-from="pq" data-to="model" d="M 276 92 L 298 92" marker-end="url(#bi-arrow)"></path>
+                <path class="arch-edge" data-from="model" data-to="dax" d="M 432 92 L 454 92" marker-end="url(#bi-arrow)"></path>
+                <path class="arch-edge" data-from="dax" data-to="report" d="M 580 92 L 602 92" marker-end="url(#bi-arrow)"></path>
+                <path class="arch-edge" data-from="report" data-to="insights" d="M 730 92 L 752 92" marker-end="url(#bi-arrow)"></path>
+
+                <g class="arch-node arch-node--reported" data-node-id="src">
+                  <rect x="14" y="54" width="120" height="76" rx="8"></rect>
+                  <text class="arch-node-title" x="74" y="86" text-anchor="middle">Pizza Sales</text>
+                  <text class="arch-node-sub" x="74" y="105" text-anchor="middle">Order CSVs</text>
+                </g>
+
+                <g class="arch-node arch-node--reported" data-node-id="pq">
+                  <rect x="156" y="54" width="120" height="76" rx="8"></rect>
+                  <text class="arch-node-title" x="216" y="86" text-anchor="middle">Power Query</text>
+                  <text class="arch-node-sub" x="216" y="105" text-anchor="middle">Clean &amp; shape</text>
+                </g>
+
+                <g class="arch-node" data-node-id="model">
+                  <rect x="298" y="54" width="134" height="76" rx="8"></rect>
+                  <text class="arch-node-title" x="365" y="86" text-anchor="middle">Data Model</text>
+                  <text class="arch-node-sub" x="365" y="105" text-anchor="middle">5 tables (.pbix)</text>
+                </g>
+
+                <g class="arch-node" data-node-id="dax">
+                  <rect x="454" y="54" width="126" height="76" rx="8"></rect>
+                  <text class="arch-node-title" x="517" y="86" text-anchor="middle">DAX Measures</text>
+                  <text class="arch-node-sub" x="517" y="105" text-anchor="middle">Sales / Orders</text>
+                </g>
+
+                <g class="arch-node" data-node-id="report">
+                  <rect x="602" y="54" width="128" height="76" rx="8"></rect>
+                  <text class="arch-node-title" x="666" y="86" text-anchor="middle">Report Pages</text>
+                  <text class="arch-node-sub" x="666" y="105" text-anchor="middle">2 canvas views</text>
+                </g>
+
+                <g class="arch-node arch-node--reported" data-node-id="insights">
+                  <rect x="752" y="54" width="114" height="76" rx="8"></rect>
+                  <text class="arch-node-title" x="809" y="86" text-anchor="middle">Decision</text>
+                  <text class="arch-node-sub" x="809" y="105" text-anchor="middle">Support</text>
+                </g>
+              </svg>
+            </div>
+            <div class="arch-chip-bar" data-arch-chips aria-label="Select a data-flow stage"></div>
+            <div class="arch-inspector" data-arch-inspector aria-live="polite"></div>
+          </div>
+
+          <script type="application/json" data-arch-spec>
+          {
+            "bi": {
+              "defaultNode": "model",
+              "nodes": {
+                "src": {
+                  "title": "Source Pizza Sales Dataset",
+                  "status": "reported",
+                  "tech": "Tabular order/menu dataset (loaded into pizza_sales.pbix)",
+                  "responsibility": "Provides raw order timestamps, line-item quantities, pizza sizes, categories, prices, and ingredient lists.",
+                  "inputs": "Static sample dataset files (not committed separately outside .pbix).",
+                  "outputs": "Raw tables ingested by Power Query."
+                },
+                "pq": {
+                  "title": "Power Query Transformation",
+                  "status": "reported",
+                  "tech": "Power Query ETL inside Power BI Desktop",
+                  "responsibility": "Cleans types, formats fields, and shapes raw rows into analysis-ready fact and dimension tables (as documented in README.md).",
+                  "inputs": "Source dataset tables.",
+                  "outputs": "Structured tables loaded into the Power BI model."
+                },
+                "model": {
+                  "title": "Relational Data Model (5 Tables)",
+                  "status": "verified",
+                  "tech": "order_details, orders, pizzas, pizza_types, Pizza",
+                  "responsibility": "Verified from pizza_sales.pbix DiagramLayout: separates order transactions from pizza size/price and category/ingredient dimensions.",
+                  "inputs": "Shaped tables from Power Query.",
+                  "outputs": "Filterable model powering cross-visual slicing."
+                },
+                "dax": {
+                  "title": "DAX Measures & Time Columns",
+                  "status": "verified",
+                  "tech": "order_details.TotalSales, Profit, TotalQuantityByPizzaType; orders.OrdersPerHour, TotalSalesPerMonth, DayName, Hours, MonthName, TimeOfDay",
+                  "responsibility": "Computes headline sales, order volume, monthly/hourly rollups, and category-sliced KPI cards referenced in Report/Layout.",
+                  "inputs": "Data model columns and active slicer context.",
+                  "outputs": "Dynamic KPI, trend, and breakdown values.",
+                  "note": "Exact formula for order_details.Profit was inside the compressed DataModel binary and could not be extracted statically."
+                },
+                "report": {
+                  "title": "Power BI Report Canvas (2 Pages)",
+                  "status": "verified",
+                  "tech": "card, clusteredColumnChart, lineChart, pieChart, gauge, kpi, multiRowCard, decompositionTreeVisual, pivotTable, slicer, actionButton",
+                  "responsibility": "Page 1 (Sales Analysis): revenue, Profit %, category slicer, size mix, monthly trend, top-selling pizzas. Page 2 (Top Selling Analysis): day-of-week, time-of-day, hourly matrix, ingredient decomposition tree.",
+                  "inputs": "DAX measures and cross-filter slicer selections.",
+                  "outputs": "Interactive visual dashboard pages."
+                },
+                "insights": {
+                  "title": "Decision-Support Observations",
+                  "status": "reported",
+                  "tech": "Human analytical interpretation (not automated prescriptions)",
+                  "responsibility": "Highlights peak demand windows (Friday $136K; Afternoon 12.2K orders; 12:00–13:00 and 17:00–18:00), size concentration (Large 45.89%, Medium 30.49%), and top SKUs.",
+                  "inputs": "Observed chart outputs from Pages 1 & 2.",
+                  "outputs": "Candidate staffing, menu-mix, and prep-planning insights."
+                }
+              }
+            }
+          }
+          </script>
+        </div>
+      </section>
+
+      <!-- 3. Verified Cropped Dashboard Visuals -->
+      <section class="cs-section" aria-labelledby="visuals-heading">
+        <h2 id="visuals-heading">Dashboard Visuals (Cropped Report Canvases)</h2>
+        <p>The images below are cropped strictly to the Power BI report canvas area from the original repository screenshots to remove desktop chrome and student identifier text from the window title bar - no chart values were altered.</p>
+
+        <figure class="cs-figure">
+          <img src="../images/projects/sku-sales-analysis.png" alt="Power BI Sales Analysis report canvas showing $817.86K Total Sales, 74.0% Profit %, TotalSales by category and size, monthly sales ranging from $64K to $73K, pie chart by size, and top-selling pizzas" loading="lazy">
+          <figcaption><strong>Page 1 - Sales Analysis:</strong> Large pizzas account for <code>$375.32K (45.89%)</code> and Medium for <code>$249.38K (30.49%)</code>; monthly dataset sales span <code>$64K</code> (Sep/Oct) to <code>$73K</code> (Jul). Top 4 pizzas shown: Classic Deluxe (<code>2,453</code>), Barbecue Chicken (<code>2,432</code>), Hawaiian (<code>2,422</code>), and Pepperoni (<code>2,418</code>).</figcaption>
+        </figure>
+
+        <figure class="cs-figure">
+          <img src="../images/projects/sku-top-selling.png" alt="Power BI Top Selling Analysis report canvas showing sales by day of week peaking on Friday at $136K, orders by time of day peaking in Afternoon at 12.2K, ingredient decomposition tree, and hourly matrix totaling 21,350 orders" loading="lazy">
+          <figcaption><strong>Page 2 - Top Selling Analysis:</strong> Peak day is <strong>Friday</strong> (<code>$136K</code>); peak window is <strong>Afternoon</strong> (<code>12.2K</code> orders), with hourly totals peaking at <code>12:00</code> (<code>2,520</code>), <code>13:00</code> (<code>2,455</code>), and <code>18:00</code> (<code>2,399</code>) across <code>21,350</code> total analyzed orders.</figcaption>
+        </figure>
+      </section>
+
+      <!-- 4. Limitations & Proposed Improvements -->
+      <section class="cs-section" aria-labelledby="limitations-heading">
+        <h2 id="limitations-heading">Known Limitations &amp; Proposed Improvements</h2>
+        <div class="cs-grid-2">
+          <div class="cs-card">
+            <h3>Observed Limitations</h3>
+            <ul>
+              <li><strong>README vs. dataset scope:</strong> The repository README mentions general retail themes like inventory status and customer segmentation, while the actual <code>pizza_sales.pbix</code> workbook analyzes pizza order transactions without inventory or customer-ID tables.</li>
+              <li><strong>Opaque profitability formula:</strong> Without committed DAX documentation (<code>.tmdl</code> / text export), reviewers cannot directly inspect how <code>Profit %</code> is computed (especially why overall reads <code>74.0%</code> while <em>Classic</em> category alone reads <code>20.0%</code>).</li>
+              <li><strong>Visual polish:</strong> Pie chart has tightly packed labels near XXL (<code>$1.01K</code>), and the red-on-white theme could improve color-blind contrast.</li>
+            </ul>
+          </div>
+          <div class="cs-card">
+            <h3>Proposed Future Improvements</h3>
+            <ul>
+              <li>Export the semantic model to PBIP / TMDL format in Git so DAX measures and Power Query M scripts are diffable and auditable.</li>
+              <li>Add explicit unit-cost assumptions and document exact <code>Profit %</code> / <code>Gross Margin</code> formulas in the README.</li>
+              <li>Replace the size pie chart with a sorted horizontal bar chart for cleaner small-slice legibility and accessible contrast.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="cs-actions">
+          <a href="https://github.com/ManojGitHub1/SKU-Profitability-Insights-PowerBI" class="cs-action-btn cs-action-btn--primary" target="_blank" rel="noopener noreferrer">View Source Repo</a>
+        </div>
+      </section>
+
+      <nav class="cs-page-footer-nav" aria-label="Case study pagination">
+        <a href="case-study-fitness-tracker.html" class="cs-back-link">&larr; Previous: Fitness Tracker</a>
+        <a href="projects.html" class="cs-back-link">All Projects &rarr;</a>
+      </nav>
+    </main>
+
+    <footer class="dev-footer">
+      <p class="footer-text">Curious about my process? Let's connect!</p>
+      <p class="copyright">© 2023–2026 Manoj Jivanagi. All Rights Reserved.</p>
+    </footer>
+  </div>
+
+  <!-- THEME TOGGLE BUTTON -->
+  <button type="button" class="theme-toggle-button" id="themeToggle" title="Toggle Theme" aria-label="Toggle color theme" aria-pressed="false">
+    <svg class="theme-icon sun-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+    <svg class="theme-icon moon-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M21.64 13a1 1 0 0 0-1.05-.14 8.05 8.05 0 0 1-3.37.73 8.15 8.15 0 0 1-8.14-8.1 8.59 8.59 0 0 1 .25-2A1 1 0 0 0 8 2.36a10.14 10.14 0 1 0 14 11.69 1 1 0 0 0-.36-1.05zm-9.5 6.69A8.14 8.14 0 0 1 7.08 5.22v.27a10.15 10.15 0 0 0 10.14 10.14 9.79 9.79 0 0 0 2.1-.22 8.11 8.11 0 0 1-7.18 4.32z"/></svg>
+  </button>
+
+  <!-- GLOBAL MUSIC WIDGET -->
+  <audio id="audio-player" src=""></audio>
+  <div id="music-widget">
+    <div class="collapsed-view" id="expand-btn"><img src="" alt="Album Art" id="album-art-collapsed" class="album-art"><div class="song-info-collapsed"><p class="now-playing-text">Now Playing</p><p class="song-title" id="song-title-collapsed">Loading...</p></div><button type="button" class="widget-btn" id="play-pause-collapsed" aria-label="Play audio" aria-pressed="false" title="Play"><i class='bx bx-play' aria-hidden="true"></i></button></div>
+    <div class="expanded-view"><div class="widget-header"><div class="header-text"><i class='bx bxs-music'></i><span>Now Playing</span></div><div class="header-buttons"><button type="button" class="widget-btn" id="playlist-btn" title="Playlist" aria-label="Toggle playlist" aria-expanded="false" aria-controls="playlist-view"><i class='bx bxs-playlist' aria-hidden="true"></i></button><button type="button" class="widget-btn" id="collapse-btn" title="Collapse" aria-label="Collapse music player"><i class='bx bx-chevron-down' aria-hidden="true"></i></button></div></div><div class="song-details-expanded"><img src="" alt="Album Art" id="album-art-expanded" class="album-art"><div class="song-info-expanded"><p class="song-title" id="song-title-expanded">Loading</p><p class="song-artist" id="song-artist-expanded">...</p></div></div><div class="progress-container" id="progress-container"><div class="waveform waveform--hybrid" data-quiet="false" aria-hidden="false"><svg id="waveform-track" class="waveform-svg" viewBox="0 0 300 40" preserveAspectRatio="none"><path d="M0 20 L5 20 L10 12 L15 28 L20 15 L25 25 L30 10 L35 30 L40 5 L45 35 L50 18 L55 22 L60 8 L65 32 L70 14 L75 26 L80 12 L85 28 L90 20 L95 20 L100 15 L105 25 L110 10 L115 30 L120 20 L125 20 L130 2 L135 38 L140 18 L145 22 L150 5 L155 35 L160 12 L165 28 L170 20 L175 20 L180 15 L185 25 L190 10 L195 30 L200 18 L205 22 L210 20 L215 20 L220 12 L225 28 L230 15 L235 25 L240 10 L245 30 L250 5 L255 35 L260 20 L265 20 L270 2 L275 38 L280 18 L285 22 L290 5 L295 35 L300 20"></path></svg><svg id="waveform-progress" class="waveform-svg progress" viewBox="0 0 300 40" preserveAspectRatio="none"><path d="M0 20 L5 20 L10 12 L15 28 L20 15 L25 25 L30 10 L35 30 L40 5 L45 35 L50 18 L55 22 L60 8 L65 32 L70 14 L75 26 L80 12 L85 28 L90 20 L95 20 L100 15 L105 25 L110 10 L115 30 L120 20 L125 20 L130 2 L135 38 L140 18 L145 22 L150 5 L155 35 L160 12 L165 28 L170 20 L175 20 L180 15 L185 25 L190 10 L195 30 L200 18 L205 22 L210 20 L215 20 L220 12 L225 28 L230 15 L235 25 L240 10 L245 30 L250 5 L255 35 L260 20 L265 20 L270 2 L275 38 L280 18 L285 22 L290 5 L295 35 L300 20"></path></svg><div class="bars" aria-hidden="true"><span class="bar" style="--i:0" data-zone="left"></span><span class="bar" style="--i:1" data-zone="left"></span><span class="bar" style="--i:2" data-zone="left"></span><span class="bar" style="--i:3" data-zone="left"></span><span class="bar" style="--i:4" data-zone="left"></span><span class="bar" style="--i:5" data-zone="left"></span><span class="bar" style="--i:6" data-zone="left"></span><span class="bar" style="--i:7" data-zone="left"></span><span class="bar" style="--i:8" data-zone="left"></span><span class="bar" style="--i:9" data-zone="left"></span><span class="bar" style="--i:10"></span><span class="bar" style="--i:11"></span><span class="bar" style="--i:12"></span><span class="bar" style="--i:13"></span><span class="bar" style="--i:14"></span><span class="bar" style="--i:15"></span><span class="bar" style="--i:16"></span><span class="bar" style="--i:17"></span><span class="bar" style="--i:18"></span><span class="bar" style="--i:19"></span><span class="bar" style="--i:20"></span><span class="bar" style="--i:21"></span><span class="bar" style="--i:22"></span><span class="bar" style="--i:23"></span><span class="bar" style="--i:24"></span><span class="bar" style="--i:25"></span><span class="bar" style="--i:26"></span><span class="bar" style="--i:27"></span><span class="bar" style="--i:28"></span><span class="bar" style="--i:29"></span><span class="bar" style="--i:30"></span><span class="bar" style="--i:31"></span><span class="bar" style="--i:32"></span><span class="bar" style="--i:33"></span><span class="bar" style="--i:34"></span><span class="bar" style="--i:35"></span></div></div><div class="time-display"><span id="current-time">0:00</span><span id="duration">0:00</span></div></div><div class="controls-and-volume-container"><div class="controls-container"><button type="button" class="widget-btn" id="prev-btn" title="Previous" aria-label="Previous track"><i class='bx bx-skip-previous' aria-hidden="true"></i></button><button type="button" class="widget-btn main-control" id="play-pause-expanded" title="Play" aria-label="Play audio" aria-pressed="false"><i class='bx bx-play' aria-hidden="true"></i></button><button type="button" class="widget-btn" id="next-btn" title="Next" aria-label="Next track"><i class='bx bx-skip-next' aria-hidden="true"></i></button></div><div class="volume-container"><i class='bx bxs-volume-low'></i><input type="range" id="volume-slider" class="volume-slider" value="70" min="0" max="100" title="Volume" aria-label="Volume"><i class='bx bxs-volume-full'></i></div></div></div>
+    <div id="playlist-view" class="playlist-view"><div class="playlist-header"><h4>Playlist</h4><button type="button" class="widget-btn" id="close-playlist-btn" title="Close" aria-label="Close playlist"><i class='bx bx-x' aria-hidden="true"></i></button></div><div id="playlist-container" class="playlist-container"></div></div>
+  </div>
+
+  <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+  <script type="module" src="../js/pages.js"></script>
+  <script type="module" src="../js/music.js"></script>
+  <script type="module" src="../js/case-study.js"></script>
+</body>
+</html>

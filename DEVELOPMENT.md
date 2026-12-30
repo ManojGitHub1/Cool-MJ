@@ -1,6 +1,14 @@
 # Development Guide
 
-## Cache Management
+> **Phase 8A Release-Candidate Update (2026-12-30):** All approved Cool-MJ 2.0 development is complete on local branch `develop` (**not** yet pushed, merged to `master`, or deployed). The site comprises **9 indexable content pages** (including 4 interactive project case studies and the Engineering Journey), custom `404.html`, and minimal consent-gated GA4. Blog and PWA installation/offline caching are retired; `service-worker.js` remains at its original URL as a self-unregistering `cool-mj-`-scoped **retirement script** (no `fetch` handler, no forced reload). **Do NOT delete `service-worker.js`** until extended production rollout confirms legacy v1.0.x cached-client traffic is negligible and the product owner approves removal.
+>
+> **Local Preview:** Serve the repository root with any static HTTP server (e.g., `npx serve` or a lightweight Node static server) and open `http://localhost:8000/index.html`. Do not send real Formspree submissions or generate artificial GA4 traffic during testing. Keep generated QA artifacts outside the repository.
+>
+> The sections below are preserved as **historical v1 documentation** describing the retired service worker and `?v=` versioning workflow.
+
+---
+
+## Cache Management (Historical - Retired in Phase 2)
 
 ### Problem
 When you make CSS/JS changes, browsers and service workers cache old versions, so users don't see updates immediately.

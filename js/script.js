@@ -1,201 +1,67 @@
 /**
  * @file Homepage Script - Theme toggle and contact form functionality
- * @description Handles theme switching between light/neon modes with localStorage persistence
- * and manages AJAX form submission with validation and user feedback
+ * @description Handles theme switching between light/neon modes with safe localStorage persistence
+ * and manages accessible AJAX contact form submission with validation, timeout, and recovery
  * @author Manoj Jivanagi
- * @version 2.0.0
+ * @version 2.1.0
  * @license MIT
  */
 
-import { ThemeManager } from './core/theme-manager.js';
+import themeManager from './core/theme-manager.js';
+import { initPjaxNav } from './core/pjax-nav.js';
 import { getElement } from './utils/dom.js';
 import { isValidEmail, isNotEmpty } from './utils/validators.js';
 import { API, ANIMATION, MESSAGES, ELEMENTS } from './config/constants.js';
 
-document.addEventListener("DOMContentLoaded", function () {
-  // =================================================================
-  // ENHANCED PAGE VIEW TRACKING
-  // =================================================================
-  
-  /**
-   * Track enhanced page views with metadata
-   */
-  function trackEnhancedPageView() {
-    const pageData = {
-      page_title: document.title,
-      page_location: window.location.href,
-      page_path: window.location.pathname,
-      page_referrer: document.referrer,
-      user_agent: navigator.userAgent,
-      screen_resolution: `${screen.width}x${screen.height}`,
-      viewport_size: `${window.innerWidth}x${window.innerHeight}`
-    };
-    
-    // Determine page category
-    const path = window.location.pathname;
-    if (path.includes('blog')) pageData.page_category = 'blog';
-    else if (path.includes('developer')) pageData.page_category = 'skills';
-    else if (path.includes('projects')) pageData.page_category = 'portfolio';
-    else if (path.includes('about')) pageData.page_category = 'about';
-    else pageData.page_category = 'home';
-    
-    if (typeof gtag === 'function') {
-      gtag('event', 'page_view', pageData);
-      
-      // Also set as user property for segmentation
-      gtag('set', 'user_properties', {
-        preferred_theme: document.body.classList.contains('light-mode') ? 'light' : 'dark'
-      });
-      
-      console.log('[Analytics] Enhanced page view tracked:', pageData);
-    }
-  }
-  
-  // Track page view
-  trackEnhancedPageView();
-  
-  // =================================================================
-  // ANIMATE ON SCROLL (AOS) INITIALIZATION
-  // =================================================================
-  
-  /**
-   * Initialize AOS library for scroll animations
-   * @see {@link https://michalsnik.github.io/aos/}
-   */
-  AOS.init({
-    duration: ANIMATION.AOS_DURATION,     // Animation duration in milliseconds
-    once: true,                           // Animation occurs only once
-    offset: 100,                          // Offset from original trigger point
-  });
+const FORM_TIMEOUT_MS = 12000;
+const MIN_MESSAGE_LENGTH = 10;
 
-  // =================================================================
-  // THEME TOGGLE FUNCTIONALITY
-  // =================================================================
-  
-  // Initialize theme manager with centralized theme logic
-  const themeManager = new ThemeManager();
+/**
+ * Initialize homepage behaviors (theme, AOS, and contact form).
+ * Safe to invoke again after progressive same-document navigation.
+ * @returns {Function} Cleanup function removing attached form listeners
+ */
+export function initHomePage() {
+  // Initialize theme manager independently of external animation libraries
   themeManager.init();
-  
+
+  // Initialize AOS library if available
+  if (typeof AOS !== 'undefined' && typeof AOS.init === 'function') {
+    AOS.init({
+      duration: ANIMATION.AOS_DURATION,
+      once: true,
+      offset: 100,
+    });
+  }
+
   // =================================================================
   // CONTACT FORM SUBMISSION
   // =================================================================
-  
+
   const form = getElement(`#${ELEMENTS.CONTACT_FORM}`);
-  const statusDiv = getElement("#form-status");
-  const submitBtn = getElement("#submitBtn");
-  
-  // Debug: Check if form elements are found
-  if (!form) {
-    console.error(`[Form] Contact form not found. Looking for ID: ${ELEMENTS.CONTACT_FORM}`);
-  } else {
-    console.log('[Form] Contact form found successfully');
-  }
+  const statusDiv = getElement('#form-status');
+  const submitBtn = getElement('#submitBtn');
 
-  // =================================================================
-  // FORM FUNNEL TRACKING
-  // =================================================================
-  
-  /**
-   * Enhanced Form Tracking for GA4
-   */
-  class FormTracker {
-    constructor(formElement) {
-      this.form = formElement;
-      if (!this.form) return;
-      
-      this.formStarted = false;
-      this.fieldsCompleted = new Set();
-      this.init();
-    }
+  if (!form) return () => {};
 
-    init() {
-      // Track form start (first field focus)
-      const fields = this.form.querySelectorAll('input, textarea');
-      fields.forEach(field => {
-        // Skip honeypot field
-        if (field.name === '_gotcha') return;
-        
-        field.addEventListener('focus', () => {
-          if (!this.formStarted) {
-            this.trackFormStart();
-            this.formStarted = true;
-          }
-        }, { once: true });
+  const nameInput = form.querySelector('input[name="name"]');
+  const emailInput = form.querySelector('input[name="email"]');
+  const messageInput = form.querySelector('textarea[name="message"]');
+  const honeypot = form.querySelector('input[name="_gotcha"]');
+  const btnText = submitBtn?.querySelector('.btn-text') || null;
+  const btnSpinner = submitBtn?.querySelector('.btn-spinner') || null;
 
-        // Track field completion
-        field.addEventListener('blur', () => {
-          if (field.value.trim() && !this.fieldsCompleted.has(field.name)) {
-            this.trackFieldComplete(field.name);
-            this.fieldsCompleted.add(field.name);
-          }
-        });
-
-        // Track field errors
-        field.addEventListener('invalid', () => {
-          this.trackFieldError(field.name, field.validationMessage);
-        });
-      });
-
-      // Track form submission
-      this.form.addEventListener('submit', () => {
-        this.trackFormSubmit();
-      });
-    }
-
-    trackFormStart() {
-      if (typeof gtag === 'function') {
-        gtag('event', 'form_start', {
-          form_name: 'contact',
-          page_path: window.location.pathname
-        });
-        console.log('[Analytics] Form start tracked');
-      }
-    }
-
-    trackFieldComplete(fieldName) {
-      if (typeof gtag === 'function') {
-        gtag('event', 'form_field_complete', {
-          form_name: 'contact',
-          field_name: fieldName,
-          fields_completed: this.fieldsCompleted.size + 1
-        });
-        console.log(`[Analytics] Field complete tracked: ${fieldName}`);
-      }
-    }
-
-    trackFieldError(fieldName, errorMessage) {
-      if (typeof gtag === 'function') {
-        gtag('event', 'form_error', {
-          form_name: 'contact',
-          field_name: fieldName,
-          error_message: errorMessage
-        });
-        console.log(`[Analytics] Field error tracked: ${fieldName}`);
-      }
-    }
-
-    trackFormSubmit() {
-      if (typeof gtag === 'function') {
-        gtag('event', 'form_submit', {
-          form_name: 'contact',
-          fields_completed: this.fieldsCompleted.size,
-          conversion: true
-        });
-        console.log('[Analytics] Form submit tracked');
-      }
-    }
-  }
-
-  // Initialize form tracker
-  if (form) {
-    const formTracker = new FormTracker(form);
-  }
+  let isSubmitting = false;
+  let activeFetchController = null;
+  const fieldCleanups = [];
 
   /**
    * Clear error state from a form field
-   * @param {HTMLElement} field - Input or textarea element
+   * @param {HTMLElement|null} field
    */
   function clearError(field) {
+    if (!field) return;
+    field.setAttribute('aria-invalid', 'false');
     const formGroup = field.closest('.form-group');
     if (formGroup) {
       formGroup.classList.remove('error');
@@ -205,11 +71,13 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 
   /**
-   * Show error state on a form field
-   * @param {HTMLElement} field - Input or textarea element
-   * @param {string} message - Error message to display
+   * Show accessible inline error state on a form field
+   * @param {HTMLElement|null} field
+   * @param {string} message
    */
   function showError(field, message) {
+    if (!field) return;
+    field.setAttribute('aria-invalid', 'true');
     const formGroup = field.closest('.form-group');
     if (formGroup) {
       formGroup.classList.add('error');
@@ -219,218 +87,217 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 
   /**
-   * Validates form fields before submission with inline errors
-   * @returns {boolean} True if form is valid
+   * Set status banner message safely via textContent
+   * @param {string} message
+   * @param {('success'|'error'|'')} type
    */
-  function validateContactForm() {
-    const nameInput = form.querySelector('input[name="name"]');
-    const emailInput = form.querySelector('input[name="email"]');
-    const messageInput = form.querySelector('textarea[name="message"]');
-    const honeypot = form.querySelector('input[name="_gotcha"]');
-    
-    let isValid = true;
-
-    // Clear all previous errors
-    [nameInput, emailInput, messageInput].forEach(clearError);
-
-    // Check honeypot (if filled, it's spam)
-    if (honeypot?.value) {
-      return false; // Silently reject spam
-    }
-
-    // Validate name
-    if (!isNotEmpty(nameInput?.value)) {
-      showError(nameInput, 'Name is required');
-      isValid = false;
-    }
-
-    // Validate email
-    if (!isNotEmpty(emailInput?.value)) {
-      showError(emailInput, 'Email is required');
-      isValid = false;
-    } else if (!isValidEmail(emailInput?.value)) {
-      showError(emailInput, 'Invalid email format (e.g., user@example.com)');
-      isValid = false;
-    }
-
-    // Validate message
-    if (!isNotEmpty(messageInput?.value)) {
-      showError(messageInput, 'Message is required');
-      isValid = false;
-    } else if (messageInput.value.trim().length < 10) {
-      showError(messageInput, 'Message must be at least 10 characters');
-      isValid = false;
-    }
-
-    return isValid;
-  }
-
-  // Add real-time validation on blur
-  if (form) {
-    const nameInput = form.querySelector('input[name="name"]');
-    const emailInput = form.querySelector('input[name="email"]');
-    const messageInput = form.querySelector('textarea[name="message"]');
-
-    nameInput?.addEventListener('blur', () => {
-      clearError(nameInput);
-      if (!isNotEmpty(nameInput.value)) {
-        showError(nameInput, 'Name is required');
-      }
-    });
-
-    emailInput?.addEventListener('blur', () => {
-      clearError(emailInput);
-      if (!isNotEmpty(emailInput.value)) {
-        showError(emailInput, 'Email is required');
-      } else if (!isValidEmail(emailInput.value)) {
-        showError(emailInput, 'Invalid email format (e.g., user@example.com)');
-      }
-    });
-
-    messageInput?.addEventListener('blur', () => {
-      clearError(messageInput);
-      if (!isNotEmpty(messageInput.value)) {
-        showError(messageInput, 'Message is required');
-      } else if (messageInput.value.trim().length < 10) {
-        showError(messageInput, 'Message must be at least 10 characters');
-      }
-    });
+  function setStatus(message, type = '') {
+    if (!statusDiv) return;
+    statusDiv.textContent = message;
+    statusDiv.className = type;
   }
 
   /**
-   * Handles contact form submission via AJAX
-   * Sends form data to Formspree, displays success/error messages
-   * Prevents default form submission to avoid page reload
+   * Toggle button loading state
+   * @param {boolean} loading
+   */
+  function setLoading(loading) {
+    if (!submitBtn) return;
+    submitBtn.disabled = loading;
+    submitBtn.setAttribute('aria-busy', loading ? 'true' : 'false');
+    if (btnText) {
+      btnText.textContent = 'Send Message';
+      btnText.style.display = loading ? 'none' : 'inline';
+    }
+    if (btnSpinner) {
+      btnSpinner.style.display = loading ? 'inline-flex' : 'none';
+    }
+  }
+
+  /**
+   * Validate a single field and return whether it is valid
+   * @param {HTMLElement|null} field
+   * @returns {boolean}
+   */
+  function validateField(field) {
+    if (!field) return true;
+    clearError(field);
+
+    if (field === nameInput && !isNotEmpty(field.value)) {
+      showError(field, 'Name is required');
+      return false;
+    }
+
+    if (field === emailInput) {
+      if (!isNotEmpty(field.value)) {
+        showError(field, 'Email is required');
+        return false;
+      }
+      if (!isValidEmail(field.value)) {
+        showError(field, 'Invalid email format (e.g., user@example.com)');
+        return false;
+      }
+    }
+
+    if (field === messageInput) {
+      if (!isNotEmpty(field.value)) {
+        showError(field, 'Message is required');
+        return false;
+      }
+      if (field.value.trim().length < MIN_MESSAGE_LENGTH) {
+        showError(field, `Message must be at least ${MIN_MESSAGE_LENGTH} characters`);
+        return false;
+      }
+    }
+
+    return true;
+  }
+
+  /**
+   * Validate all contact form fields; returns false if invalid or spam
+   * @returns {{ valid: boolean, spam: boolean }}
+   */
+  function validateContactForm() {
+    if (honeypot?.value) {
+      return { valid: false, spam: true };
+    }
+
+    const fields = [nameInput, emailInput, messageInput];
+    let firstInvalid = null;
+
+    for (const field of fields) {
+      const ok = validateField(field);
+      if (!ok && !firstInvalid) {
+        firstInvalid = field;
+      }
+    }
+
+    if (firstInvalid) {
+      firstInvalid.focus();
+      return { valid: false, spam: false };
+    }
+
+    return { valid: true, spam: false };
+  }
+
+  [nameInput, emailInput, messageInput].forEach((field) => {
+    if (!field) return;
+    const onBlur = () => validateField(field);
+    const onInput = () => {
+      if (field.getAttribute('aria-invalid') === 'true') {
+        validateField(field);
+      }
+    };
+    field.addEventListener('blur', onBlur);
+    field.addEventListener('input', onInput);
+    fieldCleanups.push(() => {
+      field.removeEventListener('blur', onBlur);
+      field.removeEventListener('input', onInput);
+    });
+  });
+
+  /**
+   * Handle AJAX submission to Formspree with timeout, duplicate guard, and recovery
+   * No automatic retries to prevent duplicate messages.
    * @async
-   * @param {Event} event - Form submit event
-   * @throws {Error} Network errors during form submission
+   * @param {Event} event
    */
   async function handleSubmit(event) {
     event.preventDefault();
 
-    // Clear status message
-    statusDiv.innerHTML = '';
-    statusDiv.className = '';
+    if (isSubmitting) return;
 
-    // Validate form before submission
-    if (!validateContactForm()) {
+    setStatus('');
+
+    const { valid, spam } = validateContactForm();
+    if (spam) return;
+    if (!valid) {
+      setStatus('Please fix the highlighted fields before sending.', 'error');
       return;
     }
 
-    const data = new FormData(event.target);
+    const data = new FormData(form);
+    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    activeFetchController = controller;
+    const timeoutId = controller ? setTimeout(() => controller.abort(), FORM_TIMEOUT_MS) : null;
 
-    // Update UI to show loading state with spinner
-    submitBtn.disabled = true;
-    const btnText = submitBtn.querySelector('.btn-text');
-    const btnSpinner = submitBtn.querySelector('.btn-spinner');
-    if (btnText) btnText.style.display = 'none';
-    if (btnSpinner) btnSpinner.style.display = 'inline-flex';
+    isSubmitting = true;
+    setLoading(true);
 
     try {
-      // Send form data to Formspree endpoint
-      const response = await fetch(API.FORMSPREE, {
-        method: "POST",
+      const fetchOptions = {
+        method: 'POST',
         body: data,
         headers: {
-          Accept: "application/json",
+          Accept: 'application/json',
         },
-      });
+      };
+      if (controller) fetchOptions.signal = controller.signal;
 
-      // Handle successful submission
+      const response = await fetch(API.FORMSPREE, fetchOptions);
+
       if (response.ok) {
-        statusDiv.innerHTML = MESSAGES.FORM_SUCCESS;
-        statusDiv.className = "success";
         form.reset();
-        Array.from(form.elements).forEach(field => field.disabled = true);
-        
-        // Update button to show success
-        if (btnText) btnText.textContent = "Message Sent!";
-        if (btnSpinner) btnSpinner.style.display = 'none';
-        if (btnText) btnText.style.display = 'inline';
-        
-        // Track successful form submission
-        if (typeof gtag !== 'undefined') {
-          gtag('event', 'form_submit', {
-            event_category: 'Contact Form',
-            event_label: 'success'
-          });
-          console.log('[Analytics] Form submission tracked');
-        } else {
-          console.warn('[Analytics] Google Analytics not loaded');
-        }
+        [nameInput, emailInput, messageInput].forEach(clearError);
+        setStatus(MESSAGES.FORM_SUCCESS, 'success');
+        return;
+      }
+
+      if (response.status === 404) {
+        setStatus('Form endpoint not found. Please verify your Formspree form ID.', 'error');
+      } else if (response.status === 429) {
+        setStatus('Too many requests. Your message was kept - please wait a moment and try again.', 'error');
+      } else if (response.status >= 500) {
+        setStatus('The server is temporarily unavailable. Your message was kept - please try again shortly.', 'error');
       } else {
-        // Handle server-side validation errors
-        console.error('[Form] Submission failed with status:', response.status);
-        
-        // Reset button state
-        submitBtn.disabled = false;
-        if (btnText) btnText.style.display = 'inline';
-        if (btnSpinner) btnSpinner.style.display = 'none';
-        
-        if (response.status === 404) {
-          statusDiv.innerHTML = "Form endpoint not found. Please verify your Formspree form ID.";
-        } else {
-          try {
-            const responseData = await response.json();
-            if (Object.hasOwn(responseData, "errors")) {
-              statusDiv.innerHTML = responseData["errors"].map((error) => error["message"]).join(", ");
-            } else {
-              statusDiv.innerHTML = MESSAGES.FORM_ERROR;
-            }
-          } catch (e) {
-            statusDiv.innerHTML = MESSAGES.FORM_ERROR;
+        let errorMessage = MESSAGES.FORM_ERROR;
+        try {
+          const responseData = await response.json();
+          if (responseData && Array.isArray(responseData.errors) && responseData.errors.length > 0) {
+            errorMessage = responseData.errors
+              .map((item) => (item && item.message ? String(item.message) : ''))
+              .filter(Boolean)
+              .join(', ') || MESSAGES.FORM_ERROR;
           }
+        } catch {
+          // Keep default error message when response body is not JSON
         }
-        statusDiv.className = "error";
+        setStatus(errorMessage, 'error');
       }
     } catch (error) {
-      // Handle network errors
-      console.error("Form submission error:", error);
-      statusDiv.innerHTML = MESSAGES.NETWORK_ERROR;
-      statusDiv.className = "error";
-      submitBtn.disabled = false;
-      if (btnText) btnText.style.display = 'inline';
-      if (btnSpinner) btnSpinner.style.display = 'none';
+      if (error && error.name === 'AbortError') {
+        setStatus('The request timed out. Your message was kept - please check your connection and try again.', 'error');
+      } else {
+        setStatus(MESSAGES.NETWORK_ERROR, 'error');
+      }
+    } finally {
+      if (timeoutId !== null) clearTimeout(timeoutId);
+      if (activeFetchController === controller) activeFetchController = null;
+      isSubmitting = false;
+      setLoading(false);
     }
   }
-  
-  // Attach submit event listener to form (if form exists on page)
-  if (form) {
-    form.addEventListener("submit", handleSubmit);
-  }
 
-  // =================================================================
-  // SERVICE WORKER REGISTRATION (PWA)
-  // =================================================================
-  
-  /**
-   * Register service worker for PWA functionality
-   * Provides offline caching and app-like experience
-   */
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      // Use relative path for local development and absolute for production
-      const swPath = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
-        ? './service-worker.js'
-        : '/Cool-MJ/service-worker.js';
-      
-      navigator.serviceWorker.register(swPath)
-        .then((registration) => {
-          console.log('[PWA] Service Worker registered successfully:', registration.scope);
-          
-          // Check for updates
-          registration.addEventListener('updatefound', () => {
-            const newWorker = registration.installing;
-            newWorker.addEventListener('statechange', () => {
-              if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
-                console.log('[PWA] New version available! Refresh to update.');
-              }
-            });
-          });
-        })
-        .catch((error) => {
-          console.error('[PWA] Service Worker registration failed:', error);
-        });
-    });
+  form.addEventListener('submit', handleSubmit);
+
+  return () => {
+    form.removeEventListener('submit', handleSubmit);
+    fieldCleanups.forEach((fn) => fn());
+    if (activeFetchController) {
+      activeFetchController.abort();
+      activeFetchController = null;
+    }
+  };
+}
+
+if (typeof document !== 'undefined' && !window.__coolMjPjaxManagedImport) {
+  const boot = () => {
+    const destroy = initHomePage();
+    initPjaxNav({ onDestroy: destroy });
+  };
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot, { once: true });
+  } else {
+    boot();
   }
-});
+}

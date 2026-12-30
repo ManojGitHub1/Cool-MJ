@@ -302,6 +302,15 @@ body:not(.light-mode) .playlist-playing-icon {
   background-color: var(--button-hover-bg); 
 }
 
+.collapsed-view:focus-visible,
+.widget-btn:focus-visible,
+.progress-container:focus-visible,
+.playlist-song:focus-visible,
+input[type="range"].volume-slider:focus-visible {
+  outline: 2px solid var(--widget-accent-color);
+  outline-offset: 2px;
+}
+
 .main-control { 
   font-size: 2.2rem; 
   padding: 12px; 
@@ -333,12 +342,33 @@ body:not(.light-mode) .playlist-playing-icon {
 .progress-container { 
   cursor: pointer; 
   padding: 10px 0; 
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  border-radius: 6px;
 }
 
 .waveform { 
   position: relative; 
   height: 56px; 
   width: 100%; 
+}
+
+.waveform-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.waveform--canvas-active .waveform-svg,
+.waveform--canvas-active .bars {
+  display: none;
+}
+
+.waveform--canvas-active .waveform-svg.progress path,
+.waveform--canvas-active .bar,
+.waveform--canvas-active .bar::after {
+  animation: none;
 }
 
 .waveform-svg { 
@@ -566,8 +596,107 @@ body:not(.light-mode) .playlist-container::-webkit-scrollbar-track {
   background: rgba(0, 0, 0, 0.2);
 }
 
+/* ===== Smooth Playlist Transition & Responsive Mobile Layout ===== */
+.playlist-view {
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+@media (max-width: 767px) {
+  #music-widget {
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    left: calc(14px + env(safe-area-inset-left, 0px));
+    right: calc(78px + env(safe-area-inset-right, 0px));
+    max-width: 360px;
+  }
+
+  #music-widget .collapsed-view {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 6px 8px;
+    gap: 8px;
+  }
+
+  #music-widget .collapsed-view .album-art {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+  }
+
+  #music-widget .song-info-collapsed {
+    min-width: 0;
+  }
+
+  #music-widget.expanded {
+    right: calc(14px + env(safe-area-inset-right, 0px));
+    bottom: calc(78px + env(safe-area-inset-bottom, 0px));
+    max-width: 360px;
+  }
+
+  #music-widget.expanded .expanded-view {
+    width: 100%;
+    padding: 16px 18px;
+    box-sizing: border-box;
+  }
+
+  #music-widget .playlist-view {
+    width: 100%;
+    max-width: 360px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    max-height: var(--playlist-max-height, calc(100dvh - 380px));
+    overflow: hidden;
+  }
+
+  #music-widget .playlist-view.playlist-view--compact {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    max-width: 360px;
+    max-height: var(--playlist-max-height, calc(100dvh - 104px));
+    z-index: 1040;
+  }
+
+  #music-widget .playlist-container {
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: 36vh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  #music-widget .playlist-view.playlist-view--compact .playlist-container {
+    max-height: none;
+  }
+}
+
+@media (max-width: 360px) {
+  #music-widget.expanded .expanded-view {
+    padding: 14px;
+  }
+
+  #music-widget input[type="range"].volume-slider {
+    width: 72px;
+  }
+}
+
 /* ===== Accessibility ===== */
 @media (prefers-reduced-motion: reduce) {
+  #music-widget,
+  .collapsed-view,
+  .expanded-view,
+  .playlist-view,
+  .widget-btn {
+    transition: none;
+  }
+
+  #music-widget.playing .album-art {
+    animation: none;
+  }
+
   .waveform-svg.progress path { animation: none; transform: none; }
   .bar { animation: none; transform: none; }
   .bar::after { animation: none; opacity: 0; }

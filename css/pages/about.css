@@ -45,6 +45,25 @@
   margin-bottom: 20px;
 }
 
+.about-journey-link {
+  display: inline-block;
+  color: #11999e;
+  font-weight: 700;
+  text-decoration: none;
+  border-bottom: 2px solid transparent;
+  transition: border-color 0.25s ease, color 0.25s ease;
+}
+
+.about-journey-link:hover,
+.about-journey-link:focus-visible {
+  border-bottom-color: #11999e;
+}
+
+.about-journey-link:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
 /* ===== Philosophy Grid ===== */
 .philosophy-grid {
   display: grid;
@@ -81,6 +100,39 @@
   margin-bottom: 0;
 }
 
+/* ===== Background & Beyond List Cards ===== */
+.philosophy-card--list {
+  text-align: left;
+}
+
+.philosophy-card--list h4 {
+  text-align: center;
+}
+
+.highlight-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.highlight-list li {
+  font-size: 0.95rem;
+  line-height: 1.65;
+  padding: 8px 0;
+  border-bottom: 1px solid #eaf2f1;
+}
+
+.highlight-list li:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.highlight-meta {
+  display: block;
+  font-size: 0.85rem;
+  color: #5c706f;
+}
+
 /* =================================================================
    DARK MODE OVERRIDES
    ================================================================= */
@@ -96,6 +148,15 @@ body:not(.light-mode) .intro-text h2 {
   color: #ccd6f6;
 }
 
+body:not(.light-mode) .about-journey-link {
+  color: #64ffda;
+}
+
+body:not(.light-mode) .about-journey-link:hover,
+body:not(.light-mode) .about-journey-link:focus-visible {
+  border-bottom-color: #64ffda;
+}
+
 body:not(.light-mode) .philosophy-card {
   background: #112240;
   border: 1px solid #132f4c;
@@ -109,6 +170,14 @@ body:not(.light-mode) .philosophy-card:hover {
 
 body:not(.light-mode) .philosophy-card h4 {
   color: #64ffda;
+}
+
+body:not(.light-mode) .highlight-list li {
+  border-bottom-color: rgba(100, 255, 218, 0.12);
+}
+
+body:not(.light-mode) .highlight-meta {
+  color: #8892b0;
 }
 
 /* =================================================================

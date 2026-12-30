@@ -117,3 +117,10 @@ body:not(.light-mode) .header-subtitle {
   color: #ff00ff;
   text-shadow: 0 0 10px #ff00ff, 0 0 20px #ff00ff;
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .dev-header,
+  body:not(.light-mode) .dev-header h1 {
+    animation: none;
+  }
+}

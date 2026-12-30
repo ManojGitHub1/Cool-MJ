@@ -1042,3 +1042,47 @@ body:not(.light-mode) .copyright {
     gap: 0;
   }
 }
+
+/* Keyboard focus visibility */
+a:focus-visible,
+.btn:focus-visible,
+.form-group input:focus-visible,
+.form-group textarea:focus-visible {
+  outline: 2px solid #11999e;
+  outline-offset: 3px;
+}
+
+body:not(.light-mode) a:focus-visible,
+body:not(.light-mode) .btn:focus-visible,
+body:not(.light-mode) .form-group input:focus-visible,
+body:not(.light-mode) .form-group textarea:focus-visible {
+  outline-color: #64ffda;
+}
+
+/* Respect reduced motion preferences without altering default motion */
+@media (prefers-reduced-motion: reduce) {
+  .title-text,
+  .top-cloud,
+  .top-cloud-2,
+  .bottom-cloud,
+  .bottom-cloud-2,
+  .btn,
+  body:not(.light-mode) h1,
+  body:not(.light-mode) h3,
+  body:not(.light-mode) h4,
+  body:not(.light-mode) hr,
+  body:not(.light-mode) .btn,
+  body:not(.light-mode) .explore-developer::before,
+  .form-group.error input,
+  .form-group.error textarea {
+    animation: none;
+  }
+
+  .btn:hover,
+  .skill-row:hover,
+  .explore-developer:hover,
+  .pimg:hover,
+  .footer-links a:hover {
+    transform: none;
+  }
+}

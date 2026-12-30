@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Bingflix Case Study | Manoj Jivanagi</title>
+  <meta name="description" content="Architectural case study of Bingflix: evolving a collaborative movie recommendation platform from V1 hybrid GCP/Vercel deployment to V2 event-driven serverless AWS with Lambda, API Gateway, SQS, DynamoDB, and Scikit-learn." />
+  <link rel="canonical" href="https://manojgithub1.github.io/Cool-MJ/pages/case-study-bingflix.html" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Manoj Jivanagi" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:title" content="Bingflix Case Study | Manoj Jivanagi" />
+  <meta property="og:description" content="From V1 hybrid GCP Cloud Run to V2 event-driven serverless AWS: architecture decisions, TF-IDF recommendation worker, CI/CD, and lessons learned." />
+  <meta property="og:url" content="https://manojgithub1.github.io/Cool-MJ/pages/case-study-bingflix.html" />
+  <meta property="og:image" content="https://manojgithub1.github.io/Cool-MJ/images/ShareCard.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Bingflix Case Study | Manoj Jivanagi" />
+  <meta name="twitter:description" content="From V1 hybrid GCP Cloud Run to V2 event-driven serverless AWS: architecture decisions, TF-IDF recommendation worker, CI/CD, and lessons learned." />
+  <meta name="twitter:image" content="https://manojgithub1.github.io/Cool-MJ/images/ShareCard.png" />
+
+  <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+  <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/shared.css" />
+  <link rel="stylesheet" href="../css/pages/case-study.css" />
+  <link rel="icon" href="../images/favicon.ico" />
+
+  <script type="module" src="../js/analytics/analytics-consent.js"></script>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Bingflix - Cloud-Native Movie Recommendation Platform Case Study",
+    "description": "Architectural evolution from V1 hybrid GCP/Vercel deployment to V2 event-driven serverless AWS with asynchronous SQS recommendation processing.",
+    "url": "https://manojgithub1.github.io/Cool-MJ/pages/case-study-bingflix.html",
+    "image": "https://manojgithub1.github.io/Cool-MJ/images/ShareCard.png",
+    "author": {
+      "@type": "Person",
+      "name": "Manoj Jivanagi",
+      "url": "https://manojgithub1.github.io/Cool-MJ/"
+    },
+    "about": "Serverless AWS Architecture, Content-Based Recommendation Systems, CI/CD"
+  }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Merienda:wght@400;700&family=Neonderthaw&family=Sacramento&family=Fira+Code:wght@500&display=swap" rel="stylesheet">
+</head>
+<body class="light-mode">
+  <div class="dev-container cs-container">
+    <header class="dev-header">
+      <h1>Bingflix Case Study</h1>
+      <p class="header-subtitle">Cloud-native movie recommendation platform - V1 hybrid cloud to V2 event-driven AWS.</p>
+    </header>
+
+    <nav class="dev-nav" aria-label="Primary navigation">
+      <a href="../index.html">Home</a>
+      <a href="developer.html">Developer Zone</a>
+      <a href="journey.html">Engineering Journey</a>
+      <a href="projects.html" class="active" aria-current="true">Projects</a>
+      <a href="about.html">About Me</a>
+    </nav>
+
+    <main class="cs-main">
+      <div class="cs-breadcrumb">
+        <a href="projects.html" class="cs-back-link"><span aria-hidden="true">&larr;</span> Back to Projects</a>
+      </div>
+
+      <!-- 1. Overview -->
+      <section class="cs-section" aria-labelledby="overview-heading">
+        <div class="cs-hero-meta">
+          <span class="cs-pill">Featured Project 1</span>
+          <span class="cs-pill">Nov 2024 – Sep 2025</span>
+          <span class="cs-pill cs-pill--verified">Reviewed commit: 5e04cd7</span>
+          <span class="cs-pill cs-pill--reported">Collaborative project</span>
+        </div>
+        <h2 id="overview-heading">Overview &amp; Problem Statement</h2>
+        <p>Bingflix began as a static frontend movie discovery site created by <a class="cs-inline-link" href="https://github.com/dev1abhi/Bingflix-Website" target="_blank" rel="noopener noreferrer">Abhilash Sarangi (dev1abhi)</a> (<code>c6e21c5</code>), using HTML, CSS, Vanilla JavaScript, and the TMDB API to browse titles and track likes locally in the browser.</p>
+        <p>The engineering goal of my extension repository (<a class="cs-inline-link" href="https://github.com/ManojGitHub1/Movie-Recommendation-Bingflix" target="_blank" rel="noopener noreferrer">Movie-Recommendation-Bingflix</a>) was to add persistent user accounts, cloud-backed preference storage, and personalized content-based recommendations - without making interactive movie-liking endpoints wait on slow Python ML initialization and external TMDB metadata calls.</p>
+        <div class="cs-callout cs-callout--info">
+          <p><strong>Attribution:</strong> Core product concept, UI design, and original TMDB browsing pages belong to <strong>Abhilash Sarangi (dev1abhi)</strong>. My engineering contributions cover authentication, backend API, database modeling, the Python content-based recommendation engine, cloud deployment architecture, and CI/CD pipelines. Historical deployments described below are <em>not</em> assumed to be continuously running today.</p>
+        </div>
+      </section>
+
+      <!-- 2. Scope & Contributions -->
+      <section class="cs-section" aria-labelledby="contributions-heading">
+        <h2 id="contributions-heading">Project Scope &amp; Technical Stack</h2>
+        <div class="cs-grid-2">
+          <div class="cs-card">
+            <h3>Abhilash Sarangi (Original Repo)</h3>
+            <ul>
+              <li>Original movie browsing concept and cinematic UI layout (<code>index.html</code>, explore, details, and results views).</li>
+              <li>TMDB API catalog browsing, sliders, and trailer/details presentation.</li>
+              <li>Baseline client-side interaction patterns (<code>dev1abhi/Bingflix-Website</code>).</li>
+            </ul>
+          </div>
+          <div class="cs-card">
+            <h3>Manoj Jivanagi (Cloud &amp; ML Extension)</h3>
+            <ul>
+              <li>JWT authentication API with <code>bcryptjs</code> password hashing (<code>api/controllers/authController.js</code>).</li>
+              <li>Persistent user profiles, liked movies/series, and recommendation storage (MongoDB Atlas in V1; DynamoDB <code>BingflixUsers</code> in V2).</li>
+              <li>Python <code>scikit-learn</code> TF-IDF + cosine similarity recommendation engine (<code>api/recommendation_worker/handler.py</code>).</li>
+              <li>V1 hybrid cloud (Vercel + Cloud Run) and V2 event-driven AWS (API Gateway, Lambda, SQS, SSM, ECR, CodePipeline/CodeBuild).</li>
+            </ul>
+          </div>
+        </div>
+        <h3>Verified V2 Runtime Stack</h3>
+        <ul class="cs-tech-list">
+          <li>Node.js 18 / Express 5.1</li>
+          <li>serverless-http 4</li>
+          <li>JWT + bcryptjs</li>
+          <li>AWS Lambda (Zip + Docker)</li>
+          <li>Amazon API Gateway</li>
+          <li>Amazon SQS</li>
+          <li>Amazon DynamoDB</li>
+          <li>AWS SSM Parameter Store</li>
+          <li>Python 3.11</li>
+          <li>NumPy 1.26.4</li>
+          <li>Pandas 2.2.2</li>
+          <li>Scikit-learn 1.4.2</li>
+          <li>Amazon ECR</li>
+          <li>AWS CodePipeline / CodeBuild</li>
+        </ul>
+      </section>
+
+      <!-- 3. Interactive Architecture Explorer (V1 vs V2) -->
+      <section class="cs-section" aria-labelledby="arch-heading">
+        <h2 id="arch-heading">Interactive Architecture Explorer: V1 vs. V2</h2>
+        <div class="cs-legend">
+          <span><span class="cs-pill cs-pill--verified">Solid border</span> Verified in <code>5e04cd7</code> source</span>
+          <span><span class="cs-pill cs-pill--reported">Dashed border</span> Historical docs (<code>README2.md</code>) / AWS runtime config</span>
+          <span>Solid arrow: synchronous &nbsp;|&nbsp; Dashed arrow: asynchronous</span>
+        </div>
+
+        <div class="arch-explorer" data-arch-explorer>
+          <div class="arch-tabs" role="tablist" aria-label="Bingflix architecture versions">
+            <button type="button" class="arch-tab" role="tab" id="tab-v2" aria-selected="true" aria-controls="panel-v2" data-target-panel="v2">V2 - Event-Driven AWS (Current Repo)</button>
+            <button type="button" class="arch-tab" role="tab" id="tab-v1" aria-selected="false" aria-controls="panel-v1" data-target-panel="v1">V1 - Hybrid Cloud (Historical Docs)</button>
+          </div>
+
+          <!-- V2 Panel -->
+          <div class="arch-panel" role="tabpanel" id="panel-v2" aria-labelledby="tab-v2" data-panel="v2">
+            <p class="arch-panel-intro">Select any component in the diagram or button row below to inspect its verified role, inputs, outputs, and dependencies. Reflects <code>5e04cd7</code> (<code>api/lambda.js</code>, <code>userController.js</code>, <code>handler.py</code>, and <code>buildspec-*.yml</code>).</p>
+            <div class="arch-svg-scroll" role="region" aria-label="Bingflix V2 AWS architecture diagram">
+              <svg class="arch-svg" viewBox="0 0 860 390" role="img" aria-label="Bingflix V2 event-driven serverless AWS architecture">
+                <defs>
+                  <marker id="bf2-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 0 L 10 5 L 0 10 z" fill="#6d8987"></path>
+                  </marker>
+                  <marker id="bf2-arrow-active" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                    <path d="M 0 0 L 10 5 L 0 10 z" fill="#0d7a7e"></path>
+                  </marker>
+                </defs>
+
+                <!-- Group frames -->
+                <rect class="arch-group-box" x="175" y="18" width="490" height="250" rx="10"></rect>
+                <text class="arch-group-label" x="188" y="36">AWS RUNTIME (ap-south-1)</text>
+                <rect class="arch-group-box" x="18" y="286" width="647" height="90" rx="10"></rect>
+                <text class="arch-group-label" x="30" y="304">CI/CD AUTOMATION (MONOREPO PARALLEL BUILDS)</text>
+
+                <!-- Edges -->
+                <path class="arch-edge" data-from="client" data-to="apigw" d="M 140 115 L 195 115" marker-end="url(#bf2-arrow)"></path>
+                <path class="arch-edge" data-from="apigw" data-to="nodelambda" d="M 325 115 L 365 115" marker-end="url(#bf2-arrow)"></path>
+                <path class="arch-edge" data-from="nodelambda" data-to="ssm" d="M 435 83 L 435 66 L 545 66 L 545 55" marker-end="url(#bf2-arrow)"></path>
+                <path class="arch-edge" data-from="nodelambda" data-to="dynamo" d="M 495 100 L 545 100 L 545 108" marker-end="url(#bf2-arrow)"></path>
+                <path class="arch-edge arch-edge--async" data-from="nodelambda" data-to="sqs" d="M 435 147 L 435 190" marker-end="url(#bf2-arrow)"></path>
+                <path class="arch-edge arch-edge--async" data-from="sqs" data-to="pylambda" d="M 505 220 L 540 220" marker-end="url(#bf2-arrow)"></path>
+                <path class="arch-edge" data-from="pylambda" data-to="dynamo" d="M 605 188 L 605 152" marker-end="url(#bf2-arrow)"></path>
+                <path class="arch-edge" data-from="pylambda" data-to="tmdb" d="M 670 220 L 710 220 L 710 155 L 725 155" marker-end="url(#bf2-arrow)"></path>
+                <path class="arch-edge" data-from="nodelambda" data-to="tmdb" d="M 495 128 L 725 128" marker-end="url(#bf2-arrow)"></path>
+                <path class="arch-edge" data-from="cicd" data-to="nodelambda" d="M 275 316 L 275 268 L 350 268 L 350 134 L 365 134" marker-end="url(#bf2-arrow)"></path>
+                <path class="arch-edge" data-from="cicd" data-to="ecr" d="M 355 342 L 420 342" marker-end="url(#bf2-arrow)"></path>
+                <path class="arch-edge" data-from="ecr" data-to="pylambda" d="M 580 342 L 615 342 L 615 252" marker-end="url(#bf2-arrow)"></path>
+
+                <!-- Nodes -->
+                <g class="arch-node" data-node-id="client">
+                  <rect x="20" y="83" width="120" height="64" rx="8"></rect>
+                  <text class="arch-node-title" x="80" y="109" text-anchor="middle">Web Client</text>
+                  <text class="arch-node-sub" x="80" y="128" text-anchor="middle">HTML / JS + JWT</text>
+                </g>
+
+                <g class="arch-node" data-node-id="apigw">
+                  <rect x="195" y="83" width="130" height="64" rx="8"></rect>
+                  <text class="arch-node-title" x="260" y="109" text-anchor="middle">API Gateway</text>
+                  <text class="arch-node-sub" x="260" y="128" text-anchor="middle">ANY /{proxy+}</text>
+                </g>
+
+                <g class="arch-node" data-node-id="nodelambda">
+                  <rect x="365" y="83" width="130" height="64" rx="8"></rect>
+                  <text class="arch-node-title" x="430" y="109" text-anchor="middle">Node API Lambda</text>
+                  <text class="arch-node-sub" x="430" y="128" text-anchor="middle">Express 5 (Zip)</text>
+                </g>
+
+                <g class="arch-node" data-node-id="ssm">
+                  <rect x="520" y="25" width="130" height="44" rx="8"></rect>
+                  <text class="arch-node-title" x="585" y="45" text-anchor="middle">SSM Parameters</text>
+                  <text class="arch-node-sub" x="585" y="60" text-anchor="middle">SecureString</text>
+                </g>
+
+                <g class="arch-node" data-node-id="dynamo">
+                  <rect x="525" y="96" width="125" height="56" rx="8"></rect>
+                  <text class="arch-node-title" x="587" y="121" text-anchor="middle">DynamoDB</text>
+                  <text class="arch-node-sub" x="587" y="139" text-anchor="middle">BingflixUsers</text>
+                </g>
+
+                <g class="arch-node" data-node-id="sqs">
+                  <rect x="365" y="190" width="140" height="60" rx="8"></rect>
+                  <text class="arch-node-title" x="435" y="216" text-anchor="middle">Amazon SQS</text>
+                  <text class="arch-node-sub" x="435" y="235" text-anchor="middle">{ email } queue</text>
+                </g>
+
+                <g class="arch-node" data-node-id="pylambda">
+                  <rect x="540" y="188" width="130" height="64" rx="8"></rect>
+                  <text class="arch-node-title" x="605" y="214" text-anchor="middle">ML Worker Lambda</text>
+                  <text class="arch-node-sub" x="605" y="233" text-anchor="middle">Py 3.11 Docker</text>
+                </g>
+
+                <g class="arch-node" data-node-id="tmdb">
+                  <rect x="725" y="106" width="115" height="68" rx="8"></rect>
+                  <text class="arch-node-title" x="782" y="135" text-anchor="middle">TMDB API</text>
+                  <text class="arch-node-sub" x="782" y="154" text-anchor="middle">Metadata / Search</text>
+                </g>
+
+                <g class="arch-node" data-node-id="cicd">
+                  <rect x="130" y="316" width="225" height="50" rx="8"></rect>
+                  <text class="arch-node-title" x="242" y="338" text-anchor="middle">CodePipeline &amp; CodeBuild</text>
+                  <text class="arch-node-sub" x="242" y="355" text-anchor="middle">buildspec-node / python</text>
+                </g>
+
+                <g class="arch-node" data-node-id="ecr">
+                  <rect x="420" y="316" width="160" height="50" rx="8"></rect>
+                  <text class="arch-node-title" x="500" y="338" text-anchor="middle">Amazon ECR</text>
+                  <text class="arch-node-sub" x="500" y="355" text-anchor="middle">Worker Image</text>
+                </g>
+              </svg>
+            </div>
+            <div class="arch-chip-bar" data-arch-chips aria-label="Select a V2 component"></div>
+            <div class="arch-inspector" data-arch-inspector aria-live="polite">
+              <p><strong>Select a component above</strong> to inspect its responsibility, technology, inputs, and outputs.</p>
+            </div>
+          </div>
+
+          <!-- V1 Panel -->
+          <div class="arch-panel" role="tabpanel" id="panel-v1" aria-labelledby="tab-v1" data-panel="v1" hidden>
+            <p class="arch-panel-intro">Historical V1 hybrid architecture as documented in <code>README2.md</code>. V1 Flask/MongoDB/Cloud Run source files were superseded by V2 in <code>5e04cd7</code> and are shown here as owner-documented history.</p>
+            <div class="arch-svg-scroll" role="region" aria-label="Bingflix V1 hybrid GCP and Vercel architecture diagram">
+              <svg class="arch-svg" viewBox="0 0 820 260" role="img" aria-label="Bingflix V1 hybrid Vercel and GCP Cloud Run architecture">
+                <defs>
+                  <marker id="bf1-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 0 L 10 5 L 0 10 z" fill="#6d8987"></path>
+                  </marker>
+                  <marker id="bf1-arrow-active" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                    <path d="M 0 0 L 10 5 L 0 10 z" fill="#0d7a7e"></path>
+                  </marker>
+                </defs>
+
+                <rect class="arch-group-box" x="180" y="20" width="175" height="215" rx="10"></rect>
+                <text class="arch-group-label" x="192" y="38">VERCEL</text>
+                <rect class="arch-group-box" x="415" y="20" width="215" height="215" rx="10"></rect>
+                <text class="arch-group-label" x="427" y="38">GOOGLE CLOUD</text>
+
+                <path class="arch-edge" data-from="v1client" data-to="v1node" d="M 145 100 L 200 100" marker-end="url(#bf1-arrow)"></path>
+                <path class="arch-edge" data-from="v1node" data-to="v1mongo" d="M 267 134 L 267 170" marker-end="url(#bf1-arrow)"></path>
+                <path class="arch-edge arch-edge--async" data-from="v1node" data-to="v1run" d="M 335 100 L 440 100" marker-end="url(#bf1-arrow)"></path>
+                <path class="arch-edge" data-from="v1gar" data-to="v1run" d="M 520 172 L 520 134" marker-end="url(#bf1-arrow)"></path>
+                <path class="arch-edge" data-from="v1run" data-to="v1mongo" d="M 440 120 L 390 120 L 390 198 L 335 198" marker-end="url(#bf1-arrow)"></path>
+                <path class="arch-edge" data-from="v1run" data-to="v1tmdb" d="M 600 100 L 660 100" marker-end="url(#bf1-arrow)"></path>
+
+                <g class="arch-node arch-node--reported" data-node-id="v1client">
+                  <rect x="20" y="68" width="125" height="64" rx="8"></rect>
+                  <text class="arch-node-title" x="82" y="96" text-anchor="middle">Web Client</text>
+                  <text class="arch-node-sub" x="82" y="114" text-anchor="middle">HTML / JS + JWT</text>
+                </g>
+
+                <g class="arch-node arch-node--reported" data-node-id="v1node">
+                  <rect x="200" y="68" width="135" height="64" rx="8"></rect>
+                  <text class="arch-node-title" x="267" y="96" text-anchor="middle">Node.js API</text>
+                  <text class="arch-node-sub" x="267" y="114" text-anchor="middle">Express (Vercel)</text>
+                </g>
+
+                <g class="arch-node arch-node--reported" data-node-id="v1mongo">
+                  <rect x="200" y="170" width="135" height="54" rx="8"></rect>
+                  <text class="arch-node-title" x="267" y="195" text-anchor="middle">MongoDB Atlas</text>
+                  <text class="arch-node-sub" x="267" y="212" text-anchor="middle">User Docs</text>
+                </g>
+
+                <g class="arch-node arch-node--reported" data-node-id="v1run">
+                  <rect x="440" y="68" width="160" height="64" rx="8"></rect>
+                  <text class="arch-node-title" x="520" y="96" text-anchor="middle">Cloud Run ML</text>
+                  <text class="arch-node-sub" x="520" y="114" text-anchor="middle">Flask + Gunicorn</text>
+                </g>
+
+                <g class="arch-node arch-node--reported" data-node-id="v1gar">
+                  <rect x="440" y="172" width="160" height="52" rx="8"></rect>
+                  <text class="arch-node-title" x="520" y="196" text-anchor="middle">Artifact Registry</text>
+                  <text class="arch-node-sub" x="520" y="213" text-anchor="middle">Cloud Build Img</text>
+                </g>
+
+                <g class="arch-node arch-node--reported" data-node-id="v1tmdb">
+                  <rect x="660" y="68" width="135" height="64" rx="8"></rect>
+                  <text class="arch-node-title" x="727" y="96" text-anchor="middle">TMDB API</text>
+                  <text class="arch-node-sub" x="727" y="114" text-anchor="middle">Movie Metadata</text>
+                </g>
+              </svg>
+            </div>
+            <div class="arch-chip-bar" data-arch-chips aria-label="Select a V1 component"></div>
+            <div class="arch-inspector" data-arch-inspector aria-live="polite">
+              <p><strong>Select a component above</strong> to inspect the historical V1 hybrid cloud flow documented in <code>README2.md</code>.</p>
+            </div>
+          </div>
+
+          <script type="application/json" data-arch-spec>
+          {
+            "v2": {
+              "defaultNode": "nodelambda",
+              "nodes": {
+                "client": {
+                  "title": "Web Client",
+                  "status": "verified",
+                  "tech": "HTML5, CSS3, Vanilla JS, JWT Bearer token",
+                  "responsibility": "Provides movie/series browsing, authentication forms, liked lists, and recommendations display.",
+                  "inputs": "User actions and TMDB metadata responses.",
+                  "outputs": "Authenticated REST calls to API Gateway (/api/auth/*, /api/user/*)."
+                },
+                "apigw": {
+                  "title": "Amazon API Gateway (HTTP API)",
+                  "status": "reported",
+                  "tech": "HTTP API proxy integration (ANY /{proxy+})",
+                  "responsibility": "Front door routing incoming HTTPS requests to the wrapped Express Lambda handler.",
+                  "inputs": "Client HTTP requests.",
+                  "outputs": "Lambda proxy events."
+                },
+                "nodelambda": {
+                  "title": "Node.js API Lambda (Zip)",
+                  "status": "verified",
+                  "tech": "Node.js 18, Express 5.1, serverless-http, @aws-sdk/*",
+                  "responsibility": "Handles registration/login (bcrypt + 1h JWT), fetches/updates likes, retrieves precomputed recommendations, and enqueues ML jobs.",
+                  "inputs": "API Gateway proxy events and SSM secrets on cold start.",
+                  "outputs": "JSON HTTP responses, DynamoDB reads/writes, SQS messages (movie likes only), TMDB detail enrichment.",
+                  "note": "api/lambda.js caches secrets in process.env across warm starts and calls process.exit(1) if SSM fails."
+                },
+                "ssm": {
+                  "title": "AWS SSM Parameter Store",
+                  "status": "verified",
+                  "tech": "GetParametersCommand with WithDecryption: true",
+                  "responsibility": "Stores encrypted JWT_SECRET, TMDB_API_KEY, and SQS_QUEUE_URL under /bingflix/prod/.",
+                  "inputs": "Cold-start request from Node API Lambda.",
+                  "outputs": "Decrypted runtime environment variables."
+                },
+                "dynamo": {
+                  "title": "Amazon DynamoDB (BingflixUsers)",
+                  "status": "verified",
+                  "tech": "DynamoDB DocumentClient (Node) & boto3 resource (Python)",
+                  "responsibility": "Single user table keyed by lowercased email holding password hash, likedMovies, likedSeries, and recommendedMovies.",
+                  "inputs": "User registration, like updates, and ML recommendation writes.",
+                  "outputs": "User auth records, likes, and top-20 precomputed movie IDs."
+                },
+                "sqs": {
+                  "title": "Amazon SQS Queue",
+                  "status": "verified",
+                  "tech": "@aws-sdk/client-sqs SendMessageCommand",
+                  "responsibility": "Decouples POST /api/user/likes from Python ML execution so API responses return immediately.",
+                  "inputs": "JSON message { \"email\": \"...\" } sent by addLike.",
+                  "outputs": "Event batch triggering the Python ML worker Lambda.",
+                  "note": "Note from userController.js: addSeriesLike writes to DynamoDB but does NOT enqueue an SQS message."
+                },
+                "pylambda": {
+                  "title": "Python ML Worker Lambda (Docker)",
+                  "status": "verified",
+                  "tech": "Python 3.11 container, boto3, numpy 1.26.4, pandas 2.2.2, scikit-learn 1.4.2",
+                  "responsibility": "Fetches liked & candidate movie metadata from TMDB, builds TF-IDF matrix, computes mean user vector + cosine similarity, writes top 20 IDs to DynamoDB.",
+                  "inputs": "SQS batch records containing user email.",
+                  "outputs": "Updated recommendedMovies list in BingflixUsers.",
+                  "note": "README also reports enabling Provisioned Concurrency in AWS console (not defined as IaC in repo)."
+                },
+                "tmdb": {
+                  "title": "TMDB External API",
+                  "status": "verified",
+                  "tech": "REST v3 (movie details, keywords, popular, top_rated)",
+                  "responsibility": "Provides movie metadata for both recommendation feature extraction and UI display enrichment.",
+                  "inputs": "TMDB_API_KEY and movie IDs / list queries.",
+                  "outputs": "JSON metadata (genres, keywords, overview, poster_path, vote_average)."
+                },
+                "cicd": {
+                  "title": "AWS CodePipeline & CodeBuild",
+                  "status": "verified",
+                  "tech": "buildspec-node.yml & buildspec-python.yml",
+                  "responsibility": "Runs parallel monorepo builds: production npm dependencies for Node zip artifact and Docker image build/push for Python worker.",
+                  "inputs": "Repository source pushes.",
+                  "outputs": "Node API artifact & Python worker imagedefinitions.json pointing to ECR."
+                },
+                "ecr": {
+                  "title": "Amazon ECR",
+                  "status": "verified",
+                  "tech": "Docker registry (bingflix-python-worker:latest)",
+                  "responsibility": "Stores the linux/amd64 container image built with gcc/gcc-c++ and pinned NumPy/Pandas/Scikit-learn versions.",
+                  "inputs": "Docker push from CodeBuild post_build.",
+                  "outputs": "Container image pulled by ML Worker Lambda."
+                }
+              }
+            },
+            "v1": {
+              "defaultNode": "v1run",
+              "nodes": {
+                "v1client": {
+                  "title": "Web Client",
+                  "status": "historical",
+                  "tech": "HTML5, CSS3, Vanilla JS, JWT in localStorage",
+                  "responsibility": "Browses TMDB catalog and sends authenticated preference updates to Vercel backend.",
+                  "inputs": "User clicks and movie browsing actions.",
+                  "outputs": "REST requests to Node.js API on Vercel."
+                },
+                "v1node": {
+                  "title": "Node.js / Express API (Vercel)",
+                  "status": "historical",
+                  "tech": "Node.js, Express, Mongoose, Vercel Serverless Functions",
+                  "responsibility": "Handled auth, DB updates, and sent a fire-and-forget HTTP request to the Cloud Run ML service to avoid Vercel's ~10s timeout.",
+                  "inputs": "Client HTTP requests.",
+                  "outputs": "MongoDB reads/writes and non-blocking ML trigger."
+                },
+                "v1mongo": {
+                  "title": "MongoDB Atlas",
+                  "status": "historical",
+                  "tech": "Document database",
+                  "responsibility": "Stored user accounts, liked items, and precomputed recommendation IDs.",
+                  "inputs": "Writes from Node API and Flask ML service.",
+                  "outputs": "User documents and recommendation ID lists."
+                },
+                "v1run": {
+                  "title": "Python ML Service (GCP Cloud Run)",
+                  "status": "historical",
+                  "tech": "Python 3.12 slim, Flask, Gunicorn, scikit-learn, 2GB memory, 60s timeout",
+                  "responsibility": "Adopted to bypass Vercel's 250 MB serverless bundle limit. Computed TF-IDF + cosine similarity asynchronously and persisted recommendations.",
+                  "inputs": "Authenticated trigger from Vercel API + MongoDB history + TMDB metadata.",
+                  "outputs": "Top-N recommendation IDs written back to MongoDB Atlas."
+                },
+                "v1gar": {
+                  "title": "Artifact Registry & Cloud Build",
+                  "status": "historical",
+                  "tech": "Docker multi-stage build, GCP Artifact Registry",
+                  "responsibility": "Stored containerized Flask ML image deployed to Cloud Run.",
+                  "inputs": "Repository Dockerfile and Python ML code.",
+                  "outputs": "Versioned container image for Cloud Run."
+                },
+                "v1tmdb": {
+                  "title": "TMDB External API",
+                  "status": "historical",
+                  "tech": "REST v3 API",
+                  "responsibility": "Supplied movie overviews, genres, and keywords for TF-IDF text features.",
+                  "inputs": "API key and movie IDs.",
+                  "outputs": "Metadata JSON."
+                }
+              }
+            }
+          }
+          </script>
+        </div>
+
+        <figure class="cs-figure">
+          <img src="../images/projects/bingflix-v2-architecture.png" alt="Original Bingflix V2 AWS architecture diagram from ManojGitHub1/Movie-Recommendation-Bingflix showing runtime, CI/CD, and future enhancement blocks" loading="lazy">
+          <figcaption>Repository diagram from <code>ManojGitHub1/Movie-Recommendation-Bingflix</code> (note: the right-hand <em>ENHANCEMENTS</em> block - Kinesis, Glue, Athena, S3 data lake, ElastiCache/Redis, and EFS - represents <strong>proposed future enhancements</strong>, not implemented components).</figcaption>
+        </figure>
+      </section>
+
+      <!-- 4. Evolution & Trade-offs -->
+      <section class="cs-section" aria-labelledby="evolution-heading">
+        <h2 id="evolution-heading">Architectural Evolution &amp; Trade-Offs (V1 &rarr; V2)</h2>
+        <div class="cs-table-wrap">
+          <table class="cs-table">
+            <thead>
+              <tr>
+                <th>Dimension</th>
+                <th>V1 Hybrid Cloud (<code>README2.md</code>)</th>
+                <th>V2 Event-Driven AWS (<code>5e04cd7</code>)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Cloud Footprint</strong></td>
+                <td>Split across Vercel, GCP Cloud Run, and MongoDB Atlas.</td>
+                <td>Consolidated on AWS (API Gateway, Lambda, SQS, DynamoDB, SSM, ECR, CodePipeline).</td>
+              </tr>
+              <tr>
+                <td><strong>Async Decoupling</strong></td>
+                <td>Fire-and-forget HTTP call between Vercel and Cloud Run (~10s API limit vs. ~19s reported cold start).</td>
+                <td>Durable Amazon SQS queue between Node API and Python worker; API returns immediately without holding a socket open.</td>
+              </tr>
+              <tr>
+                <td><strong>ML Packaging</strong></td>
+                <td>Flask + Gunicorn Docker container on Cloud Run (bypassed Vercel's 250 MB limit).</td>
+                <td><code>public.ecr.aws/lambda/python:3.11</code> container image in ECR with pinned NumPy/Pandas/Scikit-learn versions.</td>
+              </tr>
+              <tr>
+                <td><strong>Database &amp; Secrets</strong></td>
+                <td>MongoDB Atlas + environment variables.</td>
+                <td>DynamoDB table keyed by email + encrypted SSM Parameter Store loaded on cold start.</td>
+              </tr>
+              <tr>
+                <td><strong>CI/CD</strong></td>
+                <td>Cloud Build (ML) + Vercel deployment.</td>
+                <td>Parallel CodePipeline / CodeBuild actions using <code>buildspec-node.yml</code> and <code>buildspec-python.yml</code>.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="cs-nojs-note"><em>Engineering analysis:</em> Consolidating into a single cloud provider simplifies IAM boundaries, secret management (SSM), and event durability (SQS vs. best-effort HTTP calls), at the trade-off of AWS-specific service coupling and managing container builds for the Python worker.</p>
+      </section>
+
+      <!-- 5. ML Workflow & Challenges -->
+      <section class="cs-section" aria-labelledby="challenges-heading">
+        <h2 id="challenges-heading">ML Workflow, Engineering Challenges &amp; Realities</h2>
+        <h3>Recommendation Workflow (Verified in <code>api/recommendation_worker/handler.py</code>)</h3>
+        <ol>
+          <li>Reads user's <code>likedMovies</code> from DynamoDB table <code>BingflixUsers</code>.</li>
+          <li>Fetches candidate IDs from TMDB <code>/movie/popular</code> and <code>/movie/top_rated</code> (page 1), excluding already liked IDs.</li>
+          <li>Builds a weighted text “soup” per movie by repeating <code>genres</code> and <code>keywords</code> twice alongside the overview text.</li>
+          <li>Vectorizes with <code>TfidfVectorizer(stop_words='english', min_df=2)</code>, averages liked movie vectors into a single user profile vector, computes <code>cosine_similarity</code> against candidates, and writes the top 20 movie IDs back to <code>recommendedMovies</code>.</li>
+        </ol>
+        <h3>Documented Engineering Challenges</h3>
+        <ul>
+          <li><strong>Amazon Linux 2 compiler / dependency pinning:</strong> Installing unpinned NumPy/Scikit-learn inside the Lambda Python 3.11 base image failed against older GCC toolchains. Solution: install <code>gcc</code> / <code>gcc-c++</code> in the Dockerfile and pin <code>numpy==1.26.4</code>, <code>pandas==2.2.2</code>, and <code>scikit-learn==1.4.2</code>.</li>
+          <li><strong>Parallel monorepo CI/CD:</strong> Replaced a brittle single scripted build with two clean parallel CodeBuild specs (<code>buildspec-node.yml</code> and <code>buildspec-python.yml</code>).</li>
+          <li><strong>Cold starts (owner-reported):</strong> Importing NumPy/Pandas/Scikit-learn caused cold-start latency spikes; owner documentation reports configuring Provisioned Concurrency in AWS as a deliberate cost-vs.-latency trade-off (no benchmark numbers are claimed here).</li>
+        </ul>
+      </section>
+
+      <!-- 6. Limitations & Proposed Improvements -->
+      <section class="cs-section" aria-labelledby="limitations-heading">
+        <h2 id="limitations-heading">Known Limitations &amp; Proposed Improvements</h2>
+        <div class="cs-grid-2">
+          <div class="cs-card">
+            <h3>Observed Limitations (Verified in Code)</h3>
+            <ul>
+              <li><strong>README badge mismatch:</strong> Repository badges reference TensorFlow, but the actual code uses only <code>scikit-learn</code> (TF-IDF + cosine similarity).</li>
+              <li><strong>Sequential TMDB fetching:</strong> <code>handler.py</code> calls TMDB sequentially in a loop with a 5s timeout per movie, creating latency and rate-limit sensitivity as liked lists grow.</li>
+              <li><strong>Movie-only ML trigger:</strong> <code>addSeriesLike</code> persists series likes but does not enqueue an SQS recommendation update.</li>
+              <li><strong>SQS poison-pill handling:</strong> Errors per record are caught and logged inside <code>handler.py</code>, meaning failed messages are acknowledged rather than retried via SQS partial-batch failure / Dead-Letter Queue.</li>
+              <li><strong>No IaC or automated tests:</strong> AWS resources and Provisioned Concurrency are not codified in Terraform/SAM/CDK, and <code>package.json</code> has no test script.</li>
+              <li><strong>Client-side JWT storage:</strong> Storing JWTs in <code>localStorage</code> increases XSS exposure compared to <code>HttpOnly</code> cookies.</li>
+            </ul>
+          </div>
+          <div class="cs-card">
+            <h3>Proposed Future Improvements</h3>
+            <ul>
+              <li>Enable SQS Dead-Letter Queues and Lambda <code>ReportBatchItemFailures</code> for failed recommendation jobs.</li>
+              <li>Parallelize/cache TMDB fetches (e.g., bounded async requests + Redis/ElastiCache caching) and expand candidate pool beyond page 1.</li>
+              <li>Define Lambda, API Gateway, SQS, DynamoDB, and Provisioned Concurrency in Infrastructure as Code (SAM/CDK/Terraform).</li>
+              <li>Add unit tests for auth, SQS enqueueing, and TF-IDF ranking edge cases.</li>
+              <li>Explore hybrid collaborative filtering once sufficient user-interaction data exists (<code>README.md</code> enhancement idea).</li>
+            </ul>
+          </div>
+        </div>
+        <div class="cs-actions">
+          <a href="https://github.com/ManojGitHub1/Movie-Recommendation-Bingflix" class="cs-action-btn cs-action-btn--primary" target="_blank" rel="noopener noreferrer">View Source Repo</a>
+          <a href="https://github.com/dev1abhi/Bingflix-Website" class="cs-action-btn" target="_blank" rel="noopener noreferrer">Original Repo (dev1abhi)</a>
+        </div>
+      </section>
+
+      <nav class="cs-page-footer-nav" aria-label="Case study pagination">
+        <a href="projects.html" class="cs-back-link">&larr; All Projects</a>
+        <a href="case-study-insurance-mlops.html" class="cs-back-link">Next: Vehicle Insurance MLOps &rarr;</a>
+      </nav>
+    </main>
+
+    <footer class="dev-footer">
+      <p class="footer-text">Curious about my process? Let's connect!</p>
+      <p class="copyright">© 2023–2026 Manoj Jivanagi. All Rights Reserved.</p>
+    </footer>
+  </div>
+
+  <!-- THEME TOGGLE BUTTON -->
+  <button type="button" class="theme-toggle-button" id="themeToggle" title="Toggle Theme" aria-label="Toggle color theme" aria-pressed="false">
+    <svg class="theme-icon sun-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+    <svg class="theme-icon moon-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M21.64 13a1 1 0 0 0-1.05-.14 8.05 8.05 0 0 1-3.37.73 8.15 8.15 0 0 1-8.14-8.1 8.59 8.59 0 0 1 .25-2A1 1 0 0 0 8 2.36a10.14 10.14 0 1 0 14 11.69 1 1 0 0 0-.36-1.05zm-9.5 6.69A8.14 8.14 0 0 1 7.08 5.22v.27a10.15 10.15 0 0 0 10.14 10.14 9.79 9.79 0 0 0 2.1-.22 8.11 8.11 0 0 1-7.18 4.32z"/></svg>
+  </button>
+
+  <!-- GLOBAL MUSIC WIDGET -->
+  <audio id="audio-player" src=""></audio>
+  <div id="music-widget">
+    <div class="collapsed-view" id="expand-btn"><img src="" alt="Album Art" id="album-art-collapsed" class="album-art"><div class="song-info-collapsed"><p class="now-playing-text">Now Playing</p><p class="song-title" id="song-title-collapsed">Loading...</p></div><button type="button" class="widget-btn" id="play-pause-collapsed" aria-label="Play audio" aria-pressed="false" title="Play"><i class='bx bx-play' aria-hidden="true"></i></button></div>
+    <div class="expanded-view"><div class="widget-header"><div class="header-text"><i class='bx bxs-music'></i><span>Now Playing</span></div><div class="header-buttons"><button type="button" class="widget-btn" id="playlist-btn" title="Playlist" aria-label="Toggle playlist" aria-expanded="false" aria-controls="playlist-view"><i class='bx bxs-playlist' aria-hidden="true"></i></button><button type="button" class="widget-btn" id="collapse-btn" title="Collapse" aria-label="Collapse music player"><i class='bx bx-chevron-down' aria-hidden="true"></i></button></div></div><div class="song-details-expanded"><img src="" alt="Album Art" id="album-art-expanded" class="album-art"><div class="song-info-expanded"><p class="song-title" id="song-title-expanded">Loading</p><p class="song-artist" id="song-artist-expanded">...</p></div></div><div class="progress-container" id="progress-container"><div class="waveform waveform--hybrid" data-quiet="false" aria-hidden="false"><svg id="waveform-track" class="waveform-svg" viewBox="0 0 300 40" preserveAspectRatio="none"><path d="M0 20 L5 20 L10 12 L15 28 L20 15 L25 25 L30 10 L35 30 L40 5 L45 35 L50 18 L55 22 L60 8 L65 32 L70 14 L75 26 L80 12 L85 28 L90 20 L95 20 L100 15 L105 25 L110 10 L115 30 L120 20 L125 20 L130 2 L135 38 L140 18 L145 22 L150 5 L155 35 L160 12 L165 28 L170 20 L175 20 L180 15 L185 25 L190 10 L195 30 L200 18 L205 22 L210 20 L215 20 L220 12 L225 28 L230 15 L235 25 L240 10 L245 30 L250 5 L255 35 L260 20 L265 20 L270 2 L275 38 L280 18 L285 22 L290 5 L295 35 L300 20"></path></svg><svg id="waveform-progress" class="waveform-svg progress" viewBox="0 0 300 40" preserveAspectRatio="none"><path d="M0 20 L5 20 L10 12 L15 28 L20 15 L25 25 L30 10 L35 30 L40 5 L45 35 L50 18 L55 22 L60 8 L65 32 L70 14 L75 26 L80 12 L85 28 L90 20 L95 20 L100 15 L105 25 L110 10 L115 30 L120 20 L125 20 L130 2 L135 38 L140 18 L145 22 L150 5 L155 35 L160 12 L165 28 L170 20 L175 20 L180 15 L185 25 L190 10 L195 30 L200 18 L205 22 L210 20 L215 20 L220 12 L225 28 L230 15 L235 25 L240 10 L245 30 L250 5 L255 35 L260 20 L265 20 L270 2 L275 38 L280 18 L285 22 L290 5 L295 35 L300 20"></path></svg><div class="bars" aria-hidden="true"><span class="bar" style="--i:0" data-zone="left"></span><span class="bar" style="--i:1" data-zone="left"></span><span class="bar" style="--i:2" data-zone="left"></span><span class="bar" style="--i:3" data-zone="left"></span><span class="bar" style="--i:4" data-zone="left"></span><span class="bar" style="--i:5" data-zone="left"></span><span class="bar" style="--i:6" data-zone="left"></span><span class="bar" style="--i:7" data-zone="left"></span><span class="bar" style="--i:8" data-zone="left"></span><span class="bar" style="--i:9" data-zone="left"></span><span class="bar" style="--i:10"></span><span class="bar" style="--i:11"></span><span class="bar" style="--i:12"></span><span class="bar" style="--i:13"></span><span class="bar" style="--i:14"></span><span class="bar" style="--i:15"></span><span class="bar" style="--i:16"></span><span class="bar" style="--i:17"></span><span class="bar" style="--i:18"></span><span class="bar" style="--i:19"></span><span class="bar" style="--i:20"></span><span class="bar" style="--i:21"></span><span class="bar" style="--i:22"></span><span class="bar" style="--i:23"></span><span class="bar" style="--i:24"></span><span class="bar" style="--i:25"></span><span class="bar" style="--i:26"></span><span class="bar" style="--i:27"></span><span class="bar" style="--i:28"></span><span class="bar" style="--i:29"></span><span class="bar" style="--i:30"></span><span class="bar" style="--i:31"></span><span class="bar" style="--i:32"></span><span class="bar" style="--i:33"></span><span class="bar" style="--i:34"></span><span class="bar" style="--i:35"></span></div></div><div class="time-display"><span id="current-time">0:00</span><span id="duration">0:00</span></div></div><div class="controls-and-volume-container"><div class="controls-container"><button type="button" class="widget-btn" id="prev-btn" title="Previous" aria-label="Previous track"><i class='bx bx-skip-previous' aria-hidden="true"></i></button><button type="button" class="widget-btn main-control" id="play-pause-expanded" title="Play" aria-label="Play audio" aria-pressed="false"><i class='bx bx-play' aria-hidden="true"></i></button><button type="button" class="widget-btn" id="next-btn" title="Next" aria-label="Next track"><i class='bx bx-skip-next' aria-hidden="true"></i></button></div><div class="volume-container"><i class='bx bxs-volume-low'></i><input type="range" id="volume-slider" class="volume-slider" value="70" min="0" max="100" title="Volume" aria-label="Volume"><i class='bx bxs-volume-full'></i></div></div></div>
+    <div id="playlist-view" class="playlist-view"><div class="playlist-header"><h4>Playlist</h4><button type="button" class="widget-btn" id="close-playlist-btn" title="Close" aria-label="Close playlist"><i class='bx bx-x' aria-hidden="true"></i></button></div><div id="playlist-container" class="playlist-container"></div></div>
+  </div>
+
+  <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+  <script type="module" src="../js/pages.js"></script>
+  <script type="module" src="../js/music.js"></script>
+  <script type="module" src="../js/case-study.js"></script>
+</body>
+</html>

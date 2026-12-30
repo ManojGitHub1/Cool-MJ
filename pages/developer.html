@@ -4,30 +4,32 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   
-  <title>Developer Zone | Manoj</title>
-  <meta name="title" content="Developer Zone | Manoj">
-  <meta name="description" content="A showcase of my technical skills, signature projects, and creative endeavors in the world of software development.">
-  <meta property="og:image" content="https://manojgithub1.github.io/Cool-MJ/images/share-card.png">
+  <title>Developer Zone | Manoj Jivanagi</title>
+  <meta name="description" content="Software Engineer I at Deloitte. Explore Manoj Jivanagi's verified technical toolkit, featured projects, experience, and certifications." />
+  <link rel="canonical" href="https://manojgithub1.github.io/Cool-MJ/pages/developer.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Manoj Jivanagi" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:title" content="Developer Zone | Manoj Jivanagi" />
+  <meta property="og:description" content="Software Engineer I at Deloitte. Explore Manoj Jivanagi's verified technical toolkit, featured projects, experience, and certifications." />
+  <meta property="og:url" content="https://manojgithub1.github.io/Cool-MJ/pages/developer.html" />
+  <meta property="og:image" content="https://manojgithub1.github.io/Cool-MJ/images/ShareCard.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Developer Zone | Manoj Jivanagi" />
+  <meta name="twitter:description" content="Software Engineer I at Deloitte. Explore Manoj Jivanagi's verified technical toolkit, featured projects, experience, and certifications." />
+  <meta name="twitter:image" content="https://manojgithub1.github.io/Cool-MJ/images/ShareCard.png" />
   
   <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
   <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet" />
   <!-- Shared styles (variables, layout, components) -->
-  <link rel="stylesheet" href="../css/shared.css?v=1.0.12" />
+  <link rel="stylesheet" href="../css/shared.css" />
   <!-- Page-specific styles -->
-  <link rel="stylesheet" href="../css/pages/developer.css?v=1.0.12">
+  <link rel="stylesheet" href="../css/pages/developer.css">
   
   <link rel="icon" href="../images/favicon.ico" />
-  <link rel="manifest" href="../manifest.json" />
-  <meta name="theme-color" content="#00d9ff" />
   
-  <!-- Google tag (gtag.js) -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-LR1FCJTJD0"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-    gtag('config', 'G-LR1FCJTJD0', {'anonymize_ip': true});
-  </script>
+  <!-- Analytics Consent Gate (GA4 disabled until explicit consent) -->
+  <script type="module" src="../js/analytics/analytics-consent.js"></script>
   
   <!-- Structured Data: ProfilePage Schema -->
   <script type="application/ld+json">
@@ -35,22 +37,31 @@
     "@context": "https://schema.org",
     "@type": "ProfilePage",
     "name": "Developer Zone",
-    "description": "Technical skills and expertise of Manoj Jivanagi",
+    "description": "Verified technical toolkit, featured projects, experience, and certifications of Manoj Jivanagi.",
     "mainEntity": {
       "@type": "Person",
       "name": "Manoj Jivanagi",
-      "jobTitle": "Full Stack Developer",
+      "jobTitle": "Software Engineer I at Deloitte",
       "url": "https://manojgithub1.github.io/Cool-MJ/",
+      "sameAs": [
+        "https://github.com/ManojGitHub1",
+        "https://www.linkedin.com/in/manoj-jivanagi-073179267/"
+      ],
       "knowsAbout": [
-        "Web Development",
+        "Software Engineering",
+        "Full-Stack Development",
         "Cloud Computing",
-        "JavaScript",
         "Python",
         "Java",
-        "React",
+        "JavaScript",
+        "Angular",
+        "Spring Boot",
         "Node.js",
+        "AWS",
+        "Google Cloud Platform",
+        "Docker",
         "Machine Learning",
-        "DevOps"
+        "CI/CD"
       ]
     }
   }
@@ -65,76 +76,131 @@
   <div class="dev-container">
     <header class="dev-header" data-aos="fade-down">
       <h1>Developer Zone</h1>
-      <p class="header-subtitle">Where creativity meets code. A showcase of my technical skills and creative endeavors.</p>
+      <p class="header-subtitle">Software engineering across full-stack, cloud-native, and AI/ML projects.</p>
     </header>
 
-    <nav class="dev-nav" data-aos="fade-up" data-aos-delay="100">
+    <nav class="dev-nav" aria-label="Primary navigation" data-aos="fade-up" data-aos-delay="100">
       <a href="../index.html">Home</a>
-      <a href="developer.html" class="active">Developer Zone</a>
+      <a href="developer.html" class="active" aria-current="page">Developer Zone</a>
+      <a href="journey.html">Engineering Journey</a>
       <a href="projects.html">Projects</a>
       <a href="about.html">About Me</a>
-      <a href="blog.html">Blog</a>
     </nav>
 
     <main class="dev-main">
       <section class="tech-stack" data-aos="fade-up" data-aos-delay="200">
         <h2>My Digital Toolkit</h2>
-        <div class="tech-grid">
-          <div class="tech-item">HTML5</div><div class="tech-item">CSS3</div><div class="tech-item">JavaScript</div>
-          <div class="tech-item">TypeScript</div><div class="tech-item">Flutter</div><div class="tech-item">React</div>
-          <div class="tech-item">Node.js</div><div class="tech-item">Spring Boot</div><div class="tech-item">MongoDB</div>
-          <div class="tech-item">PostgreSQL</div><div class="tech-item">Firebase</div><div class="tech-item">GCP</div><div class="tech-item">Docker</div>
+        <p class="section-note">Core technologies across personal, academic, and internship projects - supporting libraries and services appear inside each case study.</p>
+
+        <div class="toolkit-grid">
+          <div class="tech-category">
+            <h3 class="tech-category-title">Programming</h3>
+            <div class="tech-grid">
+              <div class="tech-item">Python</div>
+              <div class="tech-item">Java</div>
+              <div class="tech-item">JavaScript / TypeScript</div>
+              <div class="tech-item">SQL</div>
+            </div>
+          </div>
+
+          <div class="tech-category">
+            <h3 class="tech-category-title">Application Engineering</h3>
+            <div class="tech-grid">
+              <div class="tech-item">Angular</div>
+              <div class="tech-item">Spring Boot</div>
+              <div class="tech-item">Node.js</div>
+              <div class="tech-item">FastAPI</div>
+            </div>
+          </div>
+
+          <div class="tech-category">
+            <h3 class="tech-category-title">Cloud &amp; DevOps</h3>
+            <div class="tech-grid">
+              <div class="tech-item">AWS</div>
+              <div class="tech-item">Google Cloud</div>
+              <div class="tech-item">Docker</div>
+              <div class="tech-item">GitHub Actions</div>
+            </div>
+          </div>
+
+          <div class="tech-category">
+            <h3 class="tech-category-title">AI &amp; Data Engineering</h3>
+            <div class="tech-grid">
+              <div class="tech-item">Scikit-learn</div>
+              <div class="tech-item">MySQL</div>
+              <div class="tech-item">DynamoDB</div>
+              <div class="tech-item">Power BI</div>
+            </div>
+          </div>
         </div>
       </section>
 
       <section class="projects" data-aos="fade-up" data-aos-delay="300">
         <h2>Signature Projects</h2>
         <div class="projects-grid">
-          
+
+          <div class="project-card" data-aos="fade-up" data-aos-delay="350">
+            <div class="card-header">
+              <h3><a href="case-study-bingflix.html" class="project-title-link">Bingflix - Cloud-Native Movie Recommendation Platform <span class="project-title-arrow" aria-hidden="true">&rarr;</span></a></h3>
+              <p class="project-meta">Nov 2024–Sep 2025 · Collaborative project</p>
+            </div>
+            <div class="card-body">
+              <p>Evolved from a V1 hybrid setup (Flask, GCP Cloud Run, Artifact Registry, MongoDB Atlas, Vercel) to a V2 event-driven AWS architecture using Lambda, API Gateway, SQS, DynamoDB, Node.js/Express, and a Python Scikit-learn TF-IDF recommendation service.</p>
+            </div>
+            <div class="card-footer"><p>AWS Lambda • API Gateway • SQS • DynamoDB • Node.js • Express • Python • Scikit-learn • GCP Cloud Run</p></div>
+          </div>
+
           <div class="project-card" data-aos="fade-up" data-aos-delay="400">
-            <div class="card-header"><h3>Bingflix</h3></div>
-            <div class="card-body">
-              <p>A movie recommendation system with an ML-powered engine on GCP, engineered for fast, personalized results and secure JWT-based login.</p>
+            <div class="card-header">
+              <h3><a href="case-study-insurance-mlops.html" class="project-title-link">Vehicle Insurance Fraud Detection - End-to-End MLOps <span class="project-title-arrow" aria-hidden="true">&rarr;</span></a></h3>
+              <p class="project-meta">End-to-end MLOps pipeline</p>
             </div>
-            <div class="card-footer"><p>Node.js • Flask • GCP • MongoDB • Vercel</p></div>
-          </div>
-
-          <div class="project-card" data-aos="fade-up" data-aos-delay="500">
-            <div class="card-header"><h3>Full-Stack Task Manager</h3></div>
             <div class="card-body">
-              <p>A collaborative task management solution with a Dart-based backend. Performance is boosted with Redis caching and containerized DBs.</p>
+              <p>Modular ML pipeline ingesting data from MongoDB, storing artifacts in AWS S3, training a RandomForestClassifier with Scikit-learn and imbalanced-learn, serving predictions via FastAPI in Docker, and deploying through GitHub Actions CI/CD to AWS ECR and EC2.</p>
             </div>
-            <div class="card-footer"><p>Flutter • Dart Frog • Firebase • Redis • PostgreSQL</p></div>
-          </div>
-
-          <div class="project-card" data-aos="fade-up" data-aos-delay="600">
-            <div class="card-header"><h3>Fitness Tracker</h3></div>
-            <div class="card-body">
-              <p>An interactive fitness dashboard for tracking activity, goals, and health stats, praised for its clean UI and intuitive user flow.</p>
-            </div>
-            <div class="card-footer"><p>Angular • Spring Boot • MySQL • Chart.js</p></div>
+            <div class="card-footer"><p>Python • Scikit-learn • FastAPI • MongoDB • AWS S3 • Docker • GitHub Actions • AWS ECR / EC2</p></div>
           </div>
 
         </div>
+        <p class="projects-cta">
+          <a href="projects.html" class="projects-cta-link">Explore the full project showcase &rarr;</a>
+        </p>
       </section>
 
       <section class="certs" data-aos="fade-up" data-aos-delay="400">
-        <h2>Recognitions</h2>
+        <h2>Experience &amp; Recognitions</h2>
+
+        <h3 class="certs-group-title">Experience &amp; Leadership</h3>
         <ul>
-          <li><strong>Smart India Hackathon 2024</strong> – Team Vehicomm, Public Transport Safety Innovation</li>
-          <li><strong>Infosys Springboard</strong> – Artificial Intelligence & Deep Learning Certification</li>
+          <li><strong>Deloitte USI</strong> – Software Engineer I (Hyderabad, India)</li>
+          <li><strong>CropSky</strong> – App Development Intern, VIT Business Incubator (Oct–Dec 2024, Flutter)</li>
+          <li><strong>ACM, VIT Vellore</strong> – Senior Core (2023–2024)</li>
+          <li><strong>Smart India Hackathon</strong> – Team Vehicomm, Smart Vehicles Track (2023–2024, secure vehicle access PoC)</li>
+        </ul>
+
+        <h3 class="certs-group-title">Certifications</h3>
+        <ul>
+          <li><strong>NVIDIA</strong> – Building Real-Time Video AI Applications (November 2025)</li>
+          <li><strong>IBM Career Education Program</strong> – Generative AI Using IBM Watsonx (July 2025)</li>
+          <li><strong>Microsoft &amp; LinkedIn</strong> – Career Essentials in Data Analysis (2025)</li>
+          <li><strong>Infosys Springboard</strong> – Introduction to Deep Learning, Artificial Intelligence, and Data Science (August 2024)</li>
+        </ul>
+
+        <h3 class="certs-group-title">Personal Achievements</h3>
+        <ul>
+          <li><strong>USKA Karate</strong> – Black Belt (2015), State Silver (2017), National Gold Medalist (2018), PCMC Mayor's Trophy First Place (2020)</li>
         </ul>
       </section>
     </main>
     
     <footer class="dev-footer" data-aos="fade-up">
       <p class="footer-text">Let's build something amazing together.</p>
-      <p class="copyright">© 2025 Manoj Jivanagi. All Rights Reserved.</p>
+      <p class="copyright">© 2023–2026 Manoj Jivanagi. All Rights Reserved.</p>
     </footer>
   </div>
   
   <!-- THEME TOGGLE BUTTON -->
-  <button class="theme-toggle-button" id="themeToggle" title="Toggle Theme" aria-pressed="false">
+  <button type="button" class="theme-toggle-button" id="themeToggle" title="Toggle Theme" aria-label="Toggle color theme" aria-pressed="false">
     <svg class="theme-icon sun-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
     <svg class="theme-icon moon-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M21.64 13a1 1 0 0 0-1.05-.14 8.05 8.05 0 0 1-3.37.73 8.15 8.15 0 0 1-8.14-8.1 8.59 8.59 0 0 1 .25-2A1 1 0 0 0 8 2.36a10.14 10.14 0 1 0 14 11.69 1 1 0 0 0-.36-1.05zm-9.5 6.69A8.14 8.14 0 0 1 7.08 5.22v.27a10.15 10.15 0 0 0 10.14 10.14 9.79 9.79 0 0 0 2.1-.22 8.11 8.11 0 0 1-7.18 4.32z"/></svg>
   </button>
@@ -151,15 +217,15 @@
         <p class="now-playing-text">Now Playing</p>
         <p class="song-title" id="song-title-collapsed">Loading...</p>
       </div>
-      <button class="widget-btn" id="play-pause-collapsed"><i class='bx bx-play'></i></button>
+      <button type="button" class="widget-btn" id="play-pause-collapsed" aria-label="Play audio" aria-pressed="false" title="Play"><i class='bx bx-play' aria-hidden="true"></i></button>
     </div>
     <!-- Expanded View -->
     <div class="expanded-view">
       <div class="widget-header">
         <div class="header-text"><i class='bx bxs-music'></i><span>Now Playing</span></div>
         <div class="header-buttons">
-          <button class="widget-btn" id="playlist-btn" title="Playlist"><i class='bx bxs-playlist'></i></button>
-          <button class="widget-btn" id="collapse-btn" title="Collapse"><i class='bx bx-chevron-down'></i></button>
+          <button type="button" class="widget-btn" id="playlist-btn" title="Playlist" aria-label="Toggle playlist" aria-expanded="false" aria-controls="playlist-view"><i class='bx bxs-playlist' aria-hidden="true"></i></button>
+          <button type="button" class="widget-btn" id="collapse-btn" title="Collapse" aria-label="Collapse music player"><i class='bx bx-chevron-down' aria-hidden="true"></i></button>
         </div>
       </div>
       <div class="song-details-expanded">
@@ -181,41 +247,25 @@
       </div>
       <div class="controls-and-volume-container">
         <div class="controls-container">
-          <button class="widget-btn" id="prev-btn" title="Previous"><i class='bx bx-skip-previous'></i></button>
-          <button class="widget-btn main-control" id="play-pause-expanded" title="Play/Pause"><i class='bx bx-play'></i></button>
-          <button class="widget-btn" id="next-btn" title="Next"><i class='bx bx-skip-next'></i></button>
+          <button type="button" class="widget-btn" id="prev-btn" title="Previous" aria-label="Previous track"><i class='bx bx-skip-previous' aria-hidden="true"></i></button>
+          <button type="button" class="widget-btn main-control" id="play-pause-expanded" title="Play" aria-label="Play audio" aria-pressed="false"><i class='bx bx-play' aria-hidden="true"></i></button>
+          <button type="button" class="widget-btn" id="next-btn" title="Next" aria-label="Next track"><i class='bx bx-skip-next' aria-hidden="true"></i></button>
         </div>
         <div class="volume-container">
           <i class='bx bxs-volume-low'></i>
-          <input type="range" id="volume-slider" class="volume-slider" value="70" min="0" max="100" title="Volume" orient="horizontal">
+          <input type="range" id="volume-slider" class="volume-slider" value="70" min="0" max="100" title="Volume" aria-label="Volume">
           <i class='bx bxs-volume-full'></i>
         </div>
       </div>
     </div>
     <div id="playlist-view" class="playlist-view">
-      <div class="playlist-header"><h4>Playlist</h4><button class="widget-btn" id="close-playlist-btn" title="Close"><i class='bx bx-x'></i></button></div>
+      <div class="playlist-header"><h4>Playlist</h4><button type="button" class="widget-btn" id="close-playlist-btn" title="Close" aria-label="Close playlist"><i class='bx bx-x' aria-hidden="true"></i></button></div>
       <div id="playlist-container" class="playlist-container"></div>
     </div>
   </div>
 
   <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
-  <script src="../js/meta-manager.js?v=1.0.12"></script>
-  <script src="../js/config/meta-config.js?v=1.0.12"></script>
-  <script type="module" src="../js/pages.js?v=1.0.12"></script>
-  <script type="module" src="../js/music.js?v=1.0.12"></script>
-  
-  <!-- Initialize Meta Tags -->
-  <script>
-    // Initialize MetaManager with site configuration
-    const metaManager = new MetaManager(SITE_CONFIG);
-    
-    // Set meta tags for developer page
-    const developerMeta = getMetaConfig('developer');
-    metaManager.setPageMeta(developerMeta);
-  </script>
-  
-  <!-- Analytics Trackers -->
-  <script type="module" src="../js/analytics/scroll-tracker.js?v=1.0.12"></script>
-  <script type="module" src="../js/analytics/error-tracker.js?v=1.0.12"></script>
+  <script type="module" src="../js/pages.js"></script>
+  <script type="module" src="../js/music.js"></script>
 </body>
 </html>

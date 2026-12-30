@@ -1,0 +1,461 @@
+/* =================================================================
+   ENGINEERING JOURNEY PAGE - SCOPED TIMELINE STYLES
+   Natural extension of Cool-MJ light & dark ("neon") design language.
+   Pure HTML + CSS: fully visible and readable without JavaScript.
+   ================================================================= */
+
+.journey-container {
+  --jr-surface: #ffffff;
+  --jr-surface-alt: #f4fbfa;
+  --jr-border: #dce5e4;
+  --jr-rail: #9cd4cf;
+  --jr-accent: #11999e;
+  --jr-accent-dark: #0d7a7e;
+  --jr-accent-soft: #e4f9f5;
+  --jr-text: #3d4a49;
+  --jr-muted: #516463;
+  --jr-heading: #11999e;
+  --jr-shadow: 0 6px 22px rgba(17, 153, 158, 0.08);
+  --jr-dot-bg: #11999e;
+  --jr-dot-ring: #e4f9f5;
+  --jr-code-bg: #eef7f6;
+}
+
+body:not(.light-mode) .journey-container {
+  --jr-surface: #112240;
+  --jr-surface-alt: #162b4d;
+  --jr-border: #233a5e;
+  --jr-rail: rgba(100, 255, 218, 0.35);
+  --jr-accent: #64ffda;
+  --jr-accent-dark: #00d9ff;
+  --jr-accent-soft: rgba(100, 255, 218, 0.12);
+  --jr-text: #ccd6f6;
+  --jr-muted: #9aa7c7;
+  --jr-heading: #64ffda;
+  --jr-shadow: 0 10px 28px rgba(2, 12, 27, 0.52);
+  --jr-dot-bg: #64ffda;
+  --jr-dot-ring: #0a192f;
+  --jr-code-bg: rgba(100, 255, 218, 0.08);
+}
+
+.journey-main {
+  max-width: 860px;
+  margin: 0 auto;
+  text-align: left;
+  color: var(--jr-text);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  line-height: 1.66;
+}
+
+/* ===== Top Return & Jump Navigation ===== */
+.journey-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px 16px;
+  margin: 0 0 24px;
+}
+
+.journey-nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--jr-border);
+  background: var(--jr-surface);
+  color: var(--jr-accent-dark);
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+body:not(.light-mode) .journey-nav-link {
+  color: var(--jr-accent);
+}
+
+.journey-nav-link:hover {
+  border-color: var(--jr-accent);
+  background: var(--jr-accent-soft);
+}
+
+.journey-nav-link:focus-visible,
+.journey-action-link:focus-visible,
+.journey-inline-link:focus-visible {
+  outline: 2px solid var(--jr-accent);
+  outline-offset: 3px;
+}
+
+/* ===== Intro Card ===== */
+.journey-intro {
+  margin: 0 0 36px;
+  padding: 20px 24px;
+  border-radius: 12px;
+  border: 1px solid var(--jr-border);
+  background: var(--jr-surface);
+  box-shadow: var(--jr-shadow);
+  text-align: center;
+}
+
+.journey-intro-tagline {
+  margin: 0 0 8px;
+  font-family: "Merienda", cursive;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--jr-heading);
+}
+
+.journey-intro p:last-child {
+  margin: 0 auto;
+  max-width: 650px;
+  font-size: 0.97rem;
+  color: var(--jr-muted);
+}
+
+/* ===== Chronological Vertical Timeline ===== */
+.journey-timeline {
+  position: relative;
+  list-style: none;
+  margin: 0;
+  padding: 6px 0 6px 34px;
+}
+
+.journey-timeline::before {
+  content: '';
+  position: absolute;
+  top: 12px;
+  bottom: 12px;
+  left: 11px;
+  width: 2px;
+  background: var(--jr-rail);
+  border-radius: 2px;
+}
+
+.journey-item {
+  position: relative;
+  margin: 0 0 26px;
+}
+
+.journey-item:last-child {
+  margin-bottom: 0;
+}
+
+/* Timeline Marker Dot */
+.journey-item::before {
+  content: '';
+  position: absolute;
+  top: 24px;
+  left: -29px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--jr-dot-bg);
+  border: 3px solid var(--jr-dot-ring);
+  box-shadow: 0 0 0 2px var(--jr-rail);
+}
+
+.journey-item--foundation::before {
+  background: var(--jr-surface);
+  box-shadow: 0 0 0 2px var(--jr-accent);
+}
+
+.journey-item--current::before {
+  width: 14px;
+  height: 14px;
+  left: -30px;
+  top: 23px;
+}
+
+/* Milestone Card */
+.journey-card {
+  padding: 20px 24px;
+  background: var(--jr-surface);
+  border: 1px solid var(--jr-border);
+  border-radius: 12px;
+  box-shadow: var(--jr-shadow);
+  transition: border-color 0.25s ease;
+  overflow-wrap: break-word;
+}
+
+.journey-card:hover {
+  border-color: var(--jr-accent);
+}
+
+.journey-item--closing .journey-card {
+  background: var(--jr-surface-alt);
+  border-style: dashed;
+  border-color: var(--jr-rail);
+  text-align: center;
+}
+
+.journey-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  margin: 0 0 8px;
+}
+
+.journey-date {
+  display: inline-block;
+  font-family: 'Fira Code', monospace;
+  font-size: 0.79rem;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--jr-accent-soft);
+  color: var(--jr-accent-dark);
+  border: 1px solid var(--jr-border);
+}
+
+body:not(.light-mode) .journey-date {
+  color: var(--jr-accent);
+}
+
+.journey-stage {
+  font-family: 'Fira Code', monospace;
+  font-size: 0.74rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--jr-muted);
+}
+
+.journey-card h2 {
+  margin: 0 0 10px;
+  font-family: "Merienda", cursive;
+  font-size: 1.32rem;
+  line-height: 1.35;
+  color: var(--jr-heading);
+  text-align: left;
+}
+
+.journey-card h2::after {
+  display: none;
+}
+
+.journey-item--closing .journey-card h2 {
+  text-align: center;
+}
+
+.journey-item--closing .journey-meta {
+  justify-content: center;
+}
+
+.journey-card p {
+  margin: 0 0 10px;
+  font-size: 0.96rem;
+}
+
+.journey-card p:last-child {
+  margin-bottom: 0;
+}
+
+.journey-list {
+  margin: 8px 0 12px;
+  padding-left: 20px;
+}
+
+.journey-list li {
+  margin-bottom: 5px;
+  font-size: 0.94rem;
+}
+
+.journey-card code {
+  font-family: 'Fira Code', monospace;
+  font-size: 0.85em;
+  background: var(--jr-code-bg);
+  padding: 1px 6px;
+  border-radius: 4px;
+}
+
+.journey-inline-link {
+  color: var(--jr-accent-dark);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+body:not(.light-mode) .journey-inline-link {
+  color: var(--jr-accent);
+}
+
+/* Sub-blocks inside multi-item milestones (e.g., 2025) */
+.journey-subgrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 12px 0;
+}
+
+.journey-subcard {
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: var(--jr-surface-alt);
+  border: 1px solid var(--jr-border);
+}
+
+.journey-subcard h3 {
+  margin: 0 0 4px;
+  font-family: "Merienda", cursive;
+  font-size: 1rem;
+  color: var(--jr-heading);
+}
+
+.journey-subcard p {
+  margin: 0 0 8px;
+  font-size: 0.89rem;
+  line-height: 1.55;
+}
+
+.journey-subcard p:last-child {
+  margin-bottom: 0;
+}
+
+/* Compact Tech Tags */
+.journey-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+}
+
+.journey-tags li {
+  margin: 0;
+  padding: 3px 9px;
+  border-radius: 5px;
+  background: var(--jr-surface-alt);
+  border: 1px solid var(--jr-border);
+  font-family: 'Fira Code', monospace;
+  font-size: 0.76rem;
+  color: var(--jr-muted);
+}
+
+.journey-item--closing .journey-tags {
+  justify-content: center;
+}
+
+/* Action Links */
+.journey-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.journey-item--closing .journey-links {
+  justify-content: center;
+}
+
+.journey-action-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 13px;
+  border-radius: 6px;
+  border: 1.5px solid var(--jr-accent);
+  color: var(--jr-accent-dark);
+  font-family: "Merienda", cursive;
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+body:not(.light-mode) .journey-action-link {
+  color: var(--jr-accent);
+}
+
+.journey-action-link:hover {
+  background: var(--jr-accent);
+  color: #ffffff;
+}
+
+body:not(.light-mode) .journey-action-link:hover {
+  color: #0a192f;
+}
+
+.journey-note {
+  font-size: 0.87rem;
+  color: var(--jr-muted);
+  font-style: italic;
+}
+
+.journey-closing-tagline {
+  font-family: "Merienda", cursive;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--jr-heading);
+  margin: 10px 0 8px;
+}
+
+.journey-closing-tagline .pro {
+  display: inline;
+}
+
+/* ===== Bottom Navigation ===== */
+.journey-footer-nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 34px;
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 767px) {
+  .journey-timeline {
+    padding-left: 24px;
+  }
+
+  .journey-timeline::before {
+    left: 6px;
+  }
+
+  .journey-item::before {
+    left: -24px;
+    width: 10px;
+    height: 10px;
+    top: 22px;
+  }
+
+  .journey-item--current::before {
+    left: -25px;
+    width: 12px;
+    height: 12px;
+    top: 21px;
+  }
+
+  .journey-card {
+    padding: 16px 16px;
+  }
+
+  .journey-card h2 {
+    font-size: 1.16rem;
+  }
+
+  .journey-subgrid {
+    grid-template-columns: 1fr;
+  }
+
+  .journey-intro {
+    padding: 16px 16px;
+  }
+}
+
+@media (max-width: 420px) {
+  .journey-container .dev-header h1 {
+    font-size: clamp(2.15rem, 11vw, 3rem);
+    line-height: 1.2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .journey-nav-link,
+  .journey-card,
+  .journey-action-link {
+    transition: none;
+  }
+}

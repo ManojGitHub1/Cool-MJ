@@ -4,7 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>404 - Page Not Found | Manoj Portfolio</title>
-  <link rel="icon" href="/Cool-MJ/images/favicon.ico">
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="icon" id="faviconLink" href="/Cool-MJ/images/favicon.ico">
   <link href="https://fonts.googleapis.com/css2?family=Merienda:wght@400;700&display=swap" rel="stylesheet">
   <style>
     * {
@@ -269,6 +270,22 @@
         font-size: 1rem;
       }
     }
+
+    .btn:focus-visible,
+    .links a:focus-visible {
+      outline: 2px solid #64ffda;
+      outline-offset: 3px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .error-container,
+      .error-code,
+      .error-icon,
+      h1,
+      .suggestions h2 {
+        animation: none;
+      }
+    }
   </style>
 </head>
 <body>
@@ -282,30 +299,49 @@
     </p>
     
     <div class="buttons">
-      <a href="/Cool-MJ/" class="btn btn-primary">Go Home</a>
-      <button onclick="window.history.back()" class="btn btn-secondary">Go Back</button>
+      <a href="/Cool-MJ/" data-base-href="/" class="btn btn-primary">Go Home</a>
+      <button type="button" id="goBackBtn" class="btn btn-secondary">Go Back</button>
     </div>
 
     <div class="suggestions">
       <h2>Popular Pages</h2>
       <div class="links">
-        <a href="/Cool-MJ/">Home</a>
-        <a href="/Cool-MJ/pages/developer.html">Developer</a>
-        <a href="/Cool-MJ/pages/projects.html">Projects</a>
-        <a href="/Cool-MJ/pages/about.html">About</a>
-        <a href="/Cool-MJ/pages/blog.html">Blog</a>
+        <a href="/Cool-MJ/" data-base-href="/">Home</a>
+        <a href="/Cool-MJ/pages/developer.html" data-base-href="/pages/developer.html">Developer</a>
+        <a href="/Cool-MJ/pages/journey.html" data-base-href="/pages/journey.html">Journey</a>
+        <a href="/Cool-MJ/pages/projects.html" data-base-href="/pages/projects.html">Projects</a>
+        <a href="/Cool-MJ/pages/about.html" data-base-href="/pages/about.html">About</a>
       </div>
     </div>
   </div>
 
   <script>
-    // Log 404 to Google Analytics if available
-    if (typeof gtag !== 'undefined') {
-      gtag('event', 'page_not_found', {
-        event_category: '404 Error',
-        event_label: window.location.pathname
+    (function () {
+      const path = window.location.pathname;
+      const isSubpath = path === '/Cool-MJ' || path.startsWith('/Cool-MJ/');
+      const basePath = isSubpath ? '/Cool-MJ' : '';
+
+      const favicon = document.getElementById('faviconLink');
+      if (favicon) {
+        favicon.setAttribute('href', basePath + '/images/favicon.ico');
+      }
+
+      document.querySelectorAll('a[data-base-href]').forEach(function (link) {
+        const target = link.getAttribute('data-base-href');
+        if (target) link.setAttribute('href', basePath + target);
       });
-    }
+
+      const backBtn = document.getElementById('goBackBtn');
+      if (backBtn) {
+        backBtn.addEventListener('click', function () {
+          if (window.history.length > 1) {
+            window.history.back();
+          } else {
+            window.location.href = basePath + '/';
+          }
+        });
+      }
+    })();
   </script>
 </body>
 </html>

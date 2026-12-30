@@ -1,0 +1,725 @@
+/* =================================================================
+   CASE STUDY PAGES - SHARED SCOPED STYLES
+   Natural extension of Cool-MJ light & dark ("neon") design language.
+   Zero global CSS side effects; full keyboard & reduced-motion support.
+   ================================================================= */
+
+.cs-container {
+  --cs-surface: #ffffff;
+  --cs-surface-alt: #f4fbfa;
+  --cs-border: #dce5e4;
+  --cs-border-strong: #9cd4cf;
+  --cs-accent: #11999e;
+  --cs-accent-dark: #0d7a7e;
+  --cs-accent-soft: #e4f9f5;
+  --cs-text: #3d4a49;
+  --cs-muted: #516463;
+  --cs-heading: #11999e;
+  --cs-shadow: 0 6px 22px rgba(17, 153, 158, 0.08);
+  --cs-node-fill: #ffffff;
+  --cs-node-stroke: #11999e;
+  --cs-node-text: #243433;
+  --cs-edge: #6d8987;
+  --cs-edge-active: #0d7a7e;
+  --cs-badge-verified-bg: #e4f9f5;
+  --cs-badge-verified-text: #0d7a7e;
+  --cs-badge-reported-bg: #fff6e5;
+  --cs-badge-reported-text: #855200;
+  --cs-badge-proposed-bg: #eef2ff;
+  --cs-badge-proposed-text: #3730a3;
+  --cs-warn-bg: #fff9eb;
+  --cs-warn-border: #e5b961;
+  --cs-warn-text: #5a4212;
+  --cs-code-bg: #eef7f6;
+}
+
+body:not(.light-mode) .cs-container {
+  --cs-surface: #112240;
+  --cs-surface-alt: #162b4d;
+  --cs-border: #233a5e;
+  --cs-border-strong: #64ffda;
+  --cs-accent: #64ffda;
+  --cs-accent-dark: #00d9ff;
+  --cs-accent-soft: rgba(100, 255, 218, 0.12);
+  --cs-text: #ccd6f6;
+  --cs-muted: #9aa7c7;
+  --cs-heading: #64ffda;
+  --cs-shadow: 0 10px 30px rgba(2, 12, 27, 0.55);
+  --cs-node-fill: #0d1d36;
+  --cs-node-stroke: #64ffda;
+  --cs-node-text: #e6f1ff;
+  --cs-edge: #5d7399;
+  --cs-edge-active: #00d9ff;
+  --cs-badge-verified-bg: rgba(100, 255, 218, 0.14);
+  --cs-badge-verified-text: #64ffda;
+  --cs-badge-reported-bg: rgba(255, 200, 87, 0.14);
+  --cs-badge-reported-text: #ffd479;
+  --cs-badge-proposed-bg: rgba(129, 140, 248, 0.18);
+  --cs-badge-proposed-text: #c7d2fe;
+  --cs-warn-bg: rgba(255, 200, 87, 0.08);
+  --cs-warn-border: rgba(255, 200, 87, 0.45);
+  --cs-warn-text: #f3d9a4;
+  --cs-code-bg: rgba(100, 255, 218, 0.08);
+}
+
+/* ===== Breadcrumb / Return Link ===== */
+.cs-breadcrumb {
+  margin: 0 auto 28px;
+  max-width: 980px;
+  text-align: left;
+  font-size: 0.92rem;
+}
+
+.cs-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--cs-accent-dark);
+  text-decoration: none;
+  font-weight: 700;
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--cs-border);
+  background: var(--cs-surface);
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+body:not(.light-mode) .cs-back-link {
+  color: var(--cs-accent);
+}
+
+.cs-back-link:hover {
+  border-color: var(--cs-accent);
+  background: var(--cs-accent-soft);
+}
+
+.cs-back-link:focus-visible,
+.cs-action-btn:focus-visible,
+.cs-inline-link:focus-visible,
+.arch-tab:focus-visible,
+.arch-chip:focus-visible,
+.arch-node:focus-visible {
+  outline: 2px solid var(--cs-accent);
+  outline-offset: 3px;
+}
+
+/* ===== Case Study Body Container ===== */
+.cs-main {
+  max-width: 980px;
+  margin: 0 auto;
+  text-align: left;
+  color: var(--cs-text);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  line-height: 1.68;
+}
+
+.cs-hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  margin-bottom: 18px;
+}
+
+.cs-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-family: 'Fira Code', monospace;
+  font-size: 0.78rem;
+  background: var(--cs-accent-soft);
+  color: var(--cs-accent-dark);
+  border: 1px solid var(--cs-border);
+}
+
+body:not(.light-mode) .cs-pill {
+  color: var(--cs-accent);
+}
+
+.cs-pill--reported {
+  background: var(--cs-badge-reported-bg);
+  color: var(--cs-badge-reported-text);
+}
+
+.cs-pill--verified {
+  background: var(--cs-badge-verified-bg);
+  color: var(--cs-badge-verified-text);
+}
+
+.cs-pill--proposed {
+  background: var(--cs-badge-proposed-bg);
+  color: var(--cs-badge-proposed-text);
+}
+
+/* ===== Sections ===== */
+.cs-section {
+  margin: 0 0 34px;
+  padding: 26px 28px;
+  background: var(--cs-surface);
+  border: 1px solid var(--cs-border);
+  border-radius: 12px;
+  box-shadow: var(--cs-shadow);
+  overflow-wrap: break-word;
+}
+
+.cs-section h2 {
+  font-family: "Merienda", cursive;
+  font-size: 1.5rem;
+  color: var(--cs-heading);
+  margin: 0 0 14px;
+  text-align: left;
+  line-height: 1.3;
+}
+
+.cs-section h2::after {
+  display: none;
+}
+
+.cs-section h3 {
+  font-family: "Merienda", cursive;
+  font-size: 1.15rem;
+  color: var(--cs-heading);
+  margin: 22px 0 8px;
+  text-align: left;
+}
+
+.cs-section p {
+  margin: 0 0 12px;
+  font-size: 0.98rem;
+}
+
+.cs-section p:last-child {
+  margin-bottom: 0;
+}
+
+.cs-section ul,
+.cs-section ol {
+  margin: 0 0 12px;
+  padding-left: 22px;
+}
+
+.cs-section li {
+  margin-bottom: 7px;
+  font-size: 0.96rem;
+}
+
+.cs-section code {
+  font-family: 'Fira Code', monospace;
+  font-size: 0.87em;
+  background: var(--cs-code-bg);
+  padding: 1px 6px;
+  border-radius: 4px;
+}
+
+.cs-inline-link {
+  color: var(--cs-accent-dark);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+body:not(.light-mode) .cs-inline-link {
+  color: var(--cs-accent);
+}
+
+/* ===== Quick Stats / Evidence Strip ===== */
+.cs-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 14px;
+  margin: 16px 0 10px;
+}
+
+.cs-metric-card {
+  background: var(--cs-surface-alt);
+  border: 1px solid var(--cs-border);
+  border-radius: 10px;
+  padding: 14px 16px;
+}
+
+.cs-metric-value {
+  margin: 0;
+  font-family: 'Fira Code', monospace;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--cs-heading);
+}
+
+.cs-metric-label {
+  margin: 4px 0 0;
+  font-size: 0.84rem;
+  color: var(--cs-muted);
+}
+
+/* ===== Two-column Info Grids ===== */
+.cs-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 12px;
+}
+
+.cs-card {
+  background: var(--cs-surface-alt);
+  border: 1px solid var(--cs-border);
+  border-radius: 10px;
+  padding: 16px 18px;
+}
+
+.cs-card h3 {
+  margin-top: 0;
+  font-size: 1.05rem;
+}
+
+/* ===== Evidence / Callout Boxes ===== */
+.cs-callout {
+  margin: 16px 0;
+  padding: 14px 18px;
+  border-radius: 8px;
+  border-left: 4px solid var(--cs-warn-border);
+  background: var(--cs-warn-bg);
+  color: var(--cs-warn-text);
+  font-size: 0.92rem;
+}
+
+.cs-callout p {
+  margin: 0;
+  font-size: 0.92rem;
+}
+
+.cs-callout--info {
+  border-left-color: var(--cs-accent);
+  background: var(--cs-accent-soft);
+  color: var(--cs-text);
+}
+
+/* ===== Tech Stack Chips ===== */
+.cs-tech-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  list-style: none;
+  padding: 0;
+  margin: 10px 0 0;
+}
+
+.cs-tech-list li {
+  margin: 0;
+  padding: 5px 11px;
+  border-radius: 6px;
+  background: var(--cs-accent-soft);
+  border: 1px solid var(--cs-border);
+  font-family: 'Fira Code', monospace;
+  font-size: 0.8rem;
+  color: var(--cs-text);
+}
+
+/* ===== Tables ===== */
+.cs-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  margin: 14px 0;
+  border: 1px solid var(--cs-border);
+  border-radius: 8px;
+}
+
+.cs-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  min-width: 520px;
+}
+
+.cs-table th,
+.cs-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--cs-border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.cs-table thead th {
+  background: var(--cs-surface-alt);
+  color: var(--cs-heading);
+  font-weight: 700;
+}
+
+.cs-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* ===== Evidence Status Legend ===== */
+.cs-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  margin: 10px 0 14px;
+  font-size: 0.83rem;
+  color: var(--cs-muted);
+}
+
+/* ===== Interactive Architecture Explorer ===== */
+.arch-explorer {
+  margin-top: 16px;
+}
+
+.arch-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.arch-tab {
+  appearance: none;
+  border: 1.5px solid var(--cs-border);
+  background: var(--cs-surface-alt);
+  color: var(--cs-text);
+  border-radius: 8px;
+  padding: 9px 16px;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.arch-tab:hover {
+  border-color: var(--cs-accent);
+}
+
+.arch-tab[aria-selected="true"] {
+  background: var(--cs-accent);
+  border-color: var(--cs-accent);
+  color: #ffffff;
+}
+
+body:not(.light-mode) .arch-tab[aria-selected="true"] {
+  color: #0a192f;
+}
+
+.arch-panel[hidden] {
+  display: none;
+}
+
+.arch-panel-intro {
+  font-size: 0.92rem;
+  color: var(--cs-muted);
+  margin: 0 0 12px;
+}
+
+.arch-svg-scroll {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--cs-border);
+  border-radius: 10px;
+  background: var(--cs-surface-alt);
+  padding: 12px;
+  box-sizing: border-box;
+  -webkit-overflow-scrolling: touch;
+}
+
+.arch-svg {
+  display: block;
+  width: 100%;
+  min-width: 660px;
+  height: auto;
+}
+
+.arch-group-box {
+  fill: none;
+  stroke: var(--cs-border-strong);
+  stroke-width: 1.2;
+  stroke-dasharray: 5 4;
+  opacity: 0.7;
+}
+
+.arch-group-label {
+  fill: var(--cs-muted);
+  font-family: 'Fira Code', monospace;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.arch-edge {
+  fill: none;
+  stroke: var(--cs-edge);
+  stroke-width: 2;
+  transition: stroke 0.2s ease, stroke-width 0.2s ease, opacity 0.2s ease;
+}
+
+.arch-edge--async {
+  stroke-dasharray: 6 4;
+}
+
+.arch-edge.is-active {
+  stroke: var(--cs-edge-active);
+  stroke-width: 3;
+}
+
+.arch-edge.is-dimmed {
+  opacity: 0.25;
+}
+
+.arch-edge-label {
+  fill: var(--cs-muted);
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 10.5px;
+  font-weight: 600;
+}
+
+.arch-node {
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+}
+
+.arch-node rect {
+  fill: var(--cs-node-fill);
+  stroke: var(--cs-node-stroke);
+  stroke-width: 1.75;
+  transition: stroke-width 0.2s ease, fill 0.2s ease;
+}
+
+.arch-node--reported rect {
+  stroke-dasharray: 5 3;
+}
+
+.arch-node text.arch-node-title {
+  fill: var(--cs-node-text);
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.arch-node text.arch-node-sub {
+  fill: var(--cs-muted);
+  font-family: 'Fira Code', monospace;
+  font-size: 9.8px;
+}
+
+.arch-node.is-connected rect {
+  stroke-width: 2.5;
+  stroke: var(--cs-edge-active);
+}
+
+.arch-node.is-selected rect {
+  fill: var(--cs-accent-soft);
+  stroke: var(--cs-accent-dark);
+  stroke-width: 3;
+}
+
+body:not(.light-mode) .arch-node.is-selected rect {
+  stroke: var(--cs-accent);
+}
+
+.arch-node.is-dimmed {
+  opacity: 0.35;
+}
+
+.arch-chip-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.arch-chip {
+  appearance: none;
+  border: 1px solid var(--cs-border);
+  background: var(--cs-surface);
+  color: var(--cs-text);
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-family: 'Fira Code', monospace;
+  font-size: 0.78rem;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.arch-chip:hover {
+  border-color: var(--cs-accent);
+}
+
+.arch-chip[aria-pressed="true"] {
+  background: var(--cs-accent);
+  border-color: var(--cs-accent);
+  color: #ffffff;
+  font-weight: 700;
+}
+
+body:not(.light-mode) .arch-chip[aria-pressed="true"] {
+  color: #0a192f;
+}
+
+.arch-inspector {
+  margin-top: 14px;
+  padding: 16px 18px;
+  border-radius: 10px;
+  border: 1.5px solid var(--cs-border-strong);
+  background: var(--cs-surface);
+}
+
+.arch-inspector-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin-bottom: 8px;
+}
+
+.arch-inspector-title {
+  margin: 0;
+  font-family: "Merienda", cursive;
+  font-size: 1.12rem;
+  color: var(--cs-heading);
+}
+
+.arch-inspector-meta {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 10px 18px;
+  margin-top: 10px;
+  font-size: 0.89rem;
+}
+
+.arch-inspector-label {
+  font-family: 'Fira Code', monospace;
+  font-size: 0.74rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--cs-muted);
+  margin: 0 0 2px;
+}
+
+.arch-inspector-value {
+  margin: 0;
+  color: var(--cs-text);
+}
+
+.arch-hint {
+  margin: 8px 0 0;
+  font-size: 0.82rem;
+  color: var(--cs-muted);
+}
+
+/* ===== Static No-JS Fallback Table / Notes ===== */
+.cs-nojs-note {
+  margin-top: 12px;
+  font-size: 0.86rem;
+  color: var(--cs-muted);
+}
+
+/* ===== Figures & Verified Visuals ===== */
+.cs-figure {
+  margin: 18px 0 0;
+  border: 1px solid var(--cs-border);
+  border-radius: 10px;
+  padding: 12px;
+  background: var(--cs-surface-alt);
+}
+
+.cs-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 6px;
+  background: #ffffff;
+}
+
+.cs-figure figcaption {
+  margin-top: 10px;
+  font-size: 0.85rem;
+  color: var(--cs-muted);
+  line-height: 1.5;
+}
+
+/* ===== Action Buttons Footer ===== */
+.cs-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 18px;
+}
+
+.cs-action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 2px solid var(--cs-accent);
+  border-radius: 8px;
+  font-family: "Merienda", cursive;
+  color: var(--cs-accent-dark);
+  background: transparent;
+  font-size: 0.96rem;
+  font-weight: 700;
+  padding: 10px 20px;
+  text-decoration: none;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+body:not(.light-mode) .cs-action-btn {
+  color: var(--cs-accent);
+}
+
+.cs-action-btn:hover {
+  background: var(--cs-accent);
+  color: #ffffff;
+}
+
+body:not(.light-mode) .cs-action-btn:hover {
+  color: #0a192f;
+}
+
+.cs-action-btn--primary {
+  background: var(--cs-accent);
+  color: #ffffff;
+}
+
+body:not(.light-mode) .cs-action-btn--primary {
+  color: #0a192f;
+}
+
+.cs-action-btn--primary:hover {
+  background: var(--cs-accent-dark);
+  border-color: var(--cs-accent-dark);
+}
+
+.cs-page-footer-nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 28px;
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 767px) {
+  .cs-section {
+    padding: 20px 18px;
+  }
+
+  .cs-section h2 {
+    font-size: 1.32rem;
+  }
+
+  .cs-grid-2 {
+    grid-template-columns: 1fr;
+  }
+
+  .cs-action-btn {
+    padding: 9px 16px;
+    font-size: 0.9rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cs-back-link,
+  .cs-action-btn,
+  .arch-tab,
+  .arch-chip,
+  .arch-edge,
+  .arch-node,
+  .arch-node rect {
+    transition: none;
+  }
+}

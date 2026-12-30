@@ -1,0 +1,24 @@
+# Temporary testing & verification artifacts (do not commit)
+docs/baseline-screenshots/
+docs/phase2-screenshots/
+docs/*-screenshots/
+docs/test-artifacts/
+docs/test-results/
+test-results/
+playwright-report/
+lighthouse-*.json
+lighthouse-*.html
+*.log
+scratch/
+tmp/
+chrome-audit-profile/
+sw-profile-*/
+
+# OS / Editor noise
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+.vscode/
+.idea/
