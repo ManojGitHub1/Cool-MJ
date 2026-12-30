@@ -7,7 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-## [Unreleased] - Phases 2, 3, 4, 5, 6, 7, 8A & 8A.1 (`develop`)
+## [Unreleased] - Phases 2, 3, 4, 5, 6, 7, 8A, 8A.1 & 8A.2 (`develop`)
+
+### Fixed (Phase 8A.2 — Final Owner-Approved Correction)
+- Removed `data-aos="fade-up" data-aos-delay="1000"` from `#music-widget` in `index.html` so the music widget is immediately visible and usable at `scrollY=0` on desktop and mobile while keeping all other homepage AOS animations unchanged.
 
 ### Added (Phase 8A.1 — Owner Review, UX Refinement & Continuous Playback)
 - `js/core/pjax-nav.js`: lightweight zero-dependency progressive same-document navigation (strict 9-page allowlist supporting root & `/Cool-MJ/`, `AbortController`, `DOMParser` without executing fetched scripts, zero-flash `css/pages/*.css` swapping, History API Back/Forward, route announcer, graceful full-page fallback) preserving the live `<audio>`, `#audio-player-native-fallback`, `AudioContext`, `AnalyserNode`, and `#music-widget` DOM across internal navigation.

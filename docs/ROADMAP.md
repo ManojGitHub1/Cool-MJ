@@ -1,6 +1,6 @@
 # Cool-MJ 2.0 — Finalized Scope & Roadmap
 
-> **Status:** Phase 8A.1 Complete — Release Candidate Blocked Pending Owner Decisions (no push, merge, or deploy authorized)  
+> **Status:** Phase 8A.2 Complete — Release Candidate Ready (awaiting explicit owner Phase 8B release approval; no push, merge, or deploy yet)  
 > **Last Updated:** 2026-12-30
 
 ## Finalized Product Scope
@@ -61,7 +61,7 @@
 | **Phase 5** | **Existing Music Player Refinement** | Refine existing player without redesign: SoundCloud-style light waveform, neon dark oscilloscope, safe Web Audio `AnalyserNode` with honest progress fallback, seek/volume/state/a11y improvements, mobile overlap fix (`#music-widget` vs `#themeToggle`) *(permanent audio-source licensing decision pending before Phase 8)* | **Done** (`25bd43e`) |
 | **Phase 6** | **Project Case Studies & Interactive Architecture** | Completed Phase 5 correctives (dual-element Web Audio fallback + mobile playlist/consent overlap fix) + 4 evidence-based static case studies (`Bingflix`, `Insurance MLOps`, `Fitness Tracker`, `SKU Profitability`) with zero-dependency interactive SVG/HTML architecture & data-flow explorers, cropped PII-free SKU Power BI canvases, local diagrams, `.btn-case-study` navigation & `sitemap.xml` (8 URLs) | **Done** (`637abb0`) |
 | **Phase 7** | **Engineering Journey & Developer Zone Integration** | Dedicated pure HTML/CSS chronological timeline (`pages/journey.html`, `css/pages/journey.css`, 11 verified milestones 2015–2026 & onward), integrated into `pages/developer.html` & `pages/about.html`, `sitemap.xml` (9 URLs), Phase 6 follow-up consistency checks (SKU `Profit %` wording, no-JS checks on remaining 3 case studies, asset metadata/license audit). **All 3 approved advanced features complete.** | **Done** (`90bab5b`) |
-| **Phase 8** | **QA & Production Release** | **8A & 8A.1 complete:** online font/artwork check, responsive sweeps, a11y/SEO/security/privacy audit, SW kill-switch sanity check, lab perf metrics, owner UX refinements (Sports & Fitness copy, LeetCode replacing Medium, curated 4×4 Toolkit, 2 Signature Projects, Journey in primary nav, consolidated Bingflix attribution, dark neon rounded-bar waveform), and progressive `pjax-nav.js` continuous music playback. **8B blocked:** awaiting permanent audio-source licensing, diagram redistribution confirmation, visual acceptance, and explicit owner push/merge/deploy approval. | **8A.1 Complete / 8B Blocked** |
+| **Phase 8** | **QA & Production Release** | **8A, 8A.1 & 8A.2 complete:** full QA, owner UX refinements, progressive `pjax-nav.js` continuous playback, immediate homepage `#music-widget` visibility at `scrollY=0`, and owner confirmation resolving music licensing & diagram redistribution items (*distinct from independently verified legal docs*). **8B pending:** awaiting explicit owner authorization to push, merge `develop` → `master`, and deploy. | **8A.2 Complete / Ready for 8B** |
 
 ---
 

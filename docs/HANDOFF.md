@@ -1,6 +1,6 @@
 # Cool-MJ 2.0 — Handoff & Phase 8A Release-Candidate Summary
 
-> **Current Phase:** Phase 8A.1 — Owner Review, UX Refinement & Continuous Music Playback (**Complete; Production Release Blocked Pending Owner Decisions**)  
+> **Current Phase:** Phase 8A.2 — Final Owner-Approved Correction (**Complete — Release Candidate Ready for Phase 8B**)  
 > **Active Branch:** `develop`  
 > **Production Branch:** `master` (untouched at `f019dab1213a2c4923053499fb77338a4cb31b14`)  
 > **Archival Tag:** `legacy-v1` → `f019dab1213a2c4923053499fb77338a4cb31b14`  
@@ -24,6 +24,15 @@ Total indexable content pages: **9** (+ custom `404.html`).
 
 ## 2. Verified Phase 8A / 8A.1 QA Summary (Artifacts Outside Repo in `scratch/phase8a1-verify/`)
 
+### Phase 8A.2 Final Correction (Post-`b471382`)
+- **Homepage music widget immediate visibility (`index.html`):** Removed only `data-aos="fade-up" data-aos-delay="1000"` from `#music-widget` so it renders immediately (`opacity: 1`) at `scrollY=0` on desktop and mobile without scrolling. All other 17 homepage `data-aos` animations, AOS library, clouds, mountain, artwork, typography, tagline, theme toggle, and music player design remain untouched.
+- **Focused Verification (`scratch/phase8a2-verify/verify-8a2.js`):**
+  - Desktop `1280×800` light & dark: `#music-widget` visible immediately at `scrollY=0` (`top: 701, bottom: 770, left: 30, right: 388, opacity: 1`).
+  - Mobile `390×844` light & dark: `#music-widget` visible immediately (`top: 763, bottom: 828, left: 14, right: 312, opacity: 1`, `noOverlap: true`, `sw: 390 === iw: 390`).
+  - Continuous playback (`Home → Developer Zone → Home`): exact same `<audio>` & `#music-widget` DOM refs, uninterrupted advancing `currentTime` (`0.71s → 1.63s → 2.54s`), single player instance (`audioCount: 1, widgetCount: 1`).
+  - Other homepage AOS animations intact (`count=17`), `0` active service workers / caches, `0` console errors / uncaught exceptions.
+- **External pre-cleanup Git bundle re-verified:** `C:\Users\MANOJ\Cool-MJ-Baseline-Archive\cool-mj-develop-pre-cleanup.bundle` → `is okay` (7 refs).
+
 ### Phase 8A.1 Owner Review Refinements (Commits `657ef87`–`8c7862f`)
 - **Homepage copy & social links (`657ef87`):** Updated Sports & Fitness paragraph to approved copy; removed inactive Medium link from footer & JSON-LD `sameAs`; added verified LeetCode (`https://leetcode.com/u/manojjivanagi/`). Preserved `"I'm Manoj Jivanagi"`, `"A <span class="pro">Pro</span>grammer with Purpose."`, `Shri_Krishna.jpeg`, `Sky.png`, and no subpage navbar on `index.html`.
 - **Bingflix attribution consolidation (`a960a6b`, `2e0a891`):** Removed repeated `Abhilash Sarangi` / `dev1abhi` mentions from `developer.html`, `projects.html`, and `journey.html` while preserving full attribution inside `pages/case-study-bingflix.html`.
@@ -32,7 +41,7 @@ Total indexable content pages: **9** (+ custom `404.html`).
 - **Continuous music playback across internal navigation (`290e50a`):** Added lightweight zero-dependency `js/core/pjax-nav.js` (strict 9-page same-origin allowlist supporting root & `/Cool-MJ/`, `AbortController`, `DOMParser` with zero script execution, destination `css/pages/*.css` loaded before removing stale CSS, live `<audio>` / `#audio-player-native-fallback` / `AudioContext` / `AnalyserNode` / `#music-widget` never detached or reloaded). Made `js/script.js`, `js/pages.js`, `js/case-study.js`, `js/analytics/project-tracker.js` cleanly re-initializable and added `trackPageView` + `ensureFooterPrivacyControl` to `js/analytics/analytics-consent.js`. Scoped `pointer-events: none` on `.dev-nav a.active[aria-current="page"]` so top-nav `Projects` is clickable from case studies (`aria-current="true"`).
 - **Phase 8A.1 Verification Results:** Exact same `<audio>` & `#music-widget` DOM nodes with monotonically advancing `currentTime` across full 8-hop route chain, Back/Forward, rapid clicks, and non-CORS fallback continuity; paused stayed paused; direct reload restored `musicPlayerState` without autoplay; HTTP 500 fell back gracefully to native browser navigation; contact form validation & mocked `200` succeeded after PJAX return to Home; Bingflix interactive explorer switched tabs & inspected nodes after PJAX; `0` GA4 requests before consent and exactly `1` `page_view` per PJAX transition after consent; `0/24` persistent horizontal overflows (`320`, `390`, `768`, `1280`); `0` service workers registered on fresh visit; `0` console errors / uncaught exceptions.
 - **Separate External Draft (NOT in Cool-MJ repo):** Proposed GitHub profile README for `ManojGitHub1/ManojGitHub1` + 6 recommended pinned repositories written outside the repo at `scratch/github-profile-draft/README.md`.
-- **Pre-existing quirk noted:** On `index.html`, `#music-widget` carries `data-aos="fade-up" data-aos-delay="1000"` which keeps it at `opacity: 0; translateY(100px)` at `scrollY=0` until scrolling triggers AOS. Flagged transparently for owner decision (preserved untouched to honor homepage preservation rules).
+- **Pre-existing quirk resolved in Phase 8A.2:** Removed `data-aos="fade-up" data-aos-delay="1000"` from `#music-widget` in `index.html`; widget is now immediately visible at `scrollY=0`.
 
 ### Prior Phase 8A Baseline Results (Retained for Reference)
 - **Online Fonts & Artwork:** `Merienda`, `Sacramento`, and `boxicons` loaded live; **`21/21`** homepage images loaded (`brokenImgs: []`).
@@ -42,17 +51,20 @@ Total indexable content pages: **9** (+ custom `404.html`).
 
 ---
 
-## 3. Release Blockers & Required Owner Decisions (Before Phase 8B)
+## 3. Release Blockers Status (Resolved by Owner Confirmation — Ready for Phase 8B)
 
-1. **Permanent music audio-source licensing (CRITICAL):** Existing 9 commercial JioSaavn streams (`js/music.js`) remain a development-state dependency (`ADR-023`). Replace with authorized/royalty-free audio or confirm permission before publishing to `master`.
-2. **Diagram redistribution confirmation:** `bingflix-v2-architecture.png` and `insurance-mlops-workflow.png` originate from owner repos that lack a `LICENSE` file on disk (Power BI crops originate from MIT-licensed `SKU-Profitability-Insights-PowerBI`). Confirm permission before publication.
-3. **Final owner acceptance & explicit release approval:** Visual/functional acceptance of local preview, then explicit separate approval before any `git push`, merge `develop` → `master`, or GitHub Pages deployment.
+The product owner has explicitly confirmed resolution of the previously open pre-release items. *(Note: these are recorded as **owner-confirmed resolutions**, distinct from independently verified third-party legal documentation.)*
 
-*(Non-blocking: missing public-safe updated résumé PDF, missing Fitness Tracker UI screenshot, unverified binary DAX `Profit %` formula already qualified, deferred optional Journey repos, `docs/` files being publicly served via branch-based GitHub Pages with no secrets inside, and external `FitnessTracker/application.properties` credential hygiene.)*
+1. **Music audio-source licensing (`ADR-023`):** **Resolved by owner confirmation.** No track replacement performed; existing 9-track playlist retained.
+2. **Bingflix architecture diagram redistribution (`bingflix-v2-architecture.png`):** **Resolved by owner confirmation.** No diagram replacement performed.
+3. **Vehicle Insurance MLOps diagram redistribution (`insurance-mlops-workflow.png`):** **Resolved by owner confirmation.** No diagram replacement performed.
+4. **Remaining gate — Explicit Phase 8B release authorization:** Requires separate explicit owner approval before any `git push`, merge `develop` → `master`, tag, or GitHub Pages deployment.
+
+*(Non-blocking optional items: public-safe updated résumé PDF, Fitness Tracker UI screenshot, binary DAX `Profit %` formula export already qualified in prose, deferred optional Journey repos, `docs/` files served via branch-based GitHub Pages with no secrets inside, and external `FitnessTracker/application.properties` credential hygiene.)*
 
 ---
 
 ## 4. Artifact Cleanup & Next Step
 
-- Obsolete `scratch/phase8a-verify/` removed; `scratch/phase8a1-verify/` and external GitHub profile draft (`scratch/github-profile-draft/README.md`) kept temporarily outside the repo for owner acceptance review.
-- **Stop here.** Await product owner decisions on blockers above before authorizing **Phase 8B — Production Release**.
+- Obsolete `scratch/phase8a-verify/` removed; `scratch/phase8a1-verify/`, `scratch/phase8a2-verify/`, and external GitHub profile draft (`scratch/github-profile-draft/README.md`) kept temporarily outside the repo.
+- **Stop here.** Release candidate is ready on local `develop`. Next step: **Phase 8B — Production Release** upon explicit owner approval.
