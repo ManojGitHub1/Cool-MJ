@@ -229,6 +229,37 @@ a:hover {
   margin: 20px auto;
 }
 
+.intro-portfolio-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+  padding-bottom: 3px;
+  font-size: 0.96rem;
+  font-weight: 700;
+  line-height: 1.4;
+  color: #0d7a7e;
+  border-bottom: 1.5px solid rgba(13, 122, 126, 0.5);
+  border-radius: 2px;
+  text-shadow: none;
+  transition: color 0.25s ease, border-color 0.25s ease;
+}
+
+.intro-portfolio-link:hover {
+  color: #095f62;
+  border-bottom-color: #095f62;
+  text-shadow: none;
+}
+
+.intro-portfolio-arrow {
+  display: inline-block;
+  transition: transform 0.25s ease;
+}
+
+.intro-portfolio-link:hover .intro-portfolio-arrow {
+  transform: translateX(4px);
+}
+
 .skill-row {
   display: flex;
   align-items: center;
@@ -290,12 +321,74 @@ a:hover {
   box-shadow: 0 25px 50px rgba(17, 153, 158, 0.4);
 }
 
+.dev-zone-icon {
+  display: inline-block;
+  font-size: 2.1rem;
+  color: #11999e;
+  margin-bottom: 10px;
+  line-height: 1;
+  transition: color 0.4s ease;
+}
+
+.explore-developer h3 {
+  margin-top: 4px;
+  margin-bottom: 18px;
+}
+
 .funny-line {
   color: #11999e;
   font-size: 18px;
   margin-bottom: 20px;
   transition: color 0.4s ease;
   font-style: italic;
+}
+
+.explore-developer .funny-line {
+  margin-top: 0;
+  margin-bottom: 14px;
+}
+
+.dev-zone-description {
+  max-width: 500px;
+  margin: 0 auto 24px;
+  font-size: 0.98rem;
+  line-height: 1.7;
+  color: #3d4a49;
+}
+
+.dev-zone-topics {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 10px;
+  margin: 0 auto 6px;
+  max-width: 520px;
+}
+
+.dev-zone-topics span {
+  display: inline-block;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #0d7a7e;
+  background: rgba(17, 153, 158, 0.08);
+  border: 1px solid rgba(17, 153, 158, 0.22);
+  user-select: default;
+}
+
+.dev-zone-btn-arrow {
+  display: inline-block;
+  transition: transform 0.25s ease;
+}
+
+.explore-developer .btn {
+  margin-top: 26px;
+}
+
+.explore-developer .btn:hover .dev-zone-btn-arrow {
+  transform: translateX(4px);
 }
 
 .btn {
@@ -828,23 +921,14 @@ body:not(.light-mode) .skill-icon {
 }
 
 body:not(.light-mode) .explore-developer {
-  background: rgba(26, 31, 58, 0.9);
   border: 2px solid transparent;
-  background-clip: padding-box;
+  background: linear-gradient(#1a1f3a, #1a1f3a) padding-box,
+    linear-gradient(45deg, #00ffff, #ff00ff) border-box;
   box-shadow: 0 0 40px rgba(0, 255, 255, 0.3);
 }
 
 body:not(.light-mode) .explore-developer::before {
-  content: "";
-  position: absolute;
-  top: -2px;
-  left: -2px;
-  right: -2px;
-  bottom: -2px;
-  border-radius: 25px;
-  background: linear-gradient(45deg, #00ffff, #ff00ff);
-  z-index: -1;
-  animation: borderAnimation 5s linear infinite;
+  content: none;
 }
 
 @keyframes borderAnimation {
@@ -860,9 +944,35 @@ body:not(.light-mode) .explore-developer:hover {
   box-shadow: 0 0 60px rgba(0, 255, 255, 0.8);
 }
 
+body:not(.light-mode) .intro-portfolio-link {
+  color: #64ffda;
+  border-bottom-color: rgba(100, 255, 218, 0.45);
+}
+
+body:not(.light-mode) .intro-portfolio-link:hover {
+  color: #00ffff;
+  border-bottom-color: #00ffff;
+  text-shadow: 0 0 10px rgba(0, 255, 255, 0.35);
+}
+
+body:not(.light-mode) .dev-zone-icon {
+  color: #64ffda;
+  text-shadow: 0 0 18px rgba(100, 255, 218, 0.55);
+}
+
 body:not(.light-mode) .funny-line {
   color: #64ffda;
   text-shadow: 0 0 15px rgba(100, 255, 218, 0.6);
+}
+
+body:not(.light-mode) .dev-zone-description {
+  color: #cbd5e1;
+}
+
+body:not(.light-mode) .dev-zone-topics span {
+  color: #a8b2d1;
+  background: rgba(100, 255, 218, 0.06);
+  border-color: rgba(100, 255, 218, 0.2);
 }
 
 body:not(.light-mode) .btn {
@@ -1049,6 +1159,21 @@ body:not(.light-mode) .copyright {
     font-size: 1rem;
   }
   
+  .explore-developer {
+    padding: 36px 22px;
+  }
+
+  .explore-developer .btn {
+    font-size: 1rem;
+    padding: 16px 24px;
+    gap: 8px;
+  }
+
+  .dev-zone-topics span {
+    font-size: 0.78rem;
+    padding: 4px 10px;
+  }
+
   .form-row {
     flex-direction: column;
     gap: 0;
@@ -1090,11 +1215,19 @@ body:not(.light-mode) .form-group textarea:focus-visible {
     animation: none;
   }
 
+  .intro-portfolio-link,
+  .intro-portfolio-arrow,
+  .dev-zone-btn-arrow {
+    transition: none;
+  }
+
   .btn:hover,
   .skill-row:hover,
   .explore-developer:hover,
   .pimg:hover,
-  .footer-links a:hover {
+  .footer-links a:hover,
+  .intro-portfolio-link:hover .intro-portfolio-arrow,
+  .explore-developer .btn:hover .dev-zone-btn-arrow {
     transform: none;
   }
 }
