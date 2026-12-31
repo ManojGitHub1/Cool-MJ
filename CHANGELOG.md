@@ -7,6 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [2.0.1] - 2026-12-31
+
+*Focused discoverability and UI polish release candidate prepared on `develop` after owner manual acceptance. Approved for manual push, merge to `master`, `v2.0.1` tag, and GitHub Pages deployment. Deployment has not been executed yet.*
+
+### Added
+- Early subtle navigation link inside `.profile` on `index.html` (`Explore my technical portfolio ->` linking to `pages/developer.html`), centered below the unchanged introduction paragraph with restrained hover feedback.
+- Enhanced `.explore-developer` card on `index.html` retaining its original position, heading (`My Developer Zone`), and humorous line while adding a Boxicons `bx-code-alt` icon, concise explanatory description, 4 non-interactive topic labels (`Tech Stack`, `Projects`, `Case Studies`, `Engineering Journey`), and updated primary CTA label (`Explore Developer Zone ->`).
+
+### Fixed
+- **LeetCode social button interaction (`a296dea`, `css/pages/home.css`):** Removed the permanent dark-mode yellow background override and unused `.footer-links a.medium:hover` rule so LeetCode matches LinkedIn, GitHub, and Kaggle at rest in both themes and highlights in `#FFA116` with `#0a0e27` text only on `:hover` / `:focus-visible`, returning smoothly to rest on mouse leave.
+- **Dark-mode Developer Zone card fill (`82cce6d`, `css/pages/home.css`):** Replaced `.explore-developer::before` (`z-index: -1` gradient flood inside stacking context) with the `padding-box` / `border-box` double-background border pattern (`#1a1f3a` interior fill + cyan-magenta gradient border) to restore readable contrast.
+- **Navigation visibility (`82cce6d`, `index.html`):** Removed `data-aos="fade-up"` only from `.profile` and `.explore-developer` so key portfolio navigation remains immediately visible even if AOS delays, fails, or JavaScript is disabled.
+
+### Accessibility
+- Darkened light-mode `.intro-portfolio-link` text color to `#0d7a7e` (`4.79:1` contrast, WCAG AA compliant; `#095f62` on hover) with visible `:focus-visible` feedback.
+- Added `aria-label="Included in Developer Zone"` on the non-interactive topic pill group and `aria-hidden="true"` on decorative icon and arrow spans.
+- Added `prefers-reduced-motion` rules disabling new link/arrow transitions and hover transforms (`a296dea`, `82cce6d`).
+
+---
+
 ## [2.0.0] - 2026-12-30
 
 *Release candidate prepared on `develop` and approved for manual production push, merge to `master`, and GitHub Pages deployment. Deployment has not been executed yet.*
