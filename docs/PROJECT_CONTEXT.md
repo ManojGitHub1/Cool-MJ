@@ -1,10 +1,11 @@
 # Cool-MJ - Project Context
 
-> **Last Updated:** 2026-12-30 (Cool-MJ v2.0.0 release candidate finalized on `develop`; approved for manual push, merge to `master`, and deployment - not yet deployed)  
+> **Last Updated:** 2026-12-31 (Cool-MJ `v2.0.0` deployed & tagged on `master` at `e13044e`; `v2.0.1` discoverability & UI polish release candidate prepared on `develop` - not yet pushed, merged, tagged, or deployed)  
 > **Baseline Commit:** `f019dab1213a2c4923053499fb77338a4cb31b14` (archived at tag `legacy-v1`)  
+> **Production Branch:** `master` (`e13044ec0103a705016a0020907c504e57493b13`, tag `v2.0.0`)  
 > **Active Branch:** `develop` (cleaned base commit `18d7bac`, backup branch `backup/develop-pre-cleanup` at `9a6f910`)  
-> **External Baseline Archive:** `C:\Users\MANOJ\Cool-MJ-Baseline-Archive\baseline-screenshots` (30 files, 7,014,260 bytes, 0 SHA-256 mismatches)  
-> **Pre-Cleanup Git Bundle:** `C:\Users\MANOJ\Cool-MJ-Baseline-Archive\cool-mj-develop-pre-cleanup.bundle` (`git bundle verify` passed)
+> **External Baseline Archive (Last Verified 2026-12-30):** `C:\Users\MANOJ\Cool-MJ-Baseline-Archive\baseline-screenshots` (30 files, 7,014,260 bytes, 0 SHA-256 mismatches) *(directory not found at this path on 2026-12-31)*  
+> **Pre-Cleanup Git Bundle (Last Verified 2026-12-30):** `C:\Users\MANOJ\Cool-MJ-Baseline-Archive\cool-mj-develop-pre-cleanup.bundle` (`git bundle verify` passed) *(directory not found at this path on 2026-12-31)*
 
 ## Overview
 

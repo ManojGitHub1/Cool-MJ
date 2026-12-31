@@ -1,13 +1,13 @@
 # Cool-MJ 2.0 - Handoff & Phase 8A Release-Candidate Summary
 
-> **Current Phase:** Phase 8B - Release Candidate Finalized (`v2.0.0`, approved for manual push, merge to `master`, and deployment; not yet deployed)  
+> **Current Phase:** v2.0.1 Release Candidate Finalized (discoverability and UI polish approved by owner; ready for manual push, merge to `master`, `v2.0.1` tag, and deployment - not yet deployed)  
 > **Active Branch:** `develop`  
-> **Production Branch:** `master` (untouched at `f019dab1213a2c4923053499fb77338a4cb31b14`)  
-> **Archival Tag:** `legacy-v1` → `f019dab1213a2c4923053499fb77338a4cb31b14`  
-> **Backup Branch (Local Only):** `backup/develop-pre-cleanup` → `9a6f910b33d0f661f6156852df244876e2bdb729`  
-> **External Backup Bundle:** `C:\Users\MANOJ\Cool-MJ-Baseline-Archive\cool-mj-develop-pre-cleanup.bundle` (`is okay`, 7 refs, 24.8 MB)  
-> **External Baseline Archive:** `C:\Users\MANOJ\Cool-MJ-Baseline-Archive\baseline-screenshots\` (30 files)  
-> **Last Updated:** 2026-12-30
+> **Production Branch:** `master` (`e13044ec0103a705016a0020907c504e57493b13`, deployed & tagged `v2.0.0`)  
+> **Release Tag (Deployed):** `v2.0.0` -> `e13044ec0103a705016a0020907c504e57493b13`  
+> **Archival Tag:** `legacy-v1` -> `f019dab1213a2c4923053499fb77338a4cb31b14`  
+> **Backup Branch (Local Only):** `backup/develop-pre-cleanup` -> `9a6f910b33d0f661f6156852df244876e2bdb729`  
+> **External Archive Path (Last Verified 2026-12-30):** `C:\Users\MANOJ\Cool-MJ-Baseline-Archive\` *(bundle `cool-mj-develop-pre-cleanup.bundle`, 30 `baseline-screenshots\`, and unpublished `github-profile-README.md` - directory not found at this path on 2026-12-31; confirm relocation/deletion manually before deleting `backup/develop-pre-cleanup`)*  
+> **Last Updated:** 2026-12-31
 
 ---
 
@@ -22,7 +22,21 @@ Total indexable content pages: **9** (+ custom `404.html`).
 
 ---
 
-## 2. Verified Phase 8A / 8A.1 QA Summary (Artifacts Outside Repo in `scratch/phase8a1-verify/`)
+## 2. Release Candidate Summary (`v2.0.1` on `develop`)
+
+Following the `v2.0.0` production release (`master` / `tag: v2.0.0` at `e13044e`), two focused improvements were completed on `develop`, manually accepted by the product owner, and prepared for `v2.0.1`:
+
+- **LeetCode social button interaction (`a296dea`, `css/pages/home.css`):** Removed permanent dark-mode `#FFA116` background override and dead `.footer-links a.medium:hover` rule. LeetCode now matches LinkedIn, GitHub, and Kaggle at rest in both themes and highlights in `#FFA116` with `#0a0e27` text only on `:hover` / `:focus-visible`, returning smoothly to rest on mouse leave.
+- **Developer Zone discoverability (`82cce6d`, `index.html`, `css/pages/home.css`):**
+  - Added understated early link `.intro-portfolio-link` (`Explore my technical portfolio ->` to `pages/developer.html`) centered below the untouched introduction paragraph (`#0d7a7e`, `4.79:1` WCAG AA contrast in light mode; `#64ffda` in dark mode).
+  - Enhanced `.explore-developer` card with `bx-code-alt` icon, concise explanatory description, 4 non-interactive `<span>` topic labels (`Tech Stack`, `Projects`, `Case Studies`, `Engineering Journey`), and updated primary CTA label (`Explore Developer Zone ->`).
+  - Fixed pre-existing dark-mode `.explore-developer::before` gradient flood by switching to `padding-box` / `border-box` double background (`#1a1f3a` fill + cyan-magenta border).
+  - Removed `data-aos="fade-up"` only from `.profile` and `.explore-developer` so navigation remains immediately visible without JS or animation delays; added `prefers-reduced-motion` support.
+- **Release prep (`v2.0.1`):** Updated `CHANGELOG.md`, `docs/HANDOFF.md`, `docs/PROJECT_CONTEXT.md`, and `docs/ROADMAP.md`; cleaned up temporary preview and `%TEMP%\coolmj-*` Chrome verification artifacts outside the repository; preserved `master`, `v2.0.0`, `legacy-v1`, and `backup/develop-pre-cleanup` locally. *(Flagged: `C:\Users\MANOJ\Cool-MJ-Baseline-Archive\` was not found on disk on 2026-12-31 after last being verified on 2026-12-30.)*
+
+---
+
+## 3. Verified Phase 8A / 8A.1 QA Summary (Historical `v2.0.0` Verification)
 
 ### Phase 8A.2 Final Correction (Post-`b471382`)
 - **Homepage music widget immediate visibility (`index.html`):** Removed only `data-aos="fade-up" data-aos-delay="1000"` from `#music-widget` so it renders immediately (`opacity: 1`) at `scrollY=0` on desktop and mobile without scrolling. All other 17 homepage `data-aos` animations, AOS library, clouds, mountain, artwork, typography, tagline, theme toggle, and music player design remain untouched.
@@ -51,21 +65,22 @@ Total indexable content pages: **9** (+ custom `404.html`).
 
 ---
 
-## 3. Release Blockers Status (Resolved - v2.0.0 Release Candidate Approved)
+## 4. Release Blockers Status (Resolved)
 
-The product owner has completed manual website review, approved the **Cool-MJ v2.0.0** release candidate, and explicitly confirmed resolution of the previously open pre-release items. *(Note: licensing and diagram items are recorded as **owner-confirmed resolutions**, distinct from independently verified third-party legal documentation.)*
+The product owner has completed manual website review for both **`v2.0.0`** (deployed & tagged at `e13044e`) and the **`v2.0.1`** discoverability/UI polish release candidate on `develop`. *(Note: licensing and diagram items remain recorded as **owner-confirmed resolutions**, distinct from independently verified third-party legal documentation.)*
 
 1. **Music audio-source licensing (`ADR-023`):** **Resolved by owner confirmation.** No track replacement performed; existing 9-track playlist retained.
 2. **Bingflix architecture diagram redistribution (`bingflix-v2-architecture.png`):** **Resolved by owner confirmation.** No diagram replacement performed.
 3. **Vehicle Insurance MLOps diagram redistribution (`insurance-mlops-workflow.png`):** **Resolved by owner confirmation.** No diagram replacement performed.
-4. **Production execution:** **Not yet deployed.** The owner will execute the manual push, merge `develop` to `master`, optional `v2.0.0` tag, and GitHub Pages deployment.
+4. **Production execution (`v2.0.1`):** **Not yet deployed.** The owner will execute the manual push, merge `develop` to `master`, `v2.0.1` tag, and GitHub Pages deployment.
 
 *(Non-blocking optional items: public-safe updated résumé PDF, Fitness Tracker UI screenshot, binary DAX `Profit %` formula export already qualified in prose, deferred optional Journey repos, `docs/` files served via branch-based GitHub Pages with no secrets inside, and external `FitnessTracker/application.properties` credential hygiene.)*
 
 ---
 
-## 4. Artifact Cleanup & Next Step
+## 5. Artifact Cleanup & Next Step
 
-- Disposable temporary scratch files and `%TEMP%\coolmj-*` Chrome profiles removed (~735 MiB recovered).
-- Preserved outside the repository in `C:\Users\MANOJ\Cool-MJ-Baseline-Archive\`: verified recovery bundle (`cool-mj-develop-pre-cleanup.bundle`), original `baseline-screenshots\` (30 files), and finalized unpublished GitHub profile draft (`github-profile-README.md`).
-- **Next step:** Owner executes manual `v2.0.0` production release commands and verifies the live GitHub Pages site.
+- Temporary preview folders and orphaned `%TEMP%\coolmj-*` Chrome profiles removed outside the repository.
+- Local Git preservation refs remain intact: `master` / `v2.0.0` (`e13044e`), `legacy-v1` (`f019dab`), and local-only `backup/develop-pre-cleanup` (`9a6f910`).
+- **Flagged external archive check (2026-12-31):** `C:\Users\MANOJ\Cool-MJ-Baseline-Archive\` (previously containing `cool-mj-develop-pre-cleanup.bundle`, `baseline-screenshots\`, and unpublished `github-profile-README.md`) was not found on disk at its prior location. Confirm whether it was moved or removed separately.
+- **Next step:** Owner executes manual `v2.0.1` production release commands (never push `backup/develop-pre-cleanup`) and verifies the live GitHub Pages site.
