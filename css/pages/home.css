@@ -619,14 +619,17 @@ a:hover {
   box-shadow: 0 8px 30px rgba(23, 21, 21, 0.4);
 }
 
-.footer-links a.medium:hover {
-  background: #12100e;
-  box-shadow: 0 8px 30px rgba(18, 16, 14, 0.4);
-}
-
 .footer-links a.kaggle:hover {
   background: #20beff;
   box-shadow: 0 8px 30px rgba(32, 190, 255, 0.4);
+}
+
+.footer-links a.leetcode:hover,
+.footer-links a.leetcode:focus-visible {
+  background: #FFA116;
+  color: #0a0e27;
+  text-shadow: none;
+  box-shadow: 0 8px 30px rgba(255, 161, 22, 0.4);
 }
 
 .copyright {
@@ -1008,14 +1011,11 @@ body:not(.light-mode) .footer-links a:hover {
   border-color: #00ffff;
 }
 
-body:not(.light-mode) .footer-links a.leetcode {
+body:not(.light-mode) .footer-links a.leetcode:hover,
+body:not(.light-mode) .footer-links a.leetcode:focus-visible {
   background: #FFA116;
   color: #0a0e27;
-}
-
-body:not(.light-mode) .footer-links a.leetcode:hover {
-  background: #FFA116;
-  color: #0a0e27;
+  text-shadow: none;
   box-shadow: 0 0 30px rgba(255, 161, 22, 0.7);
   border-color: #FFA116;
 }
